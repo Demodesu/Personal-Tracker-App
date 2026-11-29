@@ -5,9 +5,11 @@ A personal food, workout, money and body-weight tracker that runs entirely in th
 - 🆓 **Completely free.** No ads, no subscriptions, no in-app purchases.
 - 🙈 **No data collection.** No accounts, no tracking, no analytics. Nothing you log is ever sent anywhere; it stays in your own browser on your own device.
 - ✈️ **Works offline.** After the first visit it opens without internet, and it can be added to the home screen like an app.
+- 📅 **Today** page with food and exercise together; the + button adds anything, with one-tap repeats and "your usual" foods.
 - 💾 Save / restore your data as a `.json` file, and export to Excel or CSV.
 - 🧮 Body & calorie calculator (BMI, body fat, BMR, daily calories, protein) based on published formulas, with references in the app.
-- 🔥 Calories burned from steps and workouts, optionally added to your daily food goal.
+- 🔥 Calories burned from steps and workouts (all 1,111 activities of the 2024 Compendium, searchable, plus automatic weight-training estimates), optionally added to your daily food goal.
+- 🔎 Search 5,287 common foods from USDA FoodData Central and log them by portion.
 - 📒 My foods & recipes (log by servings), saved meals, workout routines, and copying any previous day.
 
 ## Install on iPhone
@@ -84,9 +86,17 @@ $$\text{WHtR} = \frac{\text{waist}}{\text{height}}$$
 
 $$\text{kcal} = 0.5 \times W \times \frac{\text{steps} \times L}{1000}$$
 
-**Calories from an activity** (Ainsworth et al., 2011), net of resting energy, with t in minutes; saved activities use your own kcal/min instead
+**Calories from an activity** (Herrmann et al., 2024), net of resting energy, with t in minutes. MET values for all 1,111 activities come from the 2024 Adult Compendium of Physical Activities, and every activity in the app shows its Compendium code. Saved activities use your own kcal/min instead
 
 $$\text{kcal} = (\text{MET} - 1) \times W \times \frac{t}{60}$$
+
+**Weight training time** when no duration is logged, with n = sets and r = rest between sets in seconds (set in the app). The activity is picked automatically: code 02054 for 8–15 reps (MET 3.5), 02052 for squats and deadlifts (5.0), 02050 for heavy sets of 5 reps or fewer (6.0) and 02056 for body-weight exercises (3.0) (Herrmann et al., 2024)
+
+$$t = \frac{n \times (45 + r)}{60}$$
+
+**USDA foods** (U.S. Department of Agriculture, 2024): calories and protein from the USDA value per 100 g and the portion you pick
+
+$$\text{kcal} = \frac{\text{kcal per 100 g} \times \text{portion (g)} \times \text{how many}}{100}$$
 
 **Recipe per portion** and **logged servings**
 
@@ -103,6 +113,8 @@ American College of Sports Medicine. (2021). *ACSM's guidelines for exercise tes
 
 Ashwell, M., Gunn, P., & Gibson, S. (2012). Waist-to-height ratio is a better screening tool than waist circumference and BMI for adult cardiometabolic risk factors: Systematic review and meta-analysis. *Obesity Reviews, 13*(3), 275–286. https://doi.org/10.1111/j.1467-789X.2011.00952.x
 
+Compendium of Physical Activities. (2024). *2024 Adult Compendium of Physical Activities* [Data set]. Arizona State University. https://pacompendium.com/adult-compendium/
+
 Deurenberg, P., Weststrate, J. A., & Seidell, J. C. (1991). Body mass index as a measure of body fatness: Age- and sex-specific prediction formulas. *British Journal of Nutrition, 65*(2), 105–114. https://doi.org/10.1079/BJN19910073
 
 Epley, B. (1985). Poundage chart. In *Boyd Epley workout*. Body Enterprises.
@@ -112,6 +124,8 @@ Food and Agriculture Organization of the United Nations. (2004). *Human energy r
 Frankenfield, D., Roth-Yousey, L., & Compher, C. (2005). Comparison of predictive equations for resting metabolic rate in healthy nonobese and obese adults: A systematic review. *Journal of the American Dietetic Association, 105*(5), 775–789. https://doi.org/10.1016/j.jada.2005.02.005
 
 Hall, K. D. (2008). What is the required energy deficit per unit weight loss? *International Journal of Obesity, 32*(3), 573–576. https://doi.org/10.1038/sj.ijo.0803720
+
+Herrmann, S. D., Willis, E. A., Ainsworth, B. E., Barreira, T. V., Hastert, M., Kracht, C. L., Schuna, J. M., Jr., Cai, Z., Quan, M., Tudor-Locke, C., Whitt-Glover, M. C., & Jacobs, D. R., Jr. (2024). 2024 Adult Compendium of Physical Activities: A third update of the energy costs of human activities. *Journal of Sport and Health Science, 13*(1), 6–12. https://doi.org/10.1016/j.jshs.2023.10.010
 
 Hodgdon, J. A., & Beckett, M. B. (1984a). *Prediction of percent body fat for U.S. Navy men from body circumferences and height* (Report No. 84-11). Naval Health Research Center.
 
@@ -131,6 +145,8 @@ Shcherbina, A., Mattsson, C. M., Waggott, D., Salisbury, H., Christle, J. W., Ha
 
 WHO Expert Consultation. (2004). Appropriate body-mass index for Asian populations and its implications for policy and intervention strategies. *The Lancet, 363*(9403), 157–163. https://doi.org/10.1016/S0140-6736(03)15268-3
 
+U.S. Department of Agriculture, Agricultural Research Service. (2024). *FoodData Central: Survey foods (Food and Nutrient Database for Dietary Studies 2021–2023)* [Data set]. https://fdc.nal.usda.gov/
+
 Wishnofsky, M. (1958). Caloric equivalents of gained or lost weight. *The American Journal of Clinical Nutrition, 6*(5), 542–546. https://doi.org/10.1093/ajcn/6.5.542
 
 World Health Organization. (2000). *Obesity: Preventing and managing the global epidemic: Report of a WHO consultation* (WHO Technical Report Series No. 894). World Health Organization.
@@ -145,6 +161,12 @@ This app is a personal logging tool, provided as is, without any warranty. Use i
 
 ## License
 [MIT](LICENSE) © 2026 Demodesu. You're free to use, copy and change it, as long as the copyright notice is kept.
+
+## Activity data
+The 1,111 activities and MET values in the app are from the **2024 Adult Compendium of Physical Activities** (Herrmann et al., 2024), taken from the official PDF (February 2025 release, ages 19–59). Each activity keeps its Compendium code and description so it can be checked against the source. The published paper reports 1,114 activities; the PDF lists 1,111, and the app matches the PDF.
+
+## Food data
+The 5,287 foods in the food search are the USDA FoodData Central **survey foods** (FNDDS 2021–2023, published 31 October 2024), which describe foods as commonly eaten in the US, from the national NHANES dietary survey. Baby foods and infant formula are left out. Each food keeps its FDC ID and USDA portions so values can be checked at fdc.nal.usda.gov. USDA FoodData Central data is in the public domain (CC0). Foods that aren't in it (for example many regional dishes) can be added under My foods.
 
 ## How it was made
 The ideas, features and design direction are my own: what to track, how logging should feel (quick "+" sheets, dated entries,

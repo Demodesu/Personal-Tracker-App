@@ -2,6 +2,27 @@
 
 All notable changes to Daily Tracker. The version is also shown at the bottom of the app (tap it for "What's new").
 
+## 1.5.0 · 2026-11-29 · Today: food & exercise together
+- New Today tab: calories eaten and burned, meals, steps and exercise on one page (Food and Workout tabs merged; 4 tabs instead of 5).
+- The + button opens a quick-add menu: Food, Exercise, Steps, Weight, Money or a saved meal, plus one-tap "add again" for recent foods and exercises.
+- "Your usual …" chips on Today add the foods you often eat at this time of day in one tap.
+- One search box in Add food finds My foods, recent foods and USDA foods together, ready to type straight away.
+- "Add + next" keeps the sheet open to log several foods or exercises in a row.
+- Shorter exercise sheet (compact muscle group row) and a "Getting started" checklist for new users.
+
+## 1.4.0 · 2026-11-29 · USDA food search
+- Search 5,287 everyday foods from USDA FoodData Central (survey foods, FNDDS 2021–2023) when adding food.
+- Pick a portion (1 cup, 1 slice, 1 banana… or grams) and how many; calories and protein are worked out from the USDA values per 100 g.
+- Can't find a food? Enter it yourself and tick "Save to My foods"; a USDA food can be saved to My foods too.
+- Food entries remember their USDA food and portion; Excel/CSV export adds portion and FDC ID columns.
+
+## 1.3.0 · 2026-11-29 · Full 2024 Compendium
+- All 1,111 activities from the 2024 Adult Compendium of Physical Activities, with their Compendium codes and MET values (Herrmann et al., 2024).
+- Searchable activity picker with categories, favourites ★, recently used and common activities (replaces the short dropdown).
+- Weight training calories estimated automatically: the matching Compendium code (02054, 02052, 02050 or 02056) and time from your sets and rest.
+- Settings: rest between sets and an on/off switch for the weight-training estimate. My activities lets you browse and star the whole Compendium.
+- Excel/CSV export includes each workout's activity and Compendium code.
+
 ## 1.2.1 · 2026-11-29 · New icon
 - New app icon: a flexed arm holding cash. The artwork is in `icon.svg`.
 
