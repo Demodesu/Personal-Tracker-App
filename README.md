@@ -20,6 +20,92 @@ Open the link in **Chrome** → menu (⋮) → **Add to Home screen** / **Instal
 - `index.html`: the whole app
 - `manifest.webmanifest`, icons: home-screen name and icon
 - `sw.js`: offline cache (does not contain your data)
+- `CHANGELOG.md`: version history (also in the app: tap the version at the bottom)
+- `LICENSE`: MIT license
+
+## Formulas used
+The body & calorie calculator uses these published equations. In the app, each one is also worked through with your own numbers.
+
+**Body mass index** (World Health Organization, 2000; WHO Expert Consultation, 2004 for Asian cut-offs)
+
+$$\text{BMI} = \frac{\text{weight (kg)}}{\text{height (m)}^2}$$
+
+**Body fat from BMI** (Deurenberg et al., 1991), where sex = 1 for men and 0 for women
+
+$$\text{BF\%} = 1.2 \times \text{BMI} + 0.23 \times \text{age} - 10.8 \times \text{sex} - 5.4$$
+
+**Body fat from tape measurements, US Navy method** (Hodgdon & Beckett, 1984a, 1984b), measurements in inches
+
+$$\text{BF\%}_{\text{men}} = 86.010 \log_{10}(\text{waist} - \text{neck}) - 70.041 \log_{10}(\text{height}) + 36.76$$
+
+$$\text{BF\%}_{\text{women}} = 163.205 \log_{10}(\text{waist} + \text{hip} - \text{neck}) - 97.684 \log_{10}(\text{height}) - 78.387$$
+
+**Lean body mass**
+
+$$\text{LBM} = \text{weight} \times \left(1 - \frac{\text{BF\%}}{100}\right)$$
+
+**Basal metabolic rate, Mifflin–St Jeor** (Mifflin et al., 1990; rated most accurate by Frankenfield et al., 2005), where s = +5 for men and −161 for women
+
+$$\text{BMR} = 10 \times \text{weight (kg)} + 6.25 \times \text{height (cm)} - 5 \times \text{age} + s$$
+
+**Basal metabolic rate, Katch–McArdle**, used when a measured or tape-based body-fat figure is available (McArdle et al., 2015)
+
+$$\text{BMR} = 370 + 21.6 \times \text{LBM (kg)}$$
+
+**Maintenance calories** (FAO, 2004), with activity factors 1.2 (sedentary) to 1.9 (extremely active)
+
+$$\text{TDEE} = \text{BMR} \times \text{activity factor}$$
+
+**Maintenance measured from your logs** and **daily target** (Wishnofsky, 1958; Hall, 2008), using about 7,700 kcal per kg of body weight
+
+$$\text{Maintenance}_{\text{logs}} = \overline{\text{intake}} - \frac{\Delta\,\text{weight (kg)}}{\text{day}} \times 7700$$
+
+$$\text{Target} = \text{Maintenance} + \frac{\text{weekly change (kg)} \times 7700}{7}$$
+
+**Protein** (Institute of Medicine, 2005; Morton et al., 2018): 0.8 g/kg minimum, about 1.6 g/kg (up to 2.2) when strength training
+
+$$\text{Protein (g)} = \text{g per kg} \times \text{weight (kg)}$$
+
+**Waist-to-height ratio** (Ashwell et al., 2012): aim for under 0.5
+
+$$\text{WHtR} = \frac{\text{waist}}{\text{height}}$$
+
+**Estimated one-rep max** in workout stats (Epley, 1985), for sets of up to 12 reps
+
+$$\text{1RM} = \text{weight} \times \left(1 + \frac{\text{reps}}{30}\right)$$
+
+## References
+Ashwell, M., Gunn, P., & Gibson, S. (2012). Waist-to-height ratio is a better screening tool than waist circumference and BMI for adult cardiometabolic risk factors: Systematic review and meta-analysis. *Obesity Reviews, 13*(3), 275–286. https://doi.org/10.1111/j.1467-789X.2011.00952.x
+
+Deurenberg, P., Weststrate, J. A., & Seidell, J. C. (1991). Body mass index as a measure of body fatness: Age- and sex-specific prediction formulas. *British Journal of Nutrition, 65*(2), 105–114. https://doi.org/10.1079/BJN19910073
+
+Epley, B. (1985). Poundage chart. In *Boyd Epley workout*. Body Enterprises.
+
+Food and Agriculture Organization of the United Nations. (2004). *Human energy requirements: Report of a joint FAO/WHO/UNU expert consultation* (Food and Nutrition Technical Report Series No. 1). FAO. https://www.fao.org/3/y5686e/y5686e00.htm
+
+Frankenfield, D., Roth-Yousey, L., & Compher, C. (2005). Comparison of predictive equations for resting metabolic rate in healthy nonobese and obese adults: A systematic review. *Journal of the American Dietetic Association, 105*(5), 775–789. https://doi.org/10.1016/j.jada.2005.02.005
+
+Hall, K. D. (2008). What is the required energy deficit per unit weight loss? *International Journal of Obesity, 32*(3), 573–576. https://doi.org/10.1038/sj.ijo.0803720
+
+Hodgdon, J. A., & Beckett, M. B. (1984a). *Prediction of percent body fat for U.S. Navy men from body circumferences and height* (Report No. 84-11). Naval Health Research Center.
+
+Hodgdon, J. A., & Beckett, M. B. (1984b). *Prediction of percent body fat for U.S. Navy women from body circumferences and height* (Report No. 84-29). Naval Health Research Center.
+
+Institute of Medicine. (2005). *Dietary reference intakes for energy, carbohydrate, fiber, fat, fatty acids, cholesterol, protein, and amino acids*. The National Academies Press. https://doi.org/10.17226/10490
+
+McArdle, W. D., Katch, F. I., & Katch, V. L. (2015). *Exercise physiology: Nutrition, energy, and human performance* (8th ed.). Wolters Kluwer Health.
+
+Mifflin, M. D., St Jeor, S. T., Hill, L. A., Scott, B. J., Daugherty, S. A., & Koh, Y. O. (1990). A new predictive equation for resting energy expenditure in healthy individuals. *The American Journal of Clinical Nutrition, 51*(2), 241–247. https://doi.org/10.1093/ajcn/51.2.241
+
+Morton, R. W., Murphy, K. T., McKellar, S. R., Schoenfeld, B. J., Henselmans, M., Helms, E., Aragon, A. A., Devries, M. C., Banfield, L., Krieger, J. W., & Phillips, S. M. (2018). A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults. *British Journal of Sports Medicine, 52*(6), 376–384. https://doi.org/10.1136/bjsports-2017-097608
+
+National Heart, Lung, and Blood Institute. (1998). *Clinical guidelines on the identification, evaluation, and treatment of overweight and obesity in adults: The evidence report* (NIH Publication No. 98-4083). National Institutes of Health.
+
+WHO Expert Consultation. (2004). Appropriate body-mass index for Asian populations and its implications for policy and intervention strategies. *The Lancet, 363*(9403), 157–163. https://doi.org/10.1016/S0140-6736(03)15268-3
+
+Wishnofsky, M. (1958). Caloric equivalents of gained or lost weight. *The American Journal of Clinical Nutrition, 6*(5), 542–546. https://doi.org/10.1093/ajcn/6.5.542
+
+World Health Organization. (2000). *Obesity: Preventing and managing the global epidemic: Report of a WHO consultation* (WHO Technical Report Series No. 894). World Health Organization.
 
 ## Disclaimer
 This app is a personal logging tool, provided as is, without any warranty. Use it at your own risk.

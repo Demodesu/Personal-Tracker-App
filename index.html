@@ -555,6 +555,15 @@
   .button-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .button-grid .secondary-button, .button-grid .primary-button { font-size: 14px; padding: 12px 10px; }
   .header-actions { display: flex; gap: 8px; flex: none; }
+  .app-footer { text-align: center; margin: 18px 0 6px; }
+  .app-footer button { border: none; background: none; color: var(--text-tertiary); font-size: 12px; font-weight: 600; padding: 8px 12px; border-radius: 10px; }
+  .app-footer button:active { background: var(--surface-muted); }
+  .version-entry { border-left: 3px solid var(--surface-pressed); padding: 2px 0 2px 14px; }
+  .version-entry.current { border-left-color: var(--money); }
+  .version-entry h3 { margin: 0; font-size: 16px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .version-entry h3 small { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
+  .version-badge { font-size: 11px; font-weight: 800; color: #fff; background: var(--money); border-radius: 99px; padding: 2px 8px; }
+  .version-entry ul { margin: 6px 0 0; padding-left: 18px; font-size: 14px; display: flex; flex-direction: column; gap: 4px; color: var(--text); }
   .about-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
   .about-list li { display: flex; gap: 10px; align-items: flex-start; background: var(--surface-muted); border-radius: 12px; padding: 10px 12px; }
   .about-list li span:first-child { font-size: 18px; line-height: 1.2; }
@@ -576,10 +585,23 @@
   .calorie-big small { font-size: 13px; font-weight: 600; color: var(--text-secondary); letter-spacing: 0; }
   .calorie-big.accent { color: var(--weight); }
   .calculator-warning { background: color-mix(in srgb, var(--bad) 12%, var(--surface)); border-radius: 12px; padding: 10px 12px; font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
-  .reference-mark { font-size: 10px; color: var(--text-tertiary); font-weight: 700; margin-left: 1px; }
+  .citation { font-style: normal; color: var(--text-tertiary); font-size: 12px; font-weight: 600; white-space: normal; }
+  .citation a { color: var(--money); text-decoration: none; }
+  .citation a:active { text-decoration: underline; }
+  .calculation-section { display: flex; flex-direction: column; gap: 8px; }
+  .calculation-heading { margin: 6px 0 0; font-size: 16px; color: var(--text); text-transform: none; letter-spacing: 0; }
+  .calculation-step { background: var(--surface); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .calculation-title { font-size: 14px; }
+  .formula { overflow-x: auto; overflow-y: hidden; padding: 2px 0; -webkit-overflow-scrolling: touch; }
+  .formula math { font-size: 15px; margin: 0; }
+  .formula mi { font-family: "Times New Roman", Times, serif; }
+  .formula mtable.two-line-formula mtd { text-align: left; padding: 1px 0; }
+  .calculation-note { font-size: 12px; color: var(--text-secondary); }
+  .worked { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12.5px; background: var(--surface-muted); border-radius: 8px; padding: 6px 8px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  .reference-list em { font-style: italic; }
   .calculator-details { background: var(--surface-muted); border-radius: 14px; padding: 12px 14px; }
   .calculator-details summary { font-weight: 700; cursor: pointer; font-size: 15px; }
-  .reference-list { margin: 10px 0 8px; padding-left: 20px; font-size: 12.5px; color: var(--text-secondary); display: flex; flex-direction: column; gap: 6px; }
+  .reference-list { margin: 10px 0 8px; padding-left: 0; list-style: none; text-indent: -1.5em; padding-left: 1.5em; font-size: 12.5px; color: var(--text-secondary); display: flex; flex-direction: column; gap: 6px; }
   .reference-list a { color: var(--money); overflow-wrap: anywhere; }
   .checkbox-row { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: var(--text-secondary); }
   .checkbox-row input { width: 20px; height: 20px; accent-color: var(--weight); flex: none; }
@@ -693,6 +715,9 @@
   <section class="view" id="moneyView" data-view-name="money" hidden></section>
   <section class="view" id="weightView" data-view-name="weight" hidden></section>
   <section class="view" id="statsView" data-view-name="stats" hidden></section>
+  <footer class="app-footer">
+    <button type="button" data-action="open-changelog">Daily Tracker <span data-app-version></span> · What's new</button>
+  </footer>
 </div>
 
 <button id="floatingAddButton" class="fab" type="button" data-action="add-current" aria-label="Add entry">
@@ -731,6 +756,45 @@
    Constants
    ===================================================================== */
 
+// App version: bump this (and the cache name in sw.js) with every update, and add an entry to VERSION_HISTORY.
+const APP_VERSION = '1.1.0';
+const VERSION_HISTORY = [
+  {
+    version: '1.1.0', date: '2026-11-29', title: 'Calculator, fixes & about',
+    changes: [
+      'Body & calorie calculator: BMI, body fat (measured, US Navy tape method or BMI-based), BMR (Mifflin–St Jeor / Katch–McArdle), maintenance calories, daily target and protein.',
+      '"How it\'s calculated": every formula typeset, then worked through with your own numbers, with APA citations and a full APA reference list.',
+      'The calorie target uses your measured maintenance from your own logs when you have enough data.',
+      'Buttons and icons are centred properly on iPhone; the date title stays centred when "Today" shows.',
+      'About section: free, no ads, no data collection, works offline. Disclaimer and MIT license added.',
+      'Version number at the bottom of the app, this "What\'s new" list, and a notice after updating.',
+      'Safer loading: a bug can never make the app start empty over your saved data.'
+    ]
+  },
+  {
+    version: '1.0.0', date: '2026-11-29', title: 'First public release',
+    changes: [
+      'Install from the web: add to home screen on iPhone or Android, works offline.',
+      'Save / Save as with a red "not saved" warning bar and a "Where\'s my data" screen.',
+      'Excel (.xlsx) and CSV export with data-type and date-range choices.',
+      'Custom money categories with emoji; muscle groups for exercises.',
+      'Stats trends: 7-day averages, spending pace vs last month, strength progress (estimated 1-rep max), consistency heat map, maintenance calories from your logs.',
+      'Undo after deleting, "same as yesterday" meals and "repeat last workout".'
+    ]
+  },
+  {
+    version: '0.9.0', date: '2026-11-29', title: 'Redesign',
+    changes: [
+      'Modern look with smooth transitions and dark mode.',
+      'Food with "+" per meal, workouts with sets, reps and weight, Money Manager-style money tab, and a weight tracker with graphs.',
+      'Full stats for every tracker by week, month, year or all time.'
+    ]
+  },
+  {
+    version: '0.1.0', date: '2026-11-29', title: 'First version',
+    changes: ['Single offline HTML file to log calories, workouts and money, with simple stats and backups.']
+  }
+];
 const STORAGE_KEY = 'dailyTrackerData.v2';
 const LEGACY_STORAGE_KEY = 'dailyTrackerData.v1';
 const COLLECTION_NAMES = ['food', 'workouts', 'money', 'bodyWeights'];
@@ -768,7 +832,7 @@ const ACCOUNTS = [{ name: 'Cash', icon: '💵' }, { name: 'Card', icon: '💳' }
 const DEFAULT_CATEGORY_ICON = '🏷️';
 const SAVE_METHODS = ['file', 'download', 'share', 'copy'];
 // Bookkeeping settings that don't count as "your data" when deciding whether there are unsaved changes.
-const SAVE_BOOKKEEPING_KEYS = ['lastBackupAt', 'lastSavedAt', 'lastSavedFingerprint', 'lastSavedFileName', 'lastSaveMethod', 'unsavedChangeCount', 'categoriesMigrated'];
+const SAVE_BOOKKEEPING_KEYS = ['lastBackupAt', 'lastSavedAt', 'lastSavedFingerprint', 'lastSavedFileName', 'lastSaveMethod', 'unsavedChangeCount', 'categoriesMigrated', 'lastSeenVersion'];
 const SAVED_FILE_NAME = 'tracker-data.json';
 const isAppleMobileDevice = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isAndroidDevice = /Android/i.test(navigator.userAgent);
@@ -788,7 +852,7 @@ const ICONS = {
 
 /* ---------- Body & calorie calculator constants (formulas and references) ---------- */
 
-// Conventional activity multipliers applied to BMR (daily energy = BMR × activity level, as in FAO/WHO/UNU [4]).
+// Conventional activity multipliers applied to BMR (daily energy = BMR × physical activity level; FAO, 2004).
 const ACTIVITY_LEVELS = [
   { value: 'sedentary', label: 'Sedentary', description: 'Desk job, little or no exercise', factor: 1.2 },
   { value: 'light', label: 'Lightly active', description: 'Light exercise 1–3 days a week', factor: 1.375 },
@@ -796,25 +860,28 @@ const ACTIVITY_LEVELS = [
   { value: 'very', label: 'Very active', description: 'Hard exercise 6–7 days a week', factor: 1.725 },
   { value: 'extra', label: 'Extremely active', description: 'Physical job plus hard training', factor: 1.9 }
 ];
-const KILOCALORIES_PER_KILOGRAM = 7700; // ≈3,500 kcal per pound [9]; a rough rule, real losses slow down over time
+const KILOCALORIES_PER_KILOGRAM = 7700; // ≈3,500 kcal per pound (Wishnofsky, 1958); a rough rule, real losses slow down over time (Hall, 2008)
 const CENTIMETERS_PER_INCH = 2.54;
-const CALCULATOR_REFERENCES = [
-  { text: 'Mifflin MD, St Jeor ST, Hill LA, Scott BJ, Daugherty SA, Koh YO. A new predictive equation for resting energy expenditure in healthy individuals. Am J Clin Nutr. 1990;51(2):241–247.', url: 'https://doi.org/10.1093/ajcn/51.2.241' },
-  { text: 'Frankenfield D, Roth-Yousey L, Compher C. Comparison of predictive equations for resting metabolic rate in healthy nonobese and obese adults: a systematic review. J Am Diet Assoc. 2005;105(5):775–789. (Found Mifflin–St Jeor the most reliable equation.)', url: 'https://doi.org/10.1016/j.jada.2005.02.005' },
-  { text: 'McArdle WD, Katch FI, Katch VL. Exercise Physiology: Nutrition, Energy, and Human Performance. Lippincott Williams & Wilkins. (Katch–McArdle equation: BMR = 370 + 21.6 × lean body mass in kg.)', url: '' },
-  { text: 'FAO/WHO/UNU. Human energy requirements: report of a joint FAO/WHO/UNU expert consultation. Food and Nutrition Technical Report Series No. 1. Rome: FAO; 2004. (Daily energy need = BMR × physical activity level.)', url: 'https://www.fao.org/3/y5686e/y5686e00.htm' },
-  { text: 'World Health Organization. Obesity: preventing and managing the global epidemic. WHO Technical Report Series 894. Geneva: WHO; 2000. (BMI categories.)', url: '' },
-  { text: 'WHO Expert Consultation. Appropriate body-mass index for Asian populations and its implications for policy and intervention strategies. Lancet. 2004;363(9403):157–163.', url: 'https://doi.org/10.1016/S0140-6736(03)15268-3' },
-  { text: 'Deurenberg P, Weststrate JA, Seidell JC. Body mass index as a measure of body fatness: age- and sex-specific prediction formulas. Br J Nutr. 1991;65(2):105–114.', url: 'https://doi.org/10.1079/BJN19910073' },
-  { text: 'Hodgdon JA, Beckett MB. Prediction of percent body fat for U.S. Navy men and women from body circumferences and height. Naval Health Research Center Reports No. 84-11 and 84-29. San Diego, CA; 1984.', url: '' },
-  { text: 'Hall KD. What is the required energy deficit per unit weight loss? Int J Obes. 2008;32(3):573–576. (Explains the ~7,700 kcal/kg or 3,500 kcal/lb rule and its limits.)', url: 'https://doi.org/10.1038/sj.ijo.0803720' },
-  { text: 'Institute of Medicine. Dietary Reference Intakes for Energy, Carbohydrate, Fiber, Fat, Fatty Acids, Cholesterol, Protein, and Amino Acids. Washington, DC: National Academies Press; 2005. (Protein RDA 0.8 g/kg.)', url: 'https://doi.org/10.17226/10490' },
-  { text: 'Morton RW, Murphy KT, McKellar SR, et al. A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults. Br J Sports Med. 2018;52(6):376–384. (~1.6 g/kg/day, up to 2.2.)', url: 'https://doi.org/10.1136/bjsports-2017-097608' },
-  { text: 'National Heart, Lung, and Blood Institute. Clinical Guidelines on the Identification, Evaluation, and Treatment of Overweight and Obesity in Adults: The Evidence Report. NIH Publication No. 98-4083; 1998. (Low-calorie diets: about 1,000–1,200 kcal/day for women, 1,200–1,600 for men.)', url: '' },
-  { text: 'Ashwell M, Gunn P, Gibson S. Waist-to-height ratio is a better screening tool than waist circumference and BMI for adult cardiometabolic risk factors: systematic review and meta-analysis. Obes Rev. 2012;13(3):275–286. (Keep waist under half your height.)', url: 'https://doi.org/10.1111/j.1467-789X.2011.00952.x' }
-];
-// Reference numbers used in the result labels (1-based, matching the list above).
-const REFERENCE_NUMBER = { mifflin: 1, frankenfield: 2, katch: 3, activity: 4, whoBmi: 5, asianBmi: 6, deurenberg: 7, navy: 8, energy: 9, proteinRda: 10, proteinTraining: 11, calorieFloor: 12, waistToHeight: 13 };
+// References in APA 7th edition style, alphabetical. *Asterisks* mark italics.
+// `citation` is the in-text form shown next to each calculation.
+const REFERENCES = {
+  ashwell: { citation: 'Ashwell et al., 2012', apa: 'Ashwell, M., Gunn, P., & Gibson, S. (2012). Waist-to-height ratio is a better screening tool than waist circumference and BMI for adult cardiometabolic risk factors: Systematic review and meta-analysis. *Obesity Reviews, 13*(3), 275–286.', url: 'https://doi.org/10.1111/j.1467-789X.2011.00952.x' },
+  deurenberg: { citation: 'Deurenberg et al., 1991', apa: 'Deurenberg, P., Weststrate, J. A., & Seidell, J. C. (1991). Body mass index as a measure of body fatness: Age- and sex-specific prediction formulas. *British Journal of Nutrition, 65*(2), 105–114.', url: 'https://doi.org/10.1079/BJN19910073' },
+  epley: { citation: 'Epley, 1985', apa: 'Epley, B. (1985). Poundage chart. In *Boyd Epley workout*. Body Enterprises.', url: '' },
+  fao: { citation: 'FAO, 2004', apa: 'Food and Agriculture Organization of the United Nations. (2004). *Human energy requirements: Report of a joint FAO/WHO/UNU expert consultation* (Food and Nutrition Technical Report Series No. 1). FAO.', url: 'https://www.fao.org/3/y5686e/y5686e00.htm' },
+  frankenfield: { citation: 'Frankenfield et al., 2005', apa: 'Frankenfield, D., Roth-Yousey, L., & Compher, C. (2005). Comparison of predictive equations for resting metabolic rate in healthy nonobese and obese adults: A systematic review. *Journal of the American Dietetic Association, 105*(5), 775–789.', url: 'https://doi.org/10.1016/j.jada.2005.02.005' },
+  hall: { citation: 'Hall, 2008', apa: 'Hall, K. D. (2008). What is the required energy deficit per unit weight loss? *International Journal of Obesity, 32*(3), 573–576.', url: 'https://doi.org/10.1038/sj.ijo.0803720' },
+  navyMen: { citation: 'Hodgdon & Beckett, 1984a', apa: 'Hodgdon, J. A., & Beckett, M. B. (1984a). *Prediction of percent body fat for U.S. Navy men from body circumferences and height* (Report No. 84-11). Naval Health Research Center.', url: '' },
+  navyWomen: { citation: 'Hodgdon & Beckett, 1984b', apa: 'Hodgdon, J. A., & Beckett, M. B. (1984b). *Prediction of percent body fat for U.S. Navy women from body circumferences and height* (Report No. 84-29). Naval Health Research Center.', url: '' },
+  iom: { citation: 'Institute of Medicine, 2005', apa: 'Institute of Medicine. (2005). *Dietary reference intakes for energy, carbohydrate, fiber, fat, fatty acids, cholesterol, protein, and amino acids*. The National Academies Press.', url: 'https://doi.org/10.17226/10490' },
+  katch: { citation: 'McArdle et al., 2015', apa: 'McArdle, W. D., Katch, F. I., & Katch, V. L. (2015). *Exercise physiology: Nutrition, energy, and human performance* (8th ed.). Wolters Kluwer Health.', url: '' },
+  mifflin: { citation: 'Mifflin et al., 1990', apa: 'Mifflin, M. D., St Jeor, S. T., Hill, L. A., Scott, B. J., Daugherty, S. A., & Koh, Y. O. (1990). A new predictive equation for resting energy expenditure in healthy individuals. *The American Journal of Clinical Nutrition, 51*(2), 241–247.', url: 'https://doi.org/10.1093/ajcn/51.2.241' },
+  morton: { citation: 'Morton et al., 2018', apa: 'Morton, R. W., Murphy, K. T., McKellar, S. R., Schoenfeld, B. J., Henselmans, M., Helms, E., Aragon, A. A., Devries, M. C., Banfield, L., Krieger, J. W., & Phillips, S. M. (2018). A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults. *British Journal of Sports Medicine, 52*(6), 376–384.', url: 'https://doi.org/10.1136/bjsports-2017-097608' },
+  nhlbi: { citation: 'NHLBI, 1998', apa: 'National Heart, Lung, and Blood Institute. (1998). *Clinical guidelines on the identification, evaluation, and treatment of overweight and obesity in adults: The evidence report* (NIH Publication No. 98-4083). National Institutes of Health.', url: '' },
+  whoAsian: { citation: 'WHO Expert Consultation, 2004', apa: 'WHO Expert Consultation. (2004). Appropriate body-mass index for Asian populations and its implications for policy and intervention strategies. *The Lancet, 363*(9403), 157–163.', url: 'https://doi.org/10.1016/S0140-6736(03)15268-3' },
+  wishnofsky: { citation: 'Wishnofsky, 1958', apa: 'Wishnofsky, M. (1958). Caloric equivalents of gained or lost weight. *The American Journal of Clinical Nutrition, 6*(5), 542–546.', url: 'https://doi.org/10.1093/ajcn/6.5.542' },
+  who: { citation: 'World Health Organization, 2000', apa: 'World Health Organization. (2000). *Obesity: Preventing and managing the global epidemic: Report of a WHO consultation* (WHO Technical Report Series No. 894). World Health Organization.', url: '' }
+};
 
 /* =====================================================================
    Date helpers — all dates are local "YYYY-MM-DD" keys
@@ -1021,6 +1088,7 @@ function createDefaultSettings() {
     lastSavedFileName: null,
     lastSaveMethod: null,
     unsavedChangeCount: 0,
+    lastSeenVersion: null,
     profile: createDefaultProfile()
   };
 }
@@ -1091,6 +1159,7 @@ function sanitizeSettings(settings) {
     lastSavedFileName: typeof settings.lastSavedFileName === 'string' ? settings.lastSavedFileName.slice(0, 200) : null,
     lastSaveMethod: SAVE_METHODS.includes(settings.lastSaveMethod) ? settings.lastSaveMethod : null,
     unsavedChangeCount: Math.max(0, Math.floor(toNonNegativeNumber(settings.unsavedChangeCount, 0))),
+    lastSeenVersion: typeof settings.lastSeenVersion === 'string' ? settings.lastSeenVersion.slice(0, 20) : null,
     profile: sanitizeProfile(settings.profile)
   };
 }
@@ -3155,8 +3224,87 @@ function openWeightSheet(entryId = null) {
 }
 
 /* =====================================================================
-   BODY & CALORIE CALCULATOR — published formulas, listed in CALCULATOR_REFERENCES
+   BODY & CALORIE CALCULATOR — published formulas, listed in REFERENCES (APA)
    ===================================================================== */
+
+/* ---------- Citations (APA 7th) and typeset formulas (MathML: built into Safari and Chrome, works offline) ---------- */
+
+/** APA in-text citation, e.g. "(Hall, 2008; Mifflin et al., 1990)". Each source links to its DOI or web page when it has one. */
+function cite(...referenceKeys) {
+  const sortedReferences = referenceKeys.map(referenceKey => REFERENCES[referenceKey])
+    .sort((first, second) => first.citation.localeCompare(second.citation));
+  const parts = sortedReferences.map(reference => (reference.url
+    ? `<a href="${escapeHtml(reference.url)}" target="_blank" rel="noopener">${escapeHtml(reference.citation)}</a>`
+    : escapeHtml(reference.citation)));
+  return `<cite class="citation">(${parts.join('; ')})</cite>`;
+}
+
+/** Numbers in worked calculations use a real minus sign. */
+function formatWorkedNumber(value, maximumFractionDigits) {
+  return formatNumber(value, maximumFractionDigits).replace(/^-/, '−');
+}
+
+function formatApaReference(reference) {
+  // *text* marks italics (journal names, volumes, book titles).
+  const html = escapeHtml(reference.apa).replace(/\*([^*]+)\*/g, '<em>$1</em>');
+  return reference.url ? `${html} <a href="${escapeHtml(reference.url)}" target="_blank" rel="noopener">${escapeHtml(reference.url)}</a>` : html;
+}
+
+function buildReferenceListHtml() {
+  const sortedReferences = Object.values(REFERENCES).sort((first, second) => first.apa.localeCompare(second.apa));
+  return `<ul class="reference-list">${sortedReferences.map(reference => `<li>${formatApaReference(reference)}</li>`).join('')}</ul>`;
+}
+
+// Small MathML builders.
+const mathText = text => `<mtext>${escapeHtml(text)}</mtext>`;
+const mathVariable = name => `<mi>${escapeHtml(name)}</mi>`; // single letters render in italics, like in papers
+const mathSubscript = (base, subscript) => `<msub>${base}${subscript}</msub>`;
+const mathNumber = value => `<mn>${escapeHtml(String(value))}</mn>`;
+const mathOperator = symbol => `<mo>${symbol}</mo>`;
+const mathRow = (...parts) => `<mrow>${parts.join('')}</mrow>`;
+const mathFraction = (numerator, denominator) => `<mfrac>${numerator}${denominator}</mfrac>`;
+const mathSquare = base => `<msup>${base}${mathNumber(2)}</msup>`;
+const mathBrackets = content => mathRow(mathOperator('('), content, mathOperator(')'));
+const mathLogTen = argument => mathRow(`<msub><mi>log</mi><mn>10</mn></msub>`, mathOperator('&#x2061;'), mathBrackets(argument));
+const mathBlock = (...parts) => `<math display="block">${mathRow(...parts)}</math>`;
+/** A formula split over two lines, the second continuing from the first (for long equations on narrow screens). */
+const mathTwoLines = (firstLineParts, secondLineParts) => `<math display="block"><mtable class="two-line-formula"><mtr><mtd>${mathRow(...firstLineParts)}</mtd></mtr><mtr><mtd>${mathRow(mathOperator('&#x2003;'), ...secondLineParts)}</mtd></mtr></mtable></math>`;
+const TIMES = mathOperator('×');
+const MINUS = mathOperator('−');
+const PLUS = mathOperator('+');
+const EQUALS = mathOperator('=');
+
+// Long formulas use short symbols with a key underneath (as in the papers), so they fit on a phone screen.
+const FORMULAS = {
+  bmi: mathBlock(mathText('BMI'), EQUALS, mathFraction(mathText('weight (kg)'), mathSquare(mathBrackets(mathText('height (m)'))))),
+  deurenberg: mathBlock(mathText('BF%'), EQUALS, mathNumber(1.2), mathText('BMI'), PLUS, mathNumber(0.23), mathVariable('A'), MINUS, mathNumber(10.8), mathVariable('S'), MINUS, mathNumber(5.4)),
+  navyMen: mathTwoLines(
+    [mathText('BF%'), EQUALS, mathNumber('86.010'), mathLogTen(mathRow(mathVariable('w'), MINUS, mathVariable('n')))],
+    [MINUS, mathNumber('70.041'), mathLogTen(mathVariable('h')), PLUS, mathNumber('36.76')]),
+  navyWomen: mathTwoLines(
+    [mathText('BF%'), EQUALS, mathNumber('163.205'), mathLogTen(mathRow(mathVariable('w'), PLUS, mathVariable('p'), MINUS, mathVariable('n')))],
+    [MINUS, mathNumber('97.684'), mathLogTen(mathVariable('h')), MINUS, mathNumber('78.387')]),
+  leanMass: mathBlock(mathText('LBM'), EQUALS, mathVariable('W'), TIMES, mathBrackets(mathRow(mathNumber(1), MINUS, mathFraction(mathText('BF%'), mathNumber(100))))),
+  mifflin: mathBlock(mathText('BMR'), EQUALS, mathNumber(10), mathVariable('W'), PLUS, mathNumber(6.25), mathVariable('H'), MINUS, mathNumber(5), mathVariable('A'), PLUS, mathVariable('s')),
+  katch: mathBlock(mathText('BMR'), EQUALS, mathNumber(370), PLUS, mathNumber(21.6), TIMES, mathText('LBM')),
+  maintenance: mathBlock(mathText('TDEE'), EQUALS, mathText('BMR'), TIMES, mathText('PAL')),
+  target: mathBlock(mathText('Target'), EQUALS, mathText('TDEE'), PLUS, mathFraction(mathRow(mathVariable('Δ'), TIMES, mathNumber('7,700')), mathNumber(7))),
+  observedMaintenance: mathBlock(mathText('TDEE'), EQUALS, mathSubscript(mathVariable('I'), mathText('avg')), MINUS, mathVariable('r'), TIMES, mathNumber('7,700')),
+  protein: mathBlock(mathText('Protein'), EQUALS, mathVariable('k'), TIMES, mathVariable('W')),
+  healthyWeight: mathBlock(mathVariable('W'), EQUALS, mathText('BMI'), TIMES, mathSquare(mathVariable('h'))),
+  waistToHeight: mathBlock(mathText('WHtR'), EQUALS, mathFraction(mathText('waist'), mathText('height'))),
+  epley: mathBlock(mathText('1RM'), EQUALS, mathVariable('W'), TIMES, mathBrackets(mathRow(mathNumber(1), PLUS, mathFraction(mathText('reps'), mathNumber(30)))))
+};
+
+function buildCalculationStep(title, citationHtml, formulaHtml, workedLines, noteText = '') {
+  return `
+    <div class="calculation-step">
+      <div class="calculation-title"><strong>${escapeHtml(title)}</strong> ${citationHtml}</div>
+      <div class="formula">${formulaHtml}</div>
+      ${noteText ? `<div class="calculation-note">${escapeHtml(noteText)}</div>` : ''}
+      ${workedLines.map(line => `<div class="worked">${escapeHtml(line)}</div>`).join('')}
+    </div>`;
+}
 
 function createDefaultProfile() {
   return {
@@ -3279,7 +3427,7 @@ function computeBodyMetrics({ sex, age, heightCentimeters, weightKilograms, prof
   const calorieFloor = sex === 'male' ? 1500 : 1200; // lower ends of usual low-calorie diets [12], rounded up
   const warnings = [];
   if (targetCalories < basalMetabolicRate) warnings.push('This target is below your estimated BMR. Eating below BMR for long periods is not recommended; choose a slower rate.');
-  if (targetCalories < calorieFloor) warnings.push(`Below about ${formatNumber(calorieFloor)} kcal/day, diets are usually done only with medical supervision [${REFERENCE_NUMBER.calorieFloor}].`);
+  if (targetCalories < calorieFloor) warnings.push(`Below about ${formatNumber(calorieFloor)} kcal/day, diets are usually done only with medical supervision (NHLBI, 1998).`);
   if (profile.weeklyWeightChangeKilograms < 0 && Math.abs(profile.weeklyWeightChangeKilograms) / weightKilograms > 0.01) warnings.push('Losing more than about 1% of body weight per week is fast and makes keeping muscle harder.');
 
   // Protein: RDA 0.8 g/kg [10]; about 1.6 g/kg (up to 2.2) helps when strength training [11].
@@ -3292,7 +3440,7 @@ function computeBodyMetrics({ sex, age, heightCentimeters, weightKilograms, prof
   const waistToHeightRatio = profile.waistCentimeters ? profile.waistCentimeters / heightCentimeters : null;
 
   return {
-    missing, bodyMassIndex, bodyMassIndexClass, healthyWeightRange, bodyFatPercent, bodyFatSource, leanMassKilograms,
+    missing, inputs: { sex, age, heightCentimeters, weightKilograms }, bodyMassIndex, bodyMassIndexClass, healthyWeightRange, bodyFatPercent, bodyFatSource, leanMassKilograms,
     mifflinBmr, katchBmr, usesKatch, basalMetabolicRate, activityLevel, suggestedActivity, maintenanceCalories,
     dailyAdjustment, targetCalories, targetIsFromLogs, warnings, proteinMinimum, proteinForTraining, proteinUpper, suggestedProtein, isTraining,
     waistToHeightRatio
@@ -3336,8 +3484,86 @@ function getWeeklyChangeOptions() {
   return [-0.75, -0.5, -0.25, 0, 0.25].map(kilograms => ({ kilograms, label: kilograms === 0 ? 'Keep' : `${kilograms > 0 ? '+' : '−'}${Math.abs(kilograms)}` }));
 }
 
-function referenceLink(referenceKey) {
-  return `<sup class="reference-mark">[${REFERENCE_NUMBER[referenceKey]}]</sup>`;
+/** Every step written out: the formula (typeset), then the same formula with your numbers. */
+function buildCalculationStepsHtml(metrics, observedMaintenance) {
+  const { sex, age, heightCentimeters, weightKilograms } = metrics.inputs;
+  const profile = appData.settings.profile;
+  const unit = appData.settings.weightUnit;
+  const heightMeters = heightCentimeters / 100;
+  const isMale = sex === 'male';
+  const kilogramsText = value => formatNumber(value, 1);
+  const bmiCitation = profile.useAsianBmiCutoffs ? cite('who', 'whoAsian') : cite('who');
+  const healthyUpper = profile.useAsianBmiCutoffs ? 22.9 : 24.9;
+  const steps = [];
+  const unitNote = unit === 'lb' ? [`${formatNumber(fromKilograms(weightKilograms), 1)} lb = ${kilogramsText(weightKilograms)} kg (the formulas use kg and cm)`] : [];
+
+  steps.push(buildCalculationStep('Body mass index', bmiCitation, FORMULAS.bmi, [
+    ...unitNote,
+    `${kilogramsText(weightKilograms)} ÷ ${formatNumber(heightMeters, 2)}² = ${formatNumber(metrics.bodyMassIndex, 1)} → ${metrics.bodyMassIndexClass.label.toLowerCase()} (healthy 18.5–${healthyUpper})`
+  ]));
+
+  if (metrics.bodyFatSource === 'measured') {
+    steps.push(buildCalculationStep('Body fat', '', '', [`Your measured value: ${formatNumber(metrics.bodyFatPercent, 1)}%`]));
+  } else if (metrics.bodyFatSource === 'navy') {
+    const toInches = centimeters => formatNumber(centimeters / CENTIMETERS_PER_INCH, 1);
+    const workedLine = isMale
+      ? `86.010 × log₁₀(${toInches(profile.waistCentimeters)} − ${toInches(profile.neckCentimeters)}) − 70.041 × log₁₀(${toInches(heightCentimeters)}) + 36.76 = ${formatNumber(metrics.bodyFatPercent, 1)}%`
+      : `163.205 × log₁₀(${toInches(profile.waistCentimeters)} + ${toInches(profile.hipCentimeters)} − ${toInches(profile.neckCentimeters)}) − 97.684 × log₁₀(${toInches(heightCentimeters)}) − 78.387 = ${formatNumber(metrics.bodyFatPercent, 1)}%`;
+    steps.push(buildCalculationStep('Body fat, US Navy tape method', cite(isMale ? 'navyMen' : 'navyWomen'), isMale ? FORMULAS.navyMen : FORMULAS.navyWomen,
+      [workedLine], `w = waist, n = neck${isMale ? '' : ', p = hips'}, h = height, all in inches (1 in = 2.54 cm).`));
+  } else {
+    steps.push(buildCalculationStep('Body fat, estimated from BMI', cite('deurenberg'), FORMULAS.deurenberg, [
+      `1.2 × ${formatNumber(metrics.bodyMassIndex, 1)} + 0.23 × ${age} − 10.8 × ${isMale ? 1 : 0} − 5.4 = ${formatNumber(metrics.bodyFatPercent, 1)}%`
+    ], 'A = age in years; S = 1 for men, 0 for women. Less accurate for very muscular people; add tape measurements or a measured value for better results.'));
+  }
+
+  steps.push(buildCalculationStep('Lean body mass', '', FORMULAS.leanMass, [
+    `${kilogramsText(weightKilograms)} × (1 − ${formatNumber(metrics.bodyFatPercent, 1)} ÷ 100) = ${kilogramsText(metrics.leanMassKilograms)} kg`
+  ], 'LBM = lean body mass; W = weight in kg; BF% = body fat percentage.'));
+
+  const mifflinLine = `10 × ${kilogramsText(weightKilograms)} + 6.25 × ${formatNumber(heightCentimeters, 1)} − 5 × ${age} ${isMale ? '+ 5' : '− 161'} = ${formatNumber(metrics.mifflinBmr)} kcal/day`;
+  if (metrics.usesKatch) {
+    steps.push(buildCalculationStep('Basal metabolic rate (BMR), Katch–McArdle', cite('katch'), FORMULAS.katch, [
+      `370 + 21.6 × ${kilogramsText(metrics.leanMassKilograms)} = ${formatNumber(metrics.katchBmr)} kcal/day`
+    ], 'LBM = lean body mass in kg. Used because a real body-fat figure is available; it accounts for muscle.'));
+    steps.push(buildCalculationStep('For comparison: Mifflin–St Jeor', cite('mifflin', 'frankenfield'), FORMULAS.mifflin, [mifflinLine], 'W = weight (kg), H = height (cm), A = age (years), s = +5 for men or −161 for women.'));
+  } else {
+    steps.push(buildCalculationStep('Basal metabolic rate (BMR), Mifflin–St Jeor', cite('mifflin', 'frankenfield'), FORMULAS.mifflin, [mifflinLine],
+      'W = weight (kg), H = height (cm), A = age (years), s = +5 for men or −161 for women. Rated the most accurate common BMR equation in a systematic review.'));
+  }
+
+  steps.push(buildCalculationStep('Maintenance calories (TDEE)', cite('fao'), FORMULAS.maintenance, [
+    `${formatNumber(metrics.basalMetabolicRate)} × ${metrics.activityLevel.factor} (${metrics.activityLevel.label.toLowerCase()}) = ${formatNumber(metrics.maintenanceCalories)} kcal/day`
+  ], 'TDEE = total daily energy expenditure; PAL = physical activity level (1.2 sedentary to 1.9 extremely active).'));
+
+  let maintenanceForTarget = metrics.maintenanceCalories;
+  if (observedMaintenance) {
+    const trendKilogramsPerDay = toKilograms(observedMaintenance.weeklyRate / 7);
+    maintenanceForTarget = observedMaintenance.maintenanceCalories;
+    steps.push(buildCalculationStep('Maintenance measured from your logs', cite('hall', 'wishnofsky'), FORMULAS.observedMaintenance, [
+      `${formatNumber(observedMaintenance.averageCalories)} − (${formatWorkedNumber(trendKilogramsPerDay, 3)}) × 7,700 = ${formatNumber(observedMaintenance.maintenanceCalories)} kcal/day`
+    ], `I_avg = your average daily intake; r = your weight trend in kg per day (over the last ${observedMaintenance.trackedDays} days); 7,700 kcal ≈ 1 kg of body weight. This replaces the formula in your target.`));
+  }
+
+  steps.push(buildCalculationStep('Daily calorie target', cite('hall', 'wishnofsky'), FORMULAS.target, [
+    `${formatNumber(maintenanceForTarget)} + (${formatWorkedNumber(profile.weeklyWeightChangeKilograms, 3)} × 7,700) ÷ 7 = ${formatNumber(metrics.targetCalories)} kcal/day`
+  ], 'Δ = your chosen weekly change in kg (negative to lose). A rough rule: weight loss usually slows over time as the body adapts.'));
+
+  steps.push(buildCalculationStep('Protein', cite('iom', 'morton'), FORMULAS.protein, [
+    `Minimum (RDA): 0.8 × ${kilogramsText(weightKilograms)} = ${formatNumber(metrics.proteinMinimum)} g/day`,
+    `Strength training: 1.6 × ${kilogramsText(weightKilograms)} = ${formatNumber(metrics.proteinForTraining)} g/day (up to 2.2 × = ${formatNumber(metrics.proteinUpper)} g)`
+  ], 'k = grams of protein per kg of body weight; W = weight in kg.'));
+
+  steps.push(buildCalculationStep('Healthy weight range', bmiCitation, FORMULAS.healthyWeight, [
+    `18.5 × ${formatNumber(heightMeters, 2)}² = ${kilogramsText(metrics.healthyWeightRange[0])} kg   to   ${healthyUpper} × ${formatNumber(heightMeters, 2)}² = ${kilogramsText(metrics.healthyWeightRange[1])} kg`
+  ], 'W = weight in kg; h = height in metres.'));
+
+  if (metrics.waistToHeightRatio) {
+    steps.push(buildCalculationStep('Waist-to-height ratio', cite('ashwell'), FORMULAS.waistToHeight, [
+      `${formatNumber(profile.waistCentimeters, 1)} ÷ ${formatNumber(heightCentimeters, 1)} = ${formatNumber(metrics.waistToHeightRatio, 2)} (aim for under 0.5)`
+    ]));
+  }
+  return steps.join('');
 }
 
 function buildCalculatorResultsHtml(metrics, observedMaintenance) {
@@ -3345,39 +3571,44 @@ function buildCalculatorResultsHtml(metrics, observedMaintenance) {
     return `<div class="empty-line">Fill in your ${escapeHtml(metrics.missing.join(', '))} to see your numbers.</div>`;
   }
   const unit = appData.settings.weightUnit;
-  const bodyFatSourceText = { measured: 'your measured value', navy: `tape measurements (US Navy method)`, bmi: 'estimated from BMI and age' }[metrics.bodyFatSource];
-  const bodyFatReference = { measured: '', navy: referenceLink('navy'), bmi: referenceLink('deurenberg') }[metrics.bodyFatSource];
+  const profile = appData.settings.profile;
+  const bodyFatSourceText = { measured: 'your measured value', navy: 'tape measurements (US Navy method)', bmi: 'estimated from BMI and age' }[metrics.bodyFatSource];
   const goalLabel = metrics.dailyAdjustment === 0 ? 'to maintain'
-    : `to ${metrics.dailyAdjustment < 0 ? 'lose' : 'gain'} ${formatWeight(Math.abs(fromKilograms(appData.settings.profile.weeklyWeightChangeKilograms)), 2)}/week`;
+    : `to ${metrics.dailyAdjustment < 0 ? 'lose' : 'gain'} ${formatWeight(Math.abs(fromKilograms(profile.weeklyWeightChangeKilograms)), 2)}/week`;
   const tiles = `
     <div class="stat-grid">
-      <div class="stat-tile"><div class="stat-label">BMI ${referenceLink(appData.settings.profile.useAsianBmiCutoffs ? 'asianBmi' : 'whoBmi')}</div><div class="stat-value">${formatNumber(metrics.bodyMassIndex, 1)}</div><div class="stat-detail"><span class="delta ${metrics.bodyMassIndexClass.tone}">${escapeHtml(metrics.bodyMassIndexClass.label)}</span></div></div>
-      <div class="stat-tile"><div class="stat-label">Body fat ${bodyFatReference}</div><div class="stat-value">${formatNumber(metrics.bodyFatPercent, 1)}%</div><div class="stat-detail">${escapeHtml(bodyFatSourceText)}</div></div>
+      <div class="stat-tile"><div class="stat-label">BMI</div><div class="stat-value">${formatNumber(metrics.bodyMassIndex, 1)}</div><div class="stat-detail"><span class="delta ${metrics.bodyMassIndexClass.tone}">${escapeHtml(metrics.bodyMassIndexClass.label)}</span></div></div>
+      <div class="stat-tile"><div class="stat-label">Body fat</div><div class="stat-value">${formatNumber(metrics.bodyFatPercent, 1)}%</div><div class="stat-detail">${escapeHtml(bodyFatSourceText)}</div></div>
       <div class="stat-tile"><div class="stat-label">Lean mass</div><div class="stat-value">${escapeHtml(formatWeight(fromKilograms(metrics.leanMassKilograms)))}</div><div class="stat-detail">weight without fat</div></div>
-      <div class="stat-tile"><div class="stat-label">BMR ${referenceLink(metrics.usesKatch ? 'katch' : 'mifflin')}</div><div class="stat-value">${formatNumber(metrics.basalMetabolicRate)} kcal</div><div class="stat-detail">${metrics.usesKatch ? `Katch–McArdle · Mifflin gives ${formatNumber(metrics.mifflinBmr)}` : 'Mifflin–St Jeor · calories at complete rest'}</div></div>
+      <div class="stat-tile"><div class="stat-label">BMR</div><div class="stat-value">${formatNumber(metrics.basalMetabolicRate)} kcal</div><div class="stat-detail">${metrics.usesKatch ? 'Katch–McArdle' : 'Mifflin–St Jeor'} · at complete rest</div></div>
     </div>`;
   const observedHtml = observedMaintenance
-    ? `<li><span class="insight-icon">📊</span><span class="insight-text">From your own logs (last ${observedMaintenance.trackedDays} days): about <strong>${formatNumber(Math.round(observedMaintenance.maintenanceCalories / 10) * 10)} kcal/day</strong>. You ate ${formatNumber(observedMaintenance.averageCalories)} kcal/day while your weight trended ${escapeHtml(formatSigned(observedMaintenance.weeklyRate, 2, ` ${unit}`))}/week. Your target uses this instead of the formula.</span></li>`
+    ? `<li><span class="insight-icon">📊</span><span class="insight-text">From your own logs (last ${observedMaintenance.trackedDays} days): about <strong>${formatNumber(Math.round(observedMaintenance.maintenanceCalories / 10) * 10)} kcal/day</strong>. Your target uses this instead of the formula. ${cite('hall')}</span></li>`
     : '<li><span class="insight-icon">📊</span><span class="insight-text">Log food and weigh in on most days for 2+ weeks and the app will also measure your real maintenance from your logs.</span></li>';
   const healthyRange = `${formatNumber(fromKilograms(metrics.healthyWeightRange[0]), 1)}–${formatNumber(fromKilograms(metrics.healthyWeightRange[1]), 1)} ${unit}`;
   const waistHtml = metrics.waistToHeightRatio
-    ? `<li><span class="insight-icon">📏</span><span class="insight-text">Waist-to-height ratio ${formatNumber(metrics.waistToHeightRatio, 2)}: ${metrics.waistToHeightRatio < 0.5 ? 'under 0.5, in the low-risk range' : 'above 0.5; keeping your waist under half your height lowers health risk'} ${referenceLink('waistToHeight')}</span></li>`
+    ? `<li><span class="insight-icon">📏</span><span class="insight-text">Waist-to-height ratio ${formatNumber(metrics.waistToHeightRatio, 2)}: ${metrics.waistToHeightRatio < 0.5 ? 'under 0.5, in the low-risk range' : 'above 0.5; keeping your waist under half your height lowers health risk'} ${cite('ashwell')}</span></li>`
     : '';
   return `
     ${tiles}
     <div class="calorie-summary">
-      <div><div class="stat-label">Maintenance (TDEE) ${referenceLink('activity')}</div><div class="calorie-big">${formatNumber(Math.round(metrics.maintenanceCalories / 10) * 10)}<small> kcal/day</small></div><div class="stat-detail">BMR × ${metrics.activityLevel.factor} (${escapeHtml(metrics.activityLevel.label.toLowerCase())})</div></div>
-      <div><div class="stat-label">Your target ${referenceLink('energy')}</div><div class="calorie-big accent">${formatNumber(Math.round(metrics.targetCalories / 10) * 10)}<small> kcal/day</small></div><div class="stat-detail">${escapeHtml(goalLabel)}${metrics.dailyAdjustment ? ` (${formatSigned(Math.round(metrics.dailyAdjustment), 0)} kcal)` : ''}${metrics.targetIsFromLogs ? ' · from your measured maintenance' : ''}</div></div>
+      <div><div class="stat-label">Maintenance (TDEE)</div><div class="calorie-big">${formatNumber(Math.round(metrics.maintenanceCalories / 10) * 10)}<small> kcal/day</small></div><div class="stat-detail">BMR × ${metrics.activityLevel.factor} (${escapeHtml(metrics.activityLevel.label.toLowerCase())})</div></div>
+      <div><div class="stat-label">Your target</div><div class="calorie-big accent">${formatNumber(Math.round(metrics.targetCalories / 10) * 10)}<small> kcal/day</small></div><div class="stat-detail">${escapeHtml(goalLabel)}${metrics.dailyAdjustment ? ` (${formatSigned(Math.round(metrics.dailyAdjustment), 0)} kcal)` : ''}${metrics.targetIsFromLogs ? ' · from your measured maintenance' : ''}</div></div>
     </div>
-    ${metrics.warnings.length ? `<div class="calculator-warning">${metrics.warnings.map(warning => `<div>⚠️ ${escapeHtml(warning).replace(/\[(\d+)\]/g, '<sup class="reference-mark">[$1]</sup>')}</div>`).join('')}</div>` : ''}
+    ${metrics.warnings.length ? `<div class="calculator-warning">${metrics.warnings.map(warning => `<div>⚠️ ${escapeHtml(warning)}</div>`).join('')}</div>` : ''}
     <ul class="insight-list">
-      <li><span class="insight-icon">🥩</span><span class="insight-text">Protein: at least <strong>${formatNumber(metrics.proteinMinimum)} g/day</strong> (0.8 g/kg) ${referenceLink('proteinRda')}${metrics.isTraining ? `; since you train, about <strong>${formatNumber(metrics.proteinForTraining)} g</strong> (1.6 g/kg, up to ${formatNumber(metrics.proteinUpper)} g) helps build muscle ${referenceLink('proteinTraining')}` : `; about ${formatNumber(metrics.proteinForTraining)} g (1.6 g/kg) if you start strength training ${referenceLink('proteinTraining')}`}.</span></li>
-      <li><span class="insight-icon">🎯</span><span class="insight-text">Healthy weight for your height: <strong>${escapeHtml(healthyRange)}</strong> (BMI 18.5–${appData.settings.profile.useAsianBmiCutoffs ? '22.9' : '24.9'}).</span></li>
+      <li><span class="insight-icon">🥩</span><span class="insight-text">Protein: at least <strong>${formatNumber(metrics.proteinMinimum)} g/day</strong> (0.8 g/kg) ${cite('iom')}${metrics.isTraining ? `; since you train, about <strong>${formatNumber(metrics.proteinForTraining)} g</strong> (1.6 g/kg, up to ${formatNumber(metrics.proteinUpper)} g) helps build muscle ${cite('morton')}` : `; about ${formatNumber(metrics.proteinForTraining)} g (1.6 g/kg) if you start strength training ${cite('morton')}`}.</span></li>
+      <li><span class="insight-icon">🎯</span><span class="insight-text">Healthy weight for your height: <strong>${escapeHtml(healthyRange)}</strong> (BMI 18.5–${profile.useAsianBmiCutoffs ? '22.9' : '24.9'}) ${profile.useAsianBmiCutoffs ? cite('who', 'whoAsian') : cite('who')}.</span></li>
       ${waistHtml}
       ${observedHtml}
     </ul>
     <button type="button" class="primary-button" style="width:100%" data-calculator-apply>Use ${formatNumber(Math.round(metrics.targetCalories / 10) * 10)} kcal & ${formatNumber(metrics.suggestedProtein)} g protein as my daily goals</button>
-    <p class="hint">These are estimates from population formulas; real needs vary by roughly ±10–20%. Not medical advice. If you have a health condition, are pregnant, or are under 18, ask a professional.</p>`;
+    <p class="hint">These are estimates from population formulas; real needs vary by roughly ±10–20%. Not medical advice. If you have a health condition, are pregnant, or are under 18, ask a professional.</p>
+    <div class="calculation-section">
+      <h3 class="calculation-heading">How it's calculated</h3>
+      <p class="hint">Each formula, then the same formula with your numbers. Sources in APA style; full references below.</p>
+      ${buildCalculationStepsHtml(metrics, observedMaintenance)}
+    </div>`;
 }
 
 function openBodyCalculatorSheet() {
@@ -3431,9 +3662,9 @@ function openBodyCalculatorSheet() {
         <label class="checkbox-row"><input type="checkbox" name="useAsianBmiCutoffs" ${profile.useAsianBmiCutoffs ? 'checked' : ''}> Use WHO BMI cut-offs for Asian populations (overweight from 23)</label>
         <div class="card calculator-results" style="margin:0" data-calculator-results></div>
         <details class="calculator-details">
-          <summary>References &amp; formulas</summary>
-          <ol class="reference-list">${CALCULATOR_REFERENCES.map(reference => `<li>${escapeHtml(reference.text)}${reference.url ? ` <a href="${escapeHtml(reference.url)}" target="_blank" rel="noopener">${escapeHtml(reference.url.replace('https://', ''))}</a>` : ''}</li>`).join('')}</ol>
-          <p class="hint">Formulas used: BMI = kg ÷ m². Mifflin–St Jeor BMR = 10 × kg + 6.25 × cm − 5 × age + 5 (men) or − 161 (women). Katch–McArdle BMR = 370 + 21.6 × lean kg. Deurenberg body fat % = 1.2 × BMI + 0.23 × age − 10.8 × (1 for men, 0 for women) − 5.4. US Navy: men 86.010·log₁₀(waist − neck) − 70.041·log₁₀(height) + 36.76; women 163.205·log₁₀(waist + hip − neck) − 97.684·log₁₀(height) − 78.387 (inches). Maintenance = BMR × activity factor. Target = maintenance ± weekly change × 7,700 kcal/kg ÷ 7.</p>
+          <summary>References (APA)</summary>
+          <p class="hint" style="margin-top:8px">Tap a citation or link to open the source (needs internet).</p>
+          ${buildReferenceListHtml()}
         </details>
       </div>
       <div class="sheet-footer"><button type="button" class="primary-button" data-action="close-sheet">Done</button></div>
@@ -3513,6 +3744,37 @@ function openBodyCalculatorSheet() {
     });
     recalculate();
   });
+}
+
+/* =====================================================================
+   VERSION & WHAT'S NEW
+   ===================================================================== */
+
+function openChangelogSheet() {
+  const html = `
+    <div class="sheet-form">
+      ${buildSheetHeader("What's new")}
+      <div class="sheet-body">
+        <p class="hint">You're on version <strong>${APP_VERSION}</strong>. Updates arrive automatically when you open the app while online.</p>
+        ${VERSION_HISTORY.map(entry => `
+          <section class="version-entry ${entry.version === APP_VERSION ? 'current' : ''}">
+            <h3>v${escapeHtml(entry.version)} · ${escapeHtml(entry.title)} ${entry.version === APP_VERSION ? '<span class="version-badge">current</span>' : ''}<small>${escapeHtml(formatMediumDate(entry.date))}</small></h3>
+            <ul>${entry.changes.map(change => `<li>${escapeHtml(change)}</li>`).join('')}</ul>
+          </section>`).join('')}
+      </div>
+      <div class="sheet-footer"><button type="button" class="primary-button" data-action="close-sheet">Done</button></div>
+    </div>`;
+  openSheet(html, () => sheet.style.setProperty('--sheet-accent', 'var(--money)'));
+}
+
+/** After an update, say so once (with a link to the changes). New installs just record the version. */
+function announceUpdateIfNeeded() {
+  const settings = appData.settings;
+  if (settings.lastSeenVersion === APP_VERSION) return;
+  const isUpdate = settings.lastSeenVersion !== null || hasAnyEntries();
+  settings.lastSeenVersion = APP_VERSION;
+  saveData();
+  if (isUpdate) setTimeout(() => showToast(`Updated to version ${APP_VERSION}`, { label: "What's new", onClick: openChangelogSheet }), 600);
 }
 
 /* =====================================================================
@@ -3929,7 +4191,9 @@ function buildWorkoutAnalysis(period) {
         </tr>`;
       }).join('')}</tbody>
     </table></div>
-    <p class="hint" style="margin-top:8px">Weights in ${escapeHtml(unit)}. *1RM = estimated one-rep max (Epley formula, sets of up to 12 reps).</p>`;
+    <p class="hint" style="margin-top:8px">Weights in ${escapeHtml(unit)}. *1RM = estimated one-rep max for sets of up to 12 reps ${cite('epley')}:</p>
+    <div class="formula">${FORMULAS.epley}</div>
+    <p class="hint">W = weight lifted; reps = repetitions in the set.</p>`;
 
   // Progress chart for one exercise (all-time, so progress is visible across periods).
   const exercisesWithWeight = [...historyIndex.entriesByExercise.entries()]
@@ -4299,7 +4563,7 @@ function buildWeightAnalysis(period) {
   const observedMaintenance = computeObservedMaintenance(period.startKey, period.elapsedEndKey);
   const averageCalories = computeAverageDailyCalories(filterByDateRange(appData.food, period.startKey, period.elapsedEndKey).filter(entry => entry.date !== getTodayKey()));
   if (observedMaintenance) {
-    insights.push({ icon: '🔥', text: `Measured maintenance: about ${formatNumber(Math.round(observedMaintenance.maintenanceCalories / 10) * 10)} kcal/day. You ate ${formatNumber(observedMaintenance.averageCalories)} kcal/day while your weight trended ${formatSigned(observedMaintenance.weeklyRate, 2, ` ${unit}`)}/week (it gets more accurate the more you log).` });
+    insights.push({ icon: '🔥', text: `Measured maintenance: about ${formatNumber(Math.round(observedMaintenance.maintenanceCalories / 10) * 10)} kcal/day. You ate ${formatNumber(observedMaintenance.averageCalories)} kcal/day while your weight trended ${formatSigned(observedMaintenance.weeklyRate, 2, ` ${unit}`)}/week (it gets more accurate the more you log). Method: intake minus weight trend × 7,700 kcal/kg (Hall, 2008).` });
   } else if (averageCalories !== null && Math.abs(change) >= 0.05 && spanDays >= 7) {
     insights.push({ icon: '🔗', text: `You averaged ${formatNumber(averageCalories)} kcal per logged day while your weight went ${change < 0 ? 'down' : 'up'}. Log food on most days to get a maintenance-calorie estimate.` });
   }
@@ -4642,6 +4906,7 @@ function openSettingsSheet() {
             <li><span>⚕️</span><span><strong>Not medical or financial advice.</strong> Calorie and body numbers are estimates from published formulas. Check with a doctor or dietitian before big diet or exercise changes. Use at your own risk; the author isn't responsible for injuries, health effects or lost data.</span></li>
           </ul>
           <p class="hint">Provided as is, under the MIT License · © 2026 Demodesu</p>
+          <button type="button" class="secondary-button" data-action="open-changelog">Version ${APP_VERSION} (${escapeHtml(formatMediumDate(VERSION_HISTORY[0].date))}) · What's new</button>
         </div>
         <div class="settings-group">
           <h3>⚠️ Danger zone</h3>
@@ -5390,6 +5655,7 @@ const clickActions = {
   'open-export': () => openExportSheet(),
   'open-categories': () => openCategoriesSheet(),
   'open-calculator': () => openBodyCalculatorSheet(),
+  'open-changelog': () => openChangelogSheet(),
   'open-data': () => openDataSheet(),
   'save-now': () => saveToFile(),
   'close-sheet': () => closeSheet(),
@@ -5518,7 +5784,9 @@ if (navigator.storage && navigator.storage.persist) {
 }
 if (!appData.settings.categoriesMigrated) adoptTypedCategories();
 saveData(); // also checks that storage works, and moves data saved by the older version to the new format
+document.querySelector('[data-app-version]').textContent = `v${APP_VERSION}`;
 setView('food');
+announceUpdateIfNeeded();
 
 // When served from a web address (e.g. GitHub Pages), cache the app so it opens offline from the home screen.
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
