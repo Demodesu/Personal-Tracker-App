@@ -99,7 +99,13 @@
   body[data-view="stats"] { --view-accent: var(--stats); }
   body.sheet-open { overflow: hidden; }
   button, input, select, textarea { font: inherit; color: inherit; }
-  button { cursor: pointer; -webkit-user-select: none; user-select: none; }
+  button {
+    cursor: pointer; -webkit-user-select: none; user-select: none;
+    -webkit-appearance: none; appearance: none; margin: 0; padding: 0; line-height: 1.25; text-align: center;
+  }
+  /* Icon-only buttons: centre the drawn icon with flexbox (most reliable across Safari and Chrome). */
+  .icon-button, .chevron-button, .add-small-button, .fab, .stepper button, .tab-button svg { flex-shrink: 0; }
+  .icon-button svg, .chevron-button svg, .add-small-button svg, .fab svg, .stepper button svg { display: block; margin: auto; }
   svg { display: block; }
 
   .app {
@@ -117,7 +123,7 @@
   .icon-button {
     width: 40px; height: 40px; border-radius: 50%; border: none; flex: none;
     background: var(--surface); color: var(--text); box-shadow: var(--shadow);
-    display: grid; place-items: center; transition: transform 0.15s, background 0.2s;
+    display: inline-flex; align-items: center; justify-content: center; transition: transform 0.15s, background 0.2s;
   }
   .icon-button:active { transform: scale(0.9); }
   .icon-button svg { width: 20px; height: 20px; }
@@ -143,10 +149,17 @@
 
   /* ---------- Day strip ---------- */
   .day-strip { padding: 10px 10px 12px; }
-  .day-strip-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
+  .day-strip-top, .period-navigator.with-pill {
+    display: grid; grid-template-columns: 36px 52px minmax(0, 1fr) 52px 36px; align-items: center; gap: 2px; margin-bottom: 8px;
+  }
+  .period-navigator.with-pill { margin-bottom: 0; }
+  .day-strip-top > .chevron-button:first-child, .period-navigator.with-pill > .chevron-button:first-child { grid-column: 1; }
+  .day-strip-top > .date-picker-wrap, .period-navigator.with-pill > .period-label { grid-column: 3; }
+  .day-strip-top > .today-pill, .period-navigator.with-pill > .today-pill { grid-column: 4; justify-self: center; }
+  .day-strip-top > .chevron-button:last-child, .period-navigator.with-pill > .chevron-button:last-child { grid-column: 5; }
   .chevron-button {
     width: 36px; height: 36px; border-radius: 12px; border: none; background: transparent; color: var(--text-secondary);
-    display: grid; place-items: center; transition: background 0.2s, transform 0.15s;
+    display: inline-flex; align-items: center; justify-content: center; transition: background 0.2s, transform 0.15s;
   }
   .chevron-button:active { transform: scale(0.88); background: var(--surface-muted); }
   .chevron-button:disabled { opacity: 0.25; pointer-events: none; }
@@ -157,7 +170,7 @@
   .date-overlay { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; border: none; }
   .today-pill {
     border: none; background: color-mix(in srgb, var(--view-accent) 14%, transparent); color: var(--view-accent);
-    font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 99px;
+    font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 99px; white-space: nowrap;
   }
   .week-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
   .week-day {
@@ -210,7 +223,7 @@
   .add-small-button {
     width: 30px; height: 30px; border-radius: 10px; border: none; flex: none;
     background: color-mix(in srgb, var(--view-accent) 14%, transparent); color: var(--view-accent);
-    display: grid; place-items: center; transition: transform 0.15s;
+    display: inline-flex; align-items: center; justify-content: center; transition: transform 0.15s;
   }
   .add-small-button:active { transform: scale(0.85); }
   .add-small-button svg { width: 16px; height: 16px; }
@@ -437,7 +450,7 @@
     position: fixed; z-index: 30; right: max(18px, calc(50% - 282px)); bottom: calc(84px + env(safe-area-inset-bottom));
     width: 60px; height: 60px; border-radius: 22px; border: none; color: #fff;
     background: var(--view-accent); box-shadow: 0 8px 24px color-mix(in srgb, var(--view-accent) 45%, transparent);
-    display: grid; place-items: center;
+    display: flex; align-items: center; justify-content: center;
     transition: background 0.35s, box-shadow 0.35s, transform 0.35s var(--ease-out), opacity 0.25s;
   }
   .fab svg { width: 28px; height: 28px; transition: transform 0.35s var(--ease-out); }
@@ -519,11 +532,13 @@
   .choice.selected { border-color: var(--sheet-accent, var(--view-accent)); background: color-mix(in srgb, var(--sheet-accent, var(--view-accent)) 12%, var(--surface)); }
   .stepper { display: flex; align-items: center; background: var(--surface-muted); border-radius: 14px; overflow: hidden; border: 1.5px solid transparent; transition: border-color 0.2s; }
   .stepper:focus-within { border-color: var(--view-accent); }
-  .stepper button { width: 44px; height: 48px; border: none; background: transparent; font-size: 22px; font-weight: 600; color: var(--view-accent); flex: none; transition: background 0.15s; }
+  .stepper button { width: 44px; height: 48px; border: none; background: transparent; color: var(--view-accent); flex: none; display: flex; align-items: center; justify-content: center; transition: background 0.15s; }
+  .stepper button svg { width: 20px; height: 20px; }
   .stepper button:active { background: var(--surface-pressed); }
   .stepper input { flex: 1; min-width: 0; width: 100%; text-align: center; border: none; background: transparent; font-size: 20px; font-weight: 800; outline: none; padding: 0; font-variant-numeric: tabular-nums; }
   .stepper.large input { font-size: 30px; }
-  .stepper.large button { height: 60px; width: 56px; font-size: 26px; }
+  .stepper.large button { height: 60px; width: 56px; }
+  .stepper.large button svg { width: 24px; height: 24px; }
   .history-panel {
     background: color-mix(in srgb, var(--view-accent) 9%, var(--surface)); border-radius: 14px; padding: 10px 12px; font-size: 14px;
     display: flex; flex-direction: column; gap: 2px; animation: fadeUp 0.3s var(--ease-out);
@@ -540,6 +555,34 @@
   .button-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .button-grid .secondary-button, .button-grid .primary-button { font-size: 14px; padding: 12px 10px; }
   .header-actions { display: flex; gap: 8px; flex: none; }
+  .about-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+  .about-list li { display: flex; gap: 10px; align-items: flex-start; background: var(--surface-muted); border-radius: 12px; padding: 10px 12px; }
+  .about-list li span:first-child { font-size: 18px; line-height: 1.2; }
+  .calculator-entry {
+    width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; margin-bottom: 12px;
+    background: var(--surface); border: none; border-radius: var(--radius-large); box-shadow: var(--shadow); padding: 14px 16px;
+    transition: transform 0.15s;
+  }
+  .calculator-entry:active { transform: scale(0.98); }
+  .calculator-entry > span:first-child { font-size: 26px; }
+  .calculator-entry > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .calculator-entry small { color: var(--text-secondary); font-size: 13px; }
+  .calculator-entry svg { width: 18px; height: 18px; color: var(--text-tertiary); flex: none; }
+  .calculator-results { display: flex; flex-direction: column; gap: 12px; background: var(--surface-muted); box-shadow: none; }
+  .calculator-results .stat-tile { background: var(--surface); }
+  .calorie-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .calorie-summary > div { background: var(--surface); border-radius: 16px; padding: 12px; }
+  .calorie-big { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .calorie-big small { font-size: 13px; font-weight: 600; color: var(--text-secondary); letter-spacing: 0; }
+  .calorie-big.accent { color: var(--weight); }
+  .calculator-warning { background: color-mix(in srgb, var(--bad) 12%, var(--surface)); border-radius: 12px; padding: 10px 12px; font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
+  .reference-mark { font-size: 10px; color: var(--text-tertiary); font-weight: 700; margin-left: 1px; }
+  .calculator-details { background: var(--surface-muted); border-radius: 14px; padding: 12px 14px; }
+  .calculator-details summary { font-weight: 700; cursor: pointer; font-size: 15px; }
+  .reference-list { margin: 10px 0 8px; padding-left: 20px; font-size: 12.5px; color: var(--text-secondary); display: flex; flex-direction: column; gap: 6px; }
+  .reference-list a { color: var(--money); overflow-wrap: anywhere; }
+  .checkbox-row { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: var(--text-secondary); }
+  .checkbox-row input { width: 20px; height: 20px; accent-color: var(--weight); flex: none; }
   .save-bar {
     position: sticky; top: calc(6px + env(safe-area-inset-top)); z-index: 20;
     display: flex; align-items: center; gap: 8px; overflow: hidden;
@@ -736,11 +779,42 @@ const ICONS = {
   chevronLeft: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
   chevronRight: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
   plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  minus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M5 12h14"/></svg>',
   close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.6"/><circle cx="10" cy="17" r="2.6"/></svg>'
 };
+
+/* ---------- Body & calorie calculator constants (formulas and references) ---------- */
+
+// Conventional activity multipliers applied to BMR (daily energy = BMR × activity level, as in FAO/WHO/UNU [4]).
+const ACTIVITY_LEVELS = [
+  { value: 'sedentary', label: 'Sedentary', description: 'Desk job, little or no exercise', factor: 1.2 },
+  { value: 'light', label: 'Lightly active', description: 'Light exercise 1–3 days a week', factor: 1.375 },
+  { value: 'moderate', label: 'Moderately active', description: 'Exercise 3–5 days a week', factor: 1.55 },
+  { value: 'very', label: 'Very active', description: 'Hard exercise 6–7 days a week', factor: 1.725 },
+  { value: 'extra', label: 'Extremely active', description: 'Physical job plus hard training', factor: 1.9 }
+];
+const KILOCALORIES_PER_KILOGRAM = 7700; // ≈3,500 kcal per pound [9]; a rough rule, real losses slow down over time
+const CENTIMETERS_PER_INCH = 2.54;
+const CALCULATOR_REFERENCES = [
+  { text: 'Mifflin MD, St Jeor ST, Hill LA, Scott BJ, Daugherty SA, Koh YO. A new predictive equation for resting energy expenditure in healthy individuals. Am J Clin Nutr. 1990;51(2):241–247.', url: 'https://doi.org/10.1093/ajcn/51.2.241' },
+  { text: 'Frankenfield D, Roth-Yousey L, Compher C. Comparison of predictive equations for resting metabolic rate in healthy nonobese and obese adults: a systematic review. J Am Diet Assoc. 2005;105(5):775–789. (Found Mifflin–St Jeor the most reliable equation.)', url: 'https://doi.org/10.1016/j.jada.2005.02.005' },
+  { text: 'McArdle WD, Katch FI, Katch VL. Exercise Physiology: Nutrition, Energy, and Human Performance. Lippincott Williams & Wilkins. (Katch–McArdle equation: BMR = 370 + 21.6 × lean body mass in kg.)', url: '' },
+  { text: 'FAO/WHO/UNU. Human energy requirements: report of a joint FAO/WHO/UNU expert consultation. Food and Nutrition Technical Report Series No. 1. Rome: FAO; 2004. (Daily energy need = BMR × physical activity level.)', url: 'https://www.fao.org/3/y5686e/y5686e00.htm' },
+  { text: 'World Health Organization. Obesity: preventing and managing the global epidemic. WHO Technical Report Series 894. Geneva: WHO; 2000. (BMI categories.)', url: '' },
+  { text: 'WHO Expert Consultation. Appropriate body-mass index for Asian populations and its implications for policy and intervention strategies. Lancet. 2004;363(9403):157–163.', url: 'https://doi.org/10.1016/S0140-6736(03)15268-3' },
+  { text: 'Deurenberg P, Weststrate JA, Seidell JC. Body mass index as a measure of body fatness: age- and sex-specific prediction formulas. Br J Nutr. 1991;65(2):105–114.', url: 'https://doi.org/10.1079/BJN19910073' },
+  { text: 'Hodgdon JA, Beckett MB. Prediction of percent body fat for U.S. Navy men and women from body circumferences and height. Naval Health Research Center Reports No. 84-11 and 84-29. San Diego, CA; 1984.', url: '' },
+  { text: 'Hall KD. What is the required energy deficit per unit weight loss? Int J Obes. 2008;32(3):573–576. (Explains the ~7,700 kcal/kg or 3,500 kcal/lb rule and its limits.)', url: 'https://doi.org/10.1038/sj.ijo.0803720' },
+  { text: 'Institute of Medicine. Dietary Reference Intakes for Energy, Carbohydrate, Fiber, Fat, Fatty Acids, Cholesterol, Protein, and Amino Acids. Washington, DC: National Academies Press; 2005. (Protein RDA 0.8 g/kg.)', url: 'https://doi.org/10.17226/10490' },
+  { text: 'Morton RW, Murphy KT, McKellar SR, et al. A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults. Br J Sports Med. 2018;52(6):376–384. (~1.6 g/kg/day, up to 2.2.)', url: 'https://doi.org/10.1136/bjsports-2017-097608' },
+  { text: 'National Heart, Lung, and Blood Institute. Clinical Guidelines on the Identification, Evaluation, and Treatment of Overweight and Obesity in Adults: The Evidence Report. NIH Publication No. 98-4083; 1998. (Low-calorie diets: about 1,000–1,200 kcal/day for women, 1,200–1,600 for men.)', url: '' },
+  { text: 'Ashwell M, Gunn P, Gibson S. Waist-to-height ratio is a better screening tool than waist circumference and BMI for adult cardiometabolic risk factors: systematic review and meta-analysis. Obes Rev. 2012;13(3):275–286. (Keep waist under half your height.)', url: 'https://doi.org/10.1111/j.1467-789X.2011.00952.x' }
+];
+// Reference numbers used in the result labels (1-based, matching the list above).
+const REFERENCE_NUMBER = { mifflin: 1, frankenfield: 2, katch: 3, activity: 4, whoBmi: 5, asianBmi: 6, deurenberg: 7, navy: 8, energy: 9, proteinRda: 10, proteinTraining: 11, calorieFloor: 12, waistToHeight: 13 };
 
 /* =====================================================================
    Date helpers — all dates are local "YYYY-MM-DD" keys
@@ -946,7 +1020,8 @@ function createDefaultSettings() {
     lastSavedFingerprint: null,
     lastSavedFileName: null,
     lastSaveMethod: null,
-    unsavedChangeCount: 0
+    unsavedChangeCount: 0,
+    profile: createDefaultProfile()
   };
 }
 
@@ -1015,7 +1090,8 @@ function sanitizeSettings(settings) {
     lastSavedFingerprint: typeof settings.lastSavedFingerprint === 'string' ? settings.lastSavedFingerprint : null,
     lastSavedFileName: typeof settings.lastSavedFileName === 'string' ? settings.lastSavedFileName.slice(0, 200) : null,
     lastSaveMethod: SAVE_METHODS.includes(settings.lastSaveMethod) ? settings.lastSaveMethod : null,
-    unsavedChangeCount: Math.max(0, Math.floor(toNonNegativeNumber(settings.unsavedChangeCount, 0)))
+    unsavedChangeCount: Math.max(0, Math.floor(toNonNegativeNumber(settings.unsavedChangeCount, 0))),
+    profile: sanitizeProfile(settings.profile)
   };
 }
 
@@ -1099,8 +1175,9 @@ function loadData() {
     return createDefaultData();
   }
   if (!storedText) return createDefaultData();
+  let parsedData;
   try {
-    return normalizeData(JSON.parse(storedText));
+    parsedData = JSON.parse(storedText);
   } catch (error) {
     // Keep the unreadable data aside instead of overwriting it.
     try {
@@ -1108,6 +1185,9 @@ function loadData() {
     } catch (ignoredError) { /* nothing more we can do */ }
     return createDefaultData();
   }
+  // Deliberately outside the try: if converting the data ever fails because of a bug, the app stops
+  // with an error instead of starting empty and overwriting what's saved.
+  return normalizeData(parsedData);
 }
 
 /** Short hash of all entries and real settings, used to tell whether anything changed since the last Save. */
@@ -1369,10 +1449,7 @@ function computeBodyMassIndex(bodyWeight) {
 }
 
 function describeBodyMassIndex(bodyMassIndex) {
-  if (bodyMassIndex < 18.5) return 'underweight';
-  if (bodyMassIndex < 25) return 'healthy range';
-  if (bodyMassIndex < 30) return 'overweight';
-  return 'obese range';
+  return classifyBodyMassIndex(bodyMassIndex, appData.settings.profile.useAsianBmiCutoffs).label.toLowerCase();
 }
 
 /* =====================================================================
@@ -1492,9 +1569,9 @@ function buildChoiceGrid(choices, selectedValue, extraClass = '') {
 function buildStepper(name, value, stepSize, options = {}) {
   return `
     <div class="stepper ${options.large ? 'large' : ''}" data-step-size="${stepSize}">
-      <button type="button" data-step-direction="-1" aria-label="Decrease">−</button>
+      <button type="button" data-step-direction="-1" aria-label="Decrease">${ICONS.minus}</button>
       <input name="${name}" type="number" inputmode="decimal" min="0" step="any" value="${value ?? ''}" placeholder="${options.placeholder ?? '0'}">
-      <button type="button" data-step-direction="1" aria-label="Increase">+</button>
+      <button type="button" data-step-direction="1" aria-label="Increase">${ICONS.plus}</button>
     </div>`;
 }
 
@@ -2638,7 +2715,7 @@ function renderMoneyView() {
   views.money.innerHTML = `
     ${buildViewHeader('Money')}
     <div class="controls-stack">
-      <div class="card period-navigator" style="margin:0; padding:8px 10px">
+      <div class="card period-navigator with-pill" style="margin:0; padding:8px 10px">
         <button type="button" class="chevron-button" data-action="money-shift" data-value="-1" aria-label="Previous">${ICONS.chevronLeft}</button>
         <span class="period-label">${escapeHtml(periodLabel)}</span>
         ${!isCurrentPeriod ? '<button type="button" class="today-pill" data-action="money-go-current">Now</button>' : ''}
@@ -2950,7 +3027,8 @@ function renderWeightView() {
     views.weight.innerHTML = `
       ${buildViewHeader('Weight')}
       ${buildEmptyState('⚖️', 'Track your body weight', 'Log your weight every few days to see your trend line here.',
-        '<button type="button" class="primary-button" style="flex:none" data-action="add-weight">Log weight</button>')}`;
+        '<button type="button" class="primary-button" style="flex:none" data-action="add-weight">Log weight</button>')}
+      <button type="button" class="calculator-entry animate-in" data-action="open-calculator"><span>🧮</span><span><strong>Body & calorie calculator</strong><small>BMI, body fat, BMR, daily calories, protein</small></span>${ICONS.chevronRight}</button>`;
     return;
   }
   const latestEntry = sortedEntries[sortedEntries.length - 1];
@@ -3029,6 +3107,7 @@ function renderWeightView() {
   views.weight.innerHTML = `
     ${buildViewHeader('Weight')}
     ${heroCard}
+    <button type="button" class="calculator-entry animate-in" data-action="open-calculator"><span>🧮</span><span><strong>Body & calorie calculator</strong><small>BMI, body fat, BMR, daily calories, protein</small></span>${ICONS.chevronRight}</button>
     ${chartCard}
     ${rangeTiles}
     ${buildCard('History', `<div class="entry-list">${historyRows}</div>`, '', sortedEntries.length > 60 ? `latest 60 of ${sortedEntries.length}` : '')}`;
@@ -3072,6 +3151,367 @@ function openWeightSheet(entryId = null) {
       showToast(isEditing ? 'Saved' : `Logged ${formatWeight(weight)}`);
     });
     bindSheetDelete(form, 'bodyWeights', existingEntry);
+  });
+}
+
+/* =====================================================================
+   BODY & CALORIE CALCULATOR — published formulas, listed in CALCULATOR_REFERENCES
+   ===================================================================== */
+
+function createDefaultProfile() {
+  return {
+    sex: null, birthYear: null, calculatorWeight: null, bodyFatPercent: null,
+    neckCentimeters: null, waistCentimeters: null, hipCentimeters: null,
+    activityLevel: null, weeklyWeightChangeKilograms: 0, useAsianBmiCutoffs: false
+  };
+}
+
+function sanitizeProfile(profile) {
+  const defaults = createDefaultProfile();
+  if (!profile || typeof profile !== 'object') return defaults;
+  const currentYear = new Date().getFullYear();
+  const birthYear = toOptionalPositiveNumber(profile.birthYear);
+  const bodyFatPercent = toOptionalPositiveNumber(profile.bodyFatPercent);
+  const weeklyChange = Number(profile.weeklyWeightChangeKilograms);
+  return {
+    sex: profile.sex === 'male' || profile.sex === 'female' ? profile.sex : null,
+    birthYear: birthYear && birthYear >= currentYear - 110 && birthYear <= currentYear - 10 ? Math.round(birthYear) : null,
+    calculatorWeight: toOptionalPositiveNumber(profile.calculatorWeight),
+    bodyFatPercent: bodyFatPercent && bodyFatPercent >= 2 && bodyFatPercent <= 70 ? bodyFatPercent : null,
+    neckCentimeters: toOptionalPositiveNumber(profile.neckCentimeters),
+    waistCentimeters: toOptionalPositiveNumber(profile.waistCentimeters),
+    hipCentimeters: toOptionalPositiveNumber(profile.hipCentimeters),
+    activityLevel: ACTIVITY_LEVELS.some(level => level.value === profile.activityLevel) ? profile.activityLevel : null,
+    weeklyWeightChangeKilograms: Number.isFinite(weeklyChange) && Math.abs(weeklyChange) <= 1.5 ? weeklyChange : defaults.weeklyWeightChangeKilograms,
+    useAsianBmiCutoffs: profile.useAsianBmiCutoffs === true
+  };
+}
+
+function toKilograms(weight) {
+  return appData.settings.weightUnit === 'lb' ? weight * POUNDS_TO_KILOGRAMS : weight;
+}
+
+function fromKilograms(weightKilograms) {
+  return appData.settings.weightUnit === 'lb' ? weightKilograms / POUNDS_TO_KILOGRAMS : weightKilograms;
+}
+
+/** BMI category; WHO cut-offs [5], or the lower WHO cut-offs suggested for Asian populations [6]. */
+function classifyBodyMassIndex(bodyMassIndex, useAsianCutoffs) {
+  const overweightFrom = useAsianCutoffs ? 23 : 25;
+  const obeseFrom = useAsianCutoffs ? 27.5 : 30;
+  if (bodyMassIndex < 18.5) return { label: 'Underweight', tone: 'bad' };
+  if (bodyMassIndex < overweightFrom) return { label: 'Healthy range', tone: 'good' };
+  if (bodyMassIndex < obeseFrom) return { label: 'Overweight', tone: 'bad' };
+  return { label: 'Obese range', tone: 'bad' };
+}
+
+/** US Navy circumference method [8]. Inputs in centimetres; the published equations use inches. */
+function estimateNavyBodyFat(sex, heightCentimeters, neckCentimeters, waistCentimeters, hipCentimeters) {
+  if (!sex || !heightCentimeters || !neckCentimeters || !waistCentimeters) return null;
+  const heightInches = heightCentimeters / CENTIMETERS_PER_INCH;
+  const neckInches = neckCentimeters / CENTIMETERS_PER_INCH;
+  const waistInches = waistCentimeters / CENTIMETERS_PER_INCH;
+  if (sex === 'male') {
+    if (waistInches <= neckInches) return null;
+    return 86.010 * Math.log10(waistInches - neckInches) - 70.041 * Math.log10(heightInches) + 36.76;
+  }
+  if (!hipCentimeters) return null;
+  const hipInches = hipCentimeters / CENTIMETERS_PER_INCH;
+  if (waistInches + hipInches <= neckInches) return null;
+  return 163.205 * Math.log10(waistInches + hipInches - neckInches) - 97.684 * Math.log10(heightInches) - 78.387;
+}
+
+/**
+ * All calculator results from the profile. Returns { missing: [...] } until sex, age, height and weight are known.
+ * Weight is in kilograms here.
+ */
+function computeBodyMetrics({ sex, age, heightCentimeters, weightKilograms, profile, workoutDaysPerWeek, observedMaintenanceCalories = null }) {
+  const missing = [];
+  if (!sex) missing.push('sex');
+  if (!age) missing.push('birth year');
+  if (!heightCentimeters) missing.push('height');
+  if (!weightKilograms) missing.push('weight');
+  if (missing.length) return { missing };
+
+  const heightMeters = heightCentimeters / 100;
+  const bodyMassIndex = weightKilograms / (heightMeters * heightMeters);
+  const bodyMassIndexClass = classifyBodyMassIndex(bodyMassIndex, profile.useAsianBmiCutoffs);
+  const healthyUpperBodyMassIndex = profile.useAsianBmiCutoffs ? 22.9 : 24.9;
+  const healthyWeightRange = [18.5 * heightMeters * heightMeters, healthyUpperBodyMassIndex * heightMeters * heightMeters];
+
+  // Body fat: measured value if given, else tape measurements (Navy), else a BMI-based estimate (Deurenberg).
+  let bodyFatPercent;
+  let bodyFatSource;
+  const navyEstimate = estimateNavyBodyFat(sex, heightCentimeters, profile.neckCentimeters, profile.waistCentimeters, profile.hipCentimeters);
+  if (profile.bodyFatPercent) {
+    bodyFatPercent = profile.bodyFatPercent;
+    bodyFatSource = 'measured';
+  } else if (navyEstimate !== null && navyEstimate > 2 && navyEstimate < 70) {
+    bodyFatPercent = navyEstimate;
+    bodyFatSource = 'navy';
+  } else {
+    bodyFatPercent = 1.2 * bodyMassIndex + 0.23 * age - 10.8 * (sex === 'male' ? 1 : 0) - 5.4; // [7]
+    bodyFatSource = 'bmi';
+  }
+  bodyFatPercent = Math.max(3, Math.min(65, bodyFatPercent));
+  const leanMassKilograms = weightKilograms * (1 - bodyFatPercent / 100);
+
+  // Resting energy: Mifflin–St Jeor [1] (most accurate in a systematic review [2]).
+  // With a real body-fat figure, Katch–McArdle [3] accounts for muscle and is used instead.
+  const mifflinBmr = 10 * weightKilograms + 6.25 * heightCentimeters - 5 * age + (sex === 'male' ? 5 : -161);
+  const katchBmr = 370 + 21.6 * leanMassKilograms;
+  const usesKatch = bodyFatSource !== 'bmi';
+  const basalMetabolicRate = usesKatch ? katchBmr : mifflinBmr;
+
+  // Activity: chosen level, or a suggestion from logged workouts.
+  let suggestedActivity = null;
+  if (workoutDaysPerWeek !== null) {
+    suggestedActivity = workoutDaysPerWeek < 1 ? 'sedentary' : workoutDaysPerWeek < 3 ? 'light' : workoutDaysPerWeek < 5.5 ? 'moderate' : 'very';
+  }
+  const activityLevel = ACTIVITY_LEVELS.find(level => level.value === (profile.activityLevel || suggestedActivity || 'light'));
+  const maintenanceCalories = basalMetabolicRate * activityLevel.factor;
+
+  // Goal: ≈7,700 kcal per kg of change [9], spread over 7 days.
+  // When your own logs give a measured maintenance, that beats the formula, so the target starts from it.
+  const dailyAdjustment = (profile.weeklyWeightChangeKilograms * KILOCALORIES_PER_KILOGRAM) / 7;
+  const targetIsFromLogs = observedMaintenanceCalories !== null;
+  const targetCalories = (targetIsFromLogs ? observedMaintenanceCalories : maintenanceCalories) + dailyAdjustment;
+  const calorieFloor = sex === 'male' ? 1500 : 1200; // lower ends of usual low-calorie diets [12], rounded up
+  const warnings = [];
+  if (targetCalories < basalMetabolicRate) warnings.push('This target is below your estimated BMR. Eating below BMR for long periods is not recommended; choose a slower rate.');
+  if (targetCalories < calorieFloor) warnings.push(`Below about ${formatNumber(calorieFloor)} kcal/day, diets are usually done only with medical supervision [${REFERENCE_NUMBER.calorieFloor}].`);
+  if (profile.weeklyWeightChangeKilograms < 0 && Math.abs(profile.weeklyWeightChangeKilograms) / weightKilograms > 0.01) warnings.push('Losing more than about 1% of body weight per week is fast and makes keeping muscle harder.');
+
+  // Protein: RDA 0.8 g/kg [10]; about 1.6 g/kg (up to 2.2) helps when strength training [11].
+  const isTraining = workoutDaysPerWeek !== null ? workoutDaysPerWeek >= 1 : ['moderate', 'very', 'extra'].includes(activityLevel.value);
+  const proteinMinimum = 0.8 * weightKilograms;
+  const proteinForTraining = 1.6 * weightKilograms;
+  const proteinUpper = 2.2 * weightKilograms;
+  const suggestedProtein = isTraining ? proteinForTraining : Math.max(proteinMinimum, 1.0 * weightKilograms);
+
+  const waistToHeightRatio = profile.waistCentimeters ? profile.waistCentimeters / heightCentimeters : null;
+
+  return {
+    missing, bodyMassIndex, bodyMassIndexClass, healthyWeightRange, bodyFatPercent, bodyFatSource, leanMassKilograms,
+    mifflinBmr, katchBmr, usesKatch, basalMetabolicRate, activityLevel, suggestedActivity, maintenanceCalories,
+    dailyAdjustment, targetCalories, targetIsFromLogs, warnings, proteinMinimum, proteinForTraining, proteinUpper, suggestedProtein, isTraining,
+    waistToHeightRatio
+  };
+}
+
+/**
+ * Maintenance calories measured from your own logs: average intake minus the energy in your weight trend.
+ * Needs 2+ weeks of weigh-ins and food logged on at least 70% of those days.
+ */
+function computeObservedMaintenance(startDateKey, endDateKey) {
+  const todayKey = getTodayKey();
+  const points = getDailyBodyWeightPoints(startDateKey, endDateKey);
+  if (points.length < 3) return null;
+  const firstDateKey = points[0].dateKey;
+  const lastDateKey = points[points.length - 1].dateKey;
+  const trackedDays = countDaysInclusive(firstDateKey, lastDateKey);
+  if (trackedDays < 14) return null;
+  const slopePerDay = computeTrendSlopePerDay(points);
+  if (slopePerDay === null) return null;
+  const foodEntries = filterByDateRange(appData.food, firstDateKey, lastDateKey).filter(entry => entry.date !== todayKey);
+  const averageCalories = computeAverageDailyCalories(foodEntries);
+  const loggedDays = new Set(foodEntries.map(entry => entry.date)).size;
+  if (averageCalories === null || loggedDays / trackedDays < 0.7) return null;
+  const caloriesPerUnit = appData.settings.weightUnit === 'lb' ? KILOCALORIES_PER_KILOGRAM * POUNDS_TO_KILOGRAMS : KILOCALORIES_PER_KILOGRAM;
+  return { maintenanceCalories: averageCalories - slopePerDay * caloriesPerUnit, averageCalories, weeklyRate: slopePerDay * 7, trackedDays };
+}
+
+function getWorkoutDaysPerWeek() {
+  const todayKey = getTodayKey();
+  if (!appData.workouts.length) return null;
+  const recentDates = new Set(filterByDateRange(appData.workouts, addDays(todayKey, -27), todayKey).map(entry => entry.date));
+  return recentDates.size / 4;
+}
+
+function getWeeklyChangeOptions() {
+  // Shown in the person's unit; stored in kilograms.
+  if (appData.settings.weightUnit === 'lb') {
+    return [-1.5, -1, -0.5, 0, 0.5].map(pounds => ({ kilograms: roundTo(pounds * POUNDS_TO_KILOGRAMS, 3), label: pounds === 0 ? 'Keep' : `${pounds > 0 ? '+' : '−'}${Math.abs(pounds)}` }));
+  }
+  return [-0.75, -0.5, -0.25, 0, 0.25].map(kilograms => ({ kilograms, label: kilograms === 0 ? 'Keep' : `${kilograms > 0 ? '+' : '−'}${Math.abs(kilograms)}` }));
+}
+
+function referenceLink(referenceKey) {
+  return `<sup class="reference-mark">[${REFERENCE_NUMBER[referenceKey]}]</sup>`;
+}
+
+function buildCalculatorResultsHtml(metrics, observedMaintenance) {
+  if (metrics.missing.length) {
+    return `<div class="empty-line">Fill in your ${escapeHtml(metrics.missing.join(', '))} to see your numbers.</div>`;
+  }
+  const unit = appData.settings.weightUnit;
+  const bodyFatSourceText = { measured: 'your measured value', navy: `tape measurements (US Navy method)`, bmi: 'estimated from BMI and age' }[metrics.bodyFatSource];
+  const bodyFatReference = { measured: '', navy: referenceLink('navy'), bmi: referenceLink('deurenberg') }[metrics.bodyFatSource];
+  const goalLabel = metrics.dailyAdjustment === 0 ? 'to maintain'
+    : `to ${metrics.dailyAdjustment < 0 ? 'lose' : 'gain'} ${formatWeight(Math.abs(fromKilograms(appData.settings.profile.weeklyWeightChangeKilograms)), 2)}/week`;
+  const tiles = `
+    <div class="stat-grid">
+      <div class="stat-tile"><div class="stat-label">BMI ${referenceLink(appData.settings.profile.useAsianBmiCutoffs ? 'asianBmi' : 'whoBmi')}</div><div class="stat-value">${formatNumber(metrics.bodyMassIndex, 1)}</div><div class="stat-detail"><span class="delta ${metrics.bodyMassIndexClass.tone}">${escapeHtml(metrics.bodyMassIndexClass.label)}</span></div></div>
+      <div class="stat-tile"><div class="stat-label">Body fat ${bodyFatReference}</div><div class="stat-value">${formatNumber(metrics.bodyFatPercent, 1)}%</div><div class="stat-detail">${escapeHtml(bodyFatSourceText)}</div></div>
+      <div class="stat-tile"><div class="stat-label">Lean mass</div><div class="stat-value">${escapeHtml(formatWeight(fromKilograms(metrics.leanMassKilograms)))}</div><div class="stat-detail">weight without fat</div></div>
+      <div class="stat-tile"><div class="stat-label">BMR ${referenceLink(metrics.usesKatch ? 'katch' : 'mifflin')}</div><div class="stat-value">${formatNumber(metrics.basalMetabolicRate)} kcal</div><div class="stat-detail">${metrics.usesKatch ? `Katch–McArdle · Mifflin gives ${formatNumber(metrics.mifflinBmr)}` : 'Mifflin–St Jeor · calories at complete rest'}</div></div>
+    </div>`;
+  const observedHtml = observedMaintenance
+    ? `<li><span class="insight-icon">📊</span><span class="insight-text">From your own logs (last ${observedMaintenance.trackedDays} days): about <strong>${formatNumber(Math.round(observedMaintenance.maintenanceCalories / 10) * 10)} kcal/day</strong>. You ate ${formatNumber(observedMaintenance.averageCalories)} kcal/day while your weight trended ${escapeHtml(formatSigned(observedMaintenance.weeklyRate, 2, ` ${unit}`))}/week. Your target uses this instead of the formula.</span></li>`
+    : '<li><span class="insight-icon">📊</span><span class="insight-text">Log food and weigh in on most days for 2+ weeks and the app will also measure your real maintenance from your logs.</span></li>';
+  const healthyRange = `${formatNumber(fromKilograms(metrics.healthyWeightRange[0]), 1)}–${formatNumber(fromKilograms(metrics.healthyWeightRange[1]), 1)} ${unit}`;
+  const waistHtml = metrics.waistToHeightRatio
+    ? `<li><span class="insight-icon">📏</span><span class="insight-text">Waist-to-height ratio ${formatNumber(metrics.waistToHeightRatio, 2)}: ${metrics.waistToHeightRatio < 0.5 ? 'under 0.5, in the low-risk range' : 'above 0.5; keeping your waist under half your height lowers health risk'} ${referenceLink('waistToHeight')}</span></li>`
+    : '';
+  return `
+    ${tiles}
+    <div class="calorie-summary">
+      <div><div class="stat-label">Maintenance (TDEE) ${referenceLink('activity')}</div><div class="calorie-big">${formatNumber(Math.round(metrics.maintenanceCalories / 10) * 10)}<small> kcal/day</small></div><div class="stat-detail">BMR × ${metrics.activityLevel.factor} (${escapeHtml(metrics.activityLevel.label.toLowerCase())})</div></div>
+      <div><div class="stat-label">Your target ${referenceLink('energy')}</div><div class="calorie-big accent">${formatNumber(Math.round(metrics.targetCalories / 10) * 10)}<small> kcal/day</small></div><div class="stat-detail">${escapeHtml(goalLabel)}${metrics.dailyAdjustment ? ` (${formatSigned(Math.round(metrics.dailyAdjustment), 0)} kcal)` : ''}${metrics.targetIsFromLogs ? ' · from your measured maintenance' : ''}</div></div>
+    </div>
+    ${metrics.warnings.length ? `<div class="calculator-warning">${metrics.warnings.map(warning => `<div>⚠️ ${escapeHtml(warning).replace(/\[(\d+)\]/g, '<sup class="reference-mark">[$1]</sup>')}</div>`).join('')}</div>` : ''}
+    <ul class="insight-list">
+      <li><span class="insight-icon">🥩</span><span class="insight-text">Protein: at least <strong>${formatNumber(metrics.proteinMinimum)} g/day</strong> (0.8 g/kg) ${referenceLink('proteinRda')}${metrics.isTraining ? `; since you train, about <strong>${formatNumber(metrics.proteinForTraining)} g</strong> (1.6 g/kg, up to ${formatNumber(metrics.proteinUpper)} g) helps build muscle ${referenceLink('proteinTraining')}` : `; about ${formatNumber(metrics.proteinForTraining)} g (1.6 g/kg) if you start strength training ${referenceLink('proteinTraining')}`}.</span></li>
+      <li><span class="insight-icon">🎯</span><span class="insight-text">Healthy weight for your height: <strong>${escapeHtml(healthyRange)}</strong> (BMI 18.5–${appData.settings.profile.useAsianBmiCutoffs ? '22.9' : '24.9'}).</span></li>
+      ${waistHtml}
+      ${observedHtml}
+    </ul>
+    <button type="button" class="primary-button" style="width:100%" data-calculator-apply>Use ${formatNumber(Math.round(metrics.targetCalories / 10) * 10)} kcal & ${formatNumber(metrics.suggestedProtein)} g protein as my daily goals</button>
+    <p class="hint">These are estimates from population formulas; real needs vary by roughly ±10–20%. Not medical advice. If you have a health condition, are pregnant, or are under 18, ask a professional.</p>`;
+}
+
+function openBodyCalculatorSheet() {
+  const settings = appData.settings;
+  const profile = settings.profile;
+  const latestWeightEntry = findMostRecent(appData.bodyWeights, () => true);
+  const startingWeight = latestWeightEntry ? latestWeightEntry.weight : profile.calculatorWeight;
+  let weightOverride = null; // a value typed here for this calculation
+  const unit = settings.weightUnit;
+  const workoutDaysPerWeek = getWorkoutDaysPerWeek();
+  const weeklyOptions = getWeeklyChangeOptions();
+  const closestWeeklyOption = weeklyOptions.reduce((best, option) =>
+    (Math.abs(option.kilograms - profile.weeklyWeightChangeKilograms) < Math.abs(best.kilograms - profile.weeklyWeightChangeKilograms) ? option : best));
+  const html = `
+    <div class="sheet-form">
+      ${buildSheetHeader('Body & calorie calculator')}
+      <div class="sheet-body">
+        <div class="field-row">
+          <div class="field"><span class="field-label">Sex (used by the formulas)</span>
+            ${buildSegmented('calculatorSex', [{ value: 'male', label: 'Male' }, { value: 'female', label: 'Female' }], profile.sex || '')}</div>
+        </div>
+        <div class="field-row">
+          <label class="field"><span class="field-label">Birth year</span><input class="input" name="birthYear" type="number" inputmode="numeric" min="1900" max="${new Date().getFullYear()}" placeholder="e.g. 1998" value="${profile.birthYear ?? ''}"></label>
+          <label class="field"><span class="field-label">Height</span><div class="input-with-suffix"><input class="input" name="heightCentimeters" type="number" inputmode="decimal" min="0" step="0.5" placeholder="0" value="${settings.heightCentimeters ?? ''}"><span class="suffix">cm</span></div></label>
+          <label class="field"><span class="field-label">Weight</span><div class="input-with-suffix"><input class="input" name="weight" type="number" inputmode="decimal" min="0" step="0.1" placeholder="0" value="${startingWeight ? roundTo(startingWeight, 1) : ''}"><span class="suffix">${escapeHtml(unit)}</span></div></label>
+        </div>
+        ${latestWeightEntry ? `<p class="hint" style="margin-top:-6px">Weight from your latest weigh-in (${escapeHtml(formatMediumDate(latestWeightEntry.date))}).</p>` : ''}
+        <div class="field">
+          <span class="field-label">Activity level</span>
+          ${workoutDaysPerWeek !== null ? `<p class="hint">Your logs: about ${formatNumber(workoutDaysPerWeek, 1)} workout days per week over the last 4 weeks.</p>` : ''}
+          <div class="toggle-list" data-activity-list>${ACTIVITY_LEVELS.map(level => `
+            <button type="button" class="toggle-row ${profile.activityLevel === level.value ? 'selected' : ''}" data-activity="${level.value}">
+              <span class="toggle-text"><span class="toggle-label">${escapeHtml(level.label)} <span class="muted" style="font-weight:600">× ${level.factor}</span></span><span class="toggle-detail">${escapeHtml(level.description)}</span></span>
+              <span class="toggle-check">${ICONS.check}</span>
+            </button>`).join('')}</div>
+        </div>
+        <div class="field"><span class="field-label">Goal (${escapeHtml(unit)} per week)</span>
+          ${buildSegmented('calculatorGoal', weeklyOptions.map(option => ({ value: String(option.kilograms), label: option.label })), String(closestWeeklyOption.kilograms))}</div>
+        <details class="calculator-details">
+          <summary>Body fat (optional, makes BMR more accurate)</summary>
+          <div class="settings-group" style="margin-top:10px">
+            <label class="field"><span class="field-label">Measured body fat (smart scale, DEXA, calipers)</span><div class="input-with-suffix"><input class="input" name="bodyFatPercent" type="number" inputmode="decimal" min="2" max="70" step="0.1" placeholder="optional" value="${profile.bodyFatPercent ?? ''}"><span class="suffix">%</span></div></label>
+            <p class="hint">Or measure with a tape (US Navy method): neck below the Adam's apple, waist at the navel${profile.sex === 'female' ? ', hips at the widest point' : ' (women also measure hips)'}.</p>
+            <div class="field-row">
+              <label class="field"><span class="field-label">Neck</span><div class="input-with-suffix"><input class="input" name="neckCentimeters" type="number" inputmode="decimal" min="0" step="0.5" placeholder="cm" value="${profile.neckCentimeters ?? ''}"><span class="suffix">cm</span></div></label>
+              <label class="field"><span class="field-label">Waist</span><div class="input-with-suffix"><input class="input" name="waistCentimeters" type="number" inputmode="decimal" min="0" step="0.5" placeholder="cm" value="${profile.waistCentimeters ?? ''}"><span class="suffix">cm</span></div></label>
+              <label class="field"><span class="field-label">Hips</span><div class="input-with-suffix"><input class="input" name="hipCentimeters" type="number" inputmode="decimal" min="0" step="0.5" placeholder="cm" value="${profile.hipCentimeters ?? ''}"><span class="suffix">cm</span></div></label>
+            </div>
+          </div>
+        </details>
+        <label class="checkbox-row"><input type="checkbox" name="useAsianBmiCutoffs" ${profile.useAsianBmiCutoffs ? 'checked' : ''}> Use WHO BMI cut-offs for Asian populations (overweight from 23)</label>
+        <div class="card calculator-results" style="margin:0" data-calculator-results></div>
+        <details class="calculator-details">
+          <summary>References &amp; formulas</summary>
+          <ol class="reference-list">${CALCULATOR_REFERENCES.map(reference => `<li>${escapeHtml(reference.text)}${reference.url ? ` <a href="${escapeHtml(reference.url)}" target="_blank" rel="noopener">${escapeHtml(reference.url.replace('https://', ''))}</a>` : ''}</li>`).join('')}</ol>
+          <p class="hint">Formulas used: BMI = kg ÷ m². Mifflin–St Jeor BMR = 10 × kg + 6.25 × cm − 5 × age + 5 (men) or − 161 (women). Katch–McArdle BMR = 370 + 21.6 × lean kg. Deurenberg body fat % = 1.2 × BMI + 0.23 × age − 10.8 × (1 for men, 0 for women) − 5.4. US Navy: men 86.010·log₁₀(waist − neck) − 70.041·log₁₀(height) + 36.76; women 163.205·log₁₀(waist + hip − neck) − 97.684·log₁₀(height) − 78.387 (inches). Maintenance = BMR × activity factor. Target = maintenance ± weekly change × 7,700 kcal/kg ÷ 7.</p>
+        </details>
+      </div>
+      <div class="sheet-footer"><button type="button" class="primary-button" data-action="close-sheet">Done</button></div>
+    </div>`;
+
+  openSheet(html, sheetElement => {
+    sheet.style.setProperty('--sheet-accent', 'var(--weight)');
+    sheet.style.setProperty('--view-accent', 'var(--weight)');
+    const resultsElement = sheetElement.querySelector('[data-calculator-results]');
+    const readNumber = name => {
+      const value = parseOptionalNumber(sheetElement.querySelector(`[name="${name}"]`).value);
+      return Number.isFinite(value) && value > 0 ? value : null;
+    };
+    let currentMetrics = null;
+    const recalculate = () => {
+      const currentProfile = appData.settings.profile;
+      const age = currentProfile.birthYear ? new Date().getFullYear() - currentProfile.birthYear : null;
+      const weightValue = weightOverride ?? startingWeight;
+      const observedMaintenance = computeObservedMaintenance(addDays(getTodayKey(), -41), getTodayKey());
+      currentMetrics = computeBodyMetrics({
+        observedMaintenanceCalories: observedMaintenance ? observedMaintenance.maintenanceCalories : null,
+        sex: currentProfile.sex,
+        age,
+        heightCentimeters: appData.settings.heightCentimeters,
+        weightKilograms: weightValue ? toKilograms(weightValue) : null,
+        profile: currentProfile,
+        workoutDaysPerWeek
+      });
+      resultsElement.innerHTML = buildCalculatorResultsHtml(currentMetrics, observedMaintenance);
+      // Show which activity level is in use when none is picked yet.
+      if (!currentProfile.activityLevel && !currentMetrics.missing.length) {
+        for (const row of sheetElement.querySelectorAll('[data-activity]')) row.classList.toggle('selected', row.dataset.activity === currentMetrics.activityLevel.value);
+      }
+    };
+    // Typing updates the numbers live; the profile is stored when you leave the field ("change"),
+    // which doesn't redraw the results, so tapping a result button right after typing still works.
+    const updateProfile = (changes, { persist = true } = {}) => {
+      appData.settings.profile = sanitizeProfile({ ...appData.settings.profile, ...changes });
+      recalculate();
+      if (persist) saveData();
+    };
+    const bindNumberField = (name, applyValue) => {
+      const input = sheetElement.querySelector(`[name="${name}"]`);
+      input.addEventListener('input', () => applyValue(readNumber(name)));
+      input.addEventListener('change', () => saveData());
+    };
+
+    bindSegmented(sheetElement.querySelector('[data-segment-key="calculatorSex"]'), value => updateProfile({ sex: value }));
+    bindSegmented(sheetElement.querySelector('[data-segment-key="calculatorGoal"]'), value => updateProfile({ weeklyWeightChangeKilograms: Number(value) }));
+    sheetElement.querySelector('[data-activity-list]').addEventListener('click', event => {
+      const row = event.target.closest('[data-activity]');
+      if (!row) return;
+      for (const otherRow of sheetElement.querySelectorAll('[data-activity]')) otherRow.classList.toggle('selected', otherRow === row);
+      updateProfile({ activityLevel: row.dataset.activity });
+    });
+    bindNumberField('birthYear', value => updateProfile({ birthYear: value }, { persist: false }));
+    bindNumberField('heightCentimeters', value => {
+      appData.settings.heightCentimeters = value;
+      recalculate();
+    });
+    bindNumberField('weight', value => {
+      weightOverride = value;
+      if (!latestWeightEntry) updateProfile({ calculatorWeight: value }, { persist: false });
+      else recalculate();
+    });
+    for (const name of ['bodyFatPercent', 'neckCentimeters', 'waistCentimeters', 'hipCentimeters']) {
+      bindNumberField(name, value => updateProfile({ [name]: value }, { persist: false }));
+    }
+    sheetElement.querySelector('[name="useAsianBmiCutoffs"]').addEventListener('change', event => updateProfile({ useAsianBmiCutoffs: event.target.checked }));
+    resultsElement.addEventListener('click', event => {
+      if (!event.target.closest('[data-calculator-apply]') || !currentMetrics || currentMetrics.missing.length) return;
+      appData.settings.calorieGoal = Math.round(currentMetrics.targetCalories / 10) * 10;
+      appData.settings.proteinGoal = Math.round(currentMetrics.suggestedProtein);
+      saveData();
+      renderActiveView();
+      showToast(`Goals set: ${formatNumber(appData.settings.calorieGoal)} kcal, ${formatNumber(appData.settings.proteinGoal)} g protein`);
+    });
+    recalculate();
   });
 }
 
@@ -3855,17 +4295,11 @@ function buildWeightAnalysis(period) {
   const fluctuation = Math.max(...values) - Math.min(...values);
   if (points.length >= 4) insights.push({ icon: '〰️', text: `Your weight moved within a ${formatWeight(fluctuation)} range. Day-to-day changes are mostly water, so the 7-day average is the better guide.` });
 
-  // Link with calories: with enough logging, estimate maintenance calories from intake and the weight trend.
-  const todayKey = getTodayKey();
-  const periodFoodEntries = filterByDateRange(appData.food, period.startKey, period.elapsedEndKey).filter(entry => entry.date !== todayKey);
-  const averageCalories = computeAverageDailyCalories(periodFoodEntries);
-  const foodLoggedDays = new Set(periodFoodEntries.map(entry => entry.date)).size;
-  const trackedDays = countDaysInclusive(points[0].dateKey, points[points.length - 1].dateKey);
-  if (averageCalories !== null && trendSlopePerDay !== null && trackedDays >= 14 && foodLoggedDays / trackedDays >= 0.7) {
-    // About 7,700 kcal per kg of body weight change (3,500 kcal per lb).
-    const caloriesPerUnit = unit === 'lb' ? 3500 : 7700;
-    const estimatedMaintenance = averageCalories - trendSlopePerDay * caloriesPerUnit;
-    insights.push({ icon: '🔥', text: `Estimated maintenance: about ${formatNumber(Math.round(estimatedMaintenance / 10) * 10)} kcal/day. That's based on eating ${formatNumber(averageCalories)} kcal/day while your weight trended ${formatSigned(weeklyRate, 2, ` ${unit}`)}/week (a rough estimate that gets better the more you log).` });
+  // Link with calories: with enough logging, measure maintenance calories from intake and the weight trend.
+  const observedMaintenance = computeObservedMaintenance(period.startKey, period.elapsedEndKey);
+  const averageCalories = computeAverageDailyCalories(filterByDateRange(appData.food, period.startKey, period.elapsedEndKey).filter(entry => entry.date !== getTodayKey()));
+  if (observedMaintenance) {
+    insights.push({ icon: '🔥', text: `Measured maintenance: about ${formatNumber(Math.round(observedMaintenance.maintenanceCalories / 10) * 10)} kcal/day. You ate ${formatNumber(observedMaintenance.averageCalories)} kcal/day while your weight trended ${formatSigned(observedMaintenance.weeklyRate, 2, ` ${unit}`)}/week (it gets more accurate the more you log).` });
   } else if (averageCalories !== null && Math.abs(change) >= 0.05 && spanDays >= 7) {
     insights.push({ icon: '🔗', text: `You averaged ${formatNumber(averageCalories)} kcal per logged day while your weight went ${change < 0 ? 'down' : 'up'}. Log food on most days to get a maintenance-calorie estimate.` });
   }
@@ -4167,6 +4601,7 @@ function openSettingsSheet() {
       <div class="sheet-body">
         <div class="settings-group">
           <h3>🍽️ Food</h3>
+          <button type="button" class="secondary-button" data-action="open-calculator">🧮 Calculate my calorie & protein goals</button>
           <label class="field"><span class="field-label">Daily calorie goal (0 = none)</span>
             <div class="input-with-suffix"><input class="input" data-setting="calorieGoal" type="number" inputmode="numeric" min="0" step="1" value="${settings.calorieGoal}"><span class="suffix">kcal</span></div></label>
           <label class="field"><span class="field-label">Daily protein goal (optional)</span>
@@ -4197,6 +4632,16 @@ function openSettingsSheet() {
             <button type="button" class="primary-button" data-action="open-data">Save & restore…</button>
             <button type="button" class="secondary-button" data-action="open-export">Export Excel / CSV</button>
           </div>
+        </div>
+        <div class="settings-group">
+          <h3>🔒 About this app</h3>
+          <ul class="about-list">
+            <li><span>🆓</span><span><strong>Completely free.</strong> No ads, no subscriptions, no in-app purchases.</span></li>
+            <li><span>🙈</span><span><strong>No data collection.</strong> No accounts, no tracking, no analytics. Nothing you log is ever sent anywhere.</span></li>
+            <li><span>✈️</span><span><strong>Works offline.</strong> Everything stays on this device. You decide when to save a copy to a file.</span></li>
+            <li><span>⚕️</span><span><strong>Not medical or financial advice.</strong> Calorie and body numbers are estimates from published formulas. Check with a doctor or dietitian before big diet or exercise changes. Use at your own risk; the author isn't responsible for injuries, health effects or lost data.</span></li>
+          </ul>
+          <p class="hint">Provided as is, under the MIT License · © 2026 Demodesu</p>
         </div>
         <div class="settings-group">
           <h3>⚠️ Danger zone</h3>
@@ -4944,6 +5389,7 @@ const clickActions = {
   'open-settings': () => openSettingsSheet(),
   'open-export': () => openExportSheet(),
   'open-categories': () => openCategoriesSheet(),
+  'open-calculator': () => openBodyCalculatorSheet(),
   'open-data': () => openDataSheet(),
   'save-now': () => saveToFile(),
   'close-sheet': () => closeSheet(),
