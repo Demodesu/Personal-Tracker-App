@@ -1,7 +1,7 @@
 // Offline cache for the tracker. Your logged data is NOT stored here; it lives in the browser's own storage.
 // Keep this in step with APP_VERSION in index.html so phones pick up the new copy.
-const CACHE_NAME = 'tracker-app-1.1.0';
-const APP_FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const CACHE_NAME = 'tracker-app-1.2.1';
+const APP_FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)).then(() => self.skipWaiting()));

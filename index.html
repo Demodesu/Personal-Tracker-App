@@ -12,6 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <style>
   :root {
@@ -564,6 +565,31 @@
   .version-entry h3 small { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
   .version-badge { font-size: 11px; font-weight: 800; color: #fff; background: var(--money); border-radius: 99px; padding: 2px 8px; }
   .version-entry ul { margin: 6px 0 0; padding-left: 18px; font-size: 14px; display: flex; flex-direction: column; gap: 4px; color: var(--text); }
+  .link-button { border: none; background: none; color: var(--money); font-weight: 700; font-size: 13px; padding: 2px 4px; border-radius: 8px; display: inline; }
+  .link-button:active { background: var(--surface-muted); }
+  .quick-actions { display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; margin: -2px -16px 12px; padding: 2px 16px 4px; scrollbar-width: none; }
+  .quick-actions::-webkit-scrollbar { display: none; }
+  .quick-actions .chip { flex: none; }
+  .quick-actions .chip { background: var(--surface); box-shadow: var(--shadow); }
+  .ring-stat-button { border: none; background: none; text-align: left; padding: 0; color: inherit; }
+  .ring-stat-note { font-size: 11px; color: var(--text-tertiary); font-weight: 600; }
+  .star-button { font-size: 14px; background: color-mix(in srgb, var(--series-4) 16%, transparent); }
+  .activity-card { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; }
+  .activity-tile { display: flex; align-items: center; gap: 10px; background: var(--surface-muted); border: none; border-radius: 16px; padding: 10px 12px; text-align: left; color: inherit; min-width: 0; }
+  button.activity-tile { transition: transform 0.15s; }
+  button.activity-tile:active { transform: scale(0.97); }
+  .activity-tile > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+  .activity-icon { font-size: 22px; }
+  .activity-value { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .activity-label { font-size: 12px; font-weight: 700; color: var(--text-secondary); }
+  .activity-detail { font-size: 11px; color: var(--text-tertiary); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .saved-item-row { display: flex; gap: 6px; align-items: center; }
+  .saved-item-row .toggle-row { flex: 1; min-width: 0; }
+  .saved-item-row .chip { flex: none; }
+  .servings-row { display: flex; gap: 10px; align-items: flex-end; }
+  .servings-row .field:first-child { flex: 0 0 160px; }
+  .servings-row .servings-label { font-size: 13px; color: var(--text-secondary); padding-bottom: 14px; flex: 1; }
+  select.input { background-image: none; padding-right: 12px; }
   .about-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
   .about-list li { display: flex; gap: 10px; align-items: flex-start; background: var(--surface-muted); border-radius: 12px; padding: 10px 12px; }
   .about-list li span:first-child { font-size: 18px; line-height: 1.2; }
@@ -757,8 +783,23 @@
    ===================================================================== */
 
 // App version: bump this (and the cache name in sw.js) with every update, and add an entry to VERSION_HISTORY.
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.1';
 const VERSION_HISTORY = [
+  {
+    version: '1.2.1', date: '2026-11-29', title: 'New icon',
+    changes: ['New app icon: a flexed arm holding cash 💪💵 (on iPhone, see the update note in the README to change the home-screen icon safely).']
+  },
+  {
+    version: '1.2.0', date: '2026-11-29', title: 'Exercise calories, My foods & shortcuts',
+    changes: [
+      'Calories burned: log steps (ACSM walking equation) and calories for workouts, from Compendium MET values, your own saved activities (kcal per minute × minutes) or a number you type.',
+      'Food ring shows burned calories. New setting: "Log it (auto-sedentary)" adds each day\'s exercise to that day\'s goal (100% or 50%), or keep a fixed activity multiplier.',
+      'My foods: save foods with calories per serving, build recipes from ingredients and portions, then log by servings with calories worked out for you.',
+      'Copy a whole day of food or a workout from any recent day; saved meals and workout routines (routines start from your latest weights).',
+      'Steps and calories-burned card in workout stats; steps, burned calories and servings in Excel/CSV export.',
+      'Calculator shows the steps and activity formulas worked with your numbers, with new APA references.'
+    ]
+  },
   {
     version: '1.1.0', date: '2026-11-29', title: 'Calculator, fixes & about',
     changes: [
@@ -797,7 +838,7 @@ const VERSION_HISTORY = [
 ];
 const STORAGE_KEY = 'dailyTrackerData.v2';
 const LEGACY_STORAGE_KEY = 'dailyTrackerData.v1';
-const COLLECTION_NAMES = ['food', 'workouts', 'money', 'bodyWeights'];
+const COLLECTION_NAMES = ['food', 'workouts', 'money', 'bodyWeights', 'steps'];
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 const POUNDS_TO_KILOGRAMS = 0.45359237;
 const MEAL_ORDER = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
@@ -860,11 +901,39 @@ const ACTIVITY_LEVELS = [
   { value: 'very', label: 'Very active', description: 'Hard exercise 6–7 days a week', factor: 1.725 },
   { value: 'extra', label: 'Extremely active', description: 'Physical job plus hard training', factor: 1.9 }
 ];
+// Common activities with MET values from the 2011 Compendium of Physical Activities (Ainsworth et al., 2011).
+// Calories are counted net of resting energy ((MET − 1) × kg × hours), because resting energy is already in BMR.
+const BUILT_IN_ACTIVITIES = [
+  { key: 'walking-moderate', name: 'Walking, moderate (4.8 km/h)', metabolicEquivalent: 3.5, muscleGroup: 'Cardio' },
+  { key: 'walking-brisk', name: 'Walking, brisk (5.6 km/h)', metabolicEquivalent: 4.3, muscleGroup: 'Cardio' },
+  { key: 'hiking', name: 'Hiking', metabolicEquivalent: 6.0, muscleGroup: 'Cardio' },
+  { key: 'running-8', name: 'Running (8 km/h)', metabolicEquivalent: 8.3, muscleGroup: 'Cardio' },
+  { key: 'running-10', name: 'Running (9.7 km/h)', metabolicEquivalent: 9.8, muscleGroup: 'Cardio' },
+  { key: 'cycling-leisure', name: 'Cycling (19–22 km/h)', metabolicEquivalent: 8.0, muscleGroup: 'Cardio' },
+  { key: 'cycling-stationary', name: 'Stationary bike, moderate', metabolicEquivalent: 6.8, muscleGroup: 'Cardio' },
+  { key: 'elliptical', name: 'Elliptical, moderate', metabolicEquivalent: 5.0, muscleGroup: 'Cardio' },
+  { key: 'swimming', name: 'Swimming laps, moderate', metabolicEquivalent: 5.8, muscleGroup: 'Cardio' },
+  { key: 'weights-moderate', name: 'Weight training (8–15 reps)', metabolicEquivalent: 3.5, muscleGroup: null },
+  { key: 'weights-vigorous', name: 'Weight training, vigorous', metabolicEquivalent: 6.0, muscleGroup: null },
+  { key: 'circuit', name: 'Circuit training, vigorous', metabolicEquivalent: 8.0, muscleGroup: 'Cardio' },
+  { key: 'yoga', name: 'Yoga (Hatha)', metabolicEquivalent: 2.5, muscleGroup: 'Core' },
+  { key: 'pilates', name: 'Pilates', metabolicEquivalent: 3.0, muscleGroup: 'Core' },
+  { key: 'basketball', name: 'Basketball', metabolicEquivalent: 6.5, muscleGroup: 'Cardio' },
+  { key: 'football', name: 'Football (soccer), casual', metabolicEquivalent: 7.0, muscleGroup: 'Cardio' },
+  { key: 'badminton', name: 'Badminton, social', metabolicEquivalent: 5.5, muscleGroup: 'Cardio' },
+  { key: 'tennis', name: 'Tennis', metabolicEquivalent: 7.3, muscleGroup: 'Cardio' },
+  { key: 'boxing-bag', name: 'Boxing, punching bag', metabolicEquivalent: 5.5, muscleGroup: 'Cardio' }
+];
+// Walking on level ground costs 0.1 mL O₂ per kg per metre (ACSM, 2021) ≈ 0.5 kcal per kg per km at ~5 kcal per litre of O₂.
+const WALKING_KILOCALORIES_PER_KILOGRAM_PER_KILOMETER = 0.5;
 const KILOCALORIES_PER_KILOGRAM = 7700; // ≈3,500 kcal per pound (Wishnofsky, 1958); a rough rule, real losses slow down over time (Hall, 2008)
 const CENTIMETERS_PER_INCH = 2.54;
 // References in APA 7th edition style, alphabetical. *Asterisks* mark italics.
 // `citation` is the in-text form shown next to each calculation.
 const REFERENCES = {
+  acsm: { citation: 'American College of Sports Medicine, 2021', apa: 'American College of Sports Medicine. (2021). *ACSM\'s guidelines for exercise testing and prescription* (11th ed.). Wolters Kluwer. (Walking equation: 0.1 mL O₂·kg⁻¹·m⁻¹ on level ground.)', url: '' },
+  ainsworth: { citation: 'Ainsworth et al., 2011', apa: 'Ainsworth, B. E., Haskell, W. L., Herrmann, S. D., Meckes, N., Bassett, D. R., Jr., Tudor-Locke, C., Greer, J. L., Vezina, J., Whitt-Glover, M. C., & Leon, A. S. (2011). 2011 Compendium of Physical Activities: A second update of codes and MET values. *Medicine & Science in Sports & Exercise, 43*(8), 1575–1581.', url: 'https://doi.org/10.1249/MSS.0b013e31821ece12' },
+  shcherbina: { citation: 'Shcherbina et al., 2017', apa: 'Shcherbina, A., Mattsson, C. M., Waggott, D., Salisbury, H., Christle, J. W., Hastie, T., Wheeler, M. T., & Ashley, E. A. (2017). Accuracy in wrist-worn, sensor-based measurements of heart rate and energy expenditure in a diverse cohort. *Journal of Personalized Medicine, 7*(2), 3.', url: 'https://doi.org/10.3390/jpm7020003' },
   ashwell: { citation: 'Ashwell et al., 2012', apa: 'Ashwell, M., Gunn, P., & Gibson, S. (2012). Waist-to-height ratio is a better screening tool than waist circumference and BMI for adult cardiometabolic risk factors: Systematic review and meta-analysis. *Obesity Reviews, 13*(3), 275–286.', url: 'https://doi.org/10.1111/j.1467-789X.2011.00952.x' },
   deurenberg: { citation: 'Deurenberg et al., 1991', apa: 'Deurenberg, P., Weststrate, J. A., & Seidell, J. C. (1991). Body mass index as a measure of body fatness: Age- and sex-specific prediction formulas. *British Journal of Nutrition, 65*(2), 105–114.', url: 'https://doi.org/10.1079/BJN19910073' },
   epley: { citation: 'Epley, 1985', apa: 'Epley, B. (1985). Poundage chart. In *Boyd Epley workout*. Body Enterprises.', url: '' },
@@ -1089,12 +1158,18 @@ function createDefaultSettings() {
     lastSaveMethod: null,
     unsavedChangeCount: 0,
     lastSeenVersion: null,
+    exerciseCalorieMode: 'multiplier', // 'multiplier' = activity factor covers exercise; 'log' = sedentary base + logged exercise each day
+    exerciseCalorieShare: 1,           // share of logged exercise calories added to the day's budget (1 or 0.5)
+    savedMeals: [],
+    savedRoutines: [],
+    savedActivities: [],
+    savedFoods: [],
     profile: createDefaultProfile()
   };
 }
 
 function createDefaultData() {
-  return { version: 2, food: [], workouts: [], money: [], bodyWeights: [], settings: createDefaultSettings() };
+  return { version: 2, food: [], workouts: [], money: [], bodyWeights: [], steps: [], settings: createDefaultSettings() };
 }
 
 function toNonNegativeNumber(value, fallback) {
@@ -1140,6 +1215,82 @@ function sanitizeCustomCategory(item) {
   return { name, icon };
 }
 
+function sanitizeSavedList(list, sanitizeItem) {
+  if (!Array.isArray(list)) return [];
+  const seenIds = new Set();
+  return list.map(sanitizeItem).filter(item => item && !seenIds.has(item.id) && seenIds.add(item.id)).slice(0, 100);
+}
+
+function sanitizeSavedIdentity(item) {
+  if (!item || typeof item !== 'object') return null;
+  const name = String(item.name ?? '').trim().slice(0, 60);
+  if (!name) return null;
+  return { id: typeof item.id === 'string' && item.id ? item.id.slice(0, 40) : createId(), name };
+}
+
+function sanitizeSavedMeal(item) {
+  const identity = sanitizeSavedIdentity(item);
+  if (!identity || !Array.isArray(item.items)) return null;
+  const items = item.items.map(foodItem => (foodItem && typeof foodItem === 'object' ? {
+    name: String(foodItem.name ?? '').slice(0, 80),
+    calories: toNonNegativeNumber(foodItem.calories, 0),
+    protein: toOptionalNonNegativeNumber(foodItem.protein)
+  } : null)).filter(Boolean).slice(0, 30);
+  if (!items.length) return null;
+  return { ...identity, meal: MEAL_ORDER.includes(item.meal) ? item.meal : 'Snack', items };
+}
+
+function sanitizeSavedRoutine(item) {
+  const identity = sanitizeSavedIdentity(item);
+  if (!identity || !Array.isArray(item.exercises)) return null;
+  const exercises = item.exercises.map(exercise => {
+    if (!exercise || typeof exercise !== 'object') return null;
+    const exerciseName = String(exercise.exerciseName ?? '').trim().slice(0, 80);
+    if (!exerciseName) return null;
+    return {
+      exerciseName,
+      muscleGroup: MUSCLE_GROUPS.some(group => group.name === exercise.muscleGroup) ? exercise.muscleGroup : guessMuscleGroup(exerciseName),
+      sets: toOptionalNonNegativeNumber(exercise.sets),
+      reps: toOptionalNonNegativeNumber(exercise.reps),
+      weight: toOptionalNonNegativeNumber(exercise.weight),
+      duration: toOptionalNonNegativeNumber(exercise.duration),
+      caloriesBurned: toOptionalNonNegativeNumber(exercise.caloriesBurned),
+      activityKey: typeof exercise.activityKey === 'string' && exercise.activityKey ? exercise.activityKey.slice(0, 80) : null
+    };
+  }).filter(Boolean).slice(0, 30);
+  if (!exercises.length) return null;
+  return { ...identity, exercises };
+}
+
+function sanitizeSavedActivity(item) {
+  const identity = sanitizeSavedIdentity(item);
+  if (!identity) return null;
+  const caloriesPerMinute = toOptionalPositiveNumber(item.caloriesPerMinute);
+  if (caloriesPerMinute === null || caloriesPerMinute > 40) return null;
+  return { ...identity, caloriesPerMinute: roundTo(caloriesPerMinute, 1) };
+}
+
+/** A food in "My foods": calories (and protein) per serving; recipes also keep their ingredients and portion count. */
+function sanitizeSavedFood(item) {
+  const identity = sanitizeSavedIdentity(item);
+  if (!identity) return null;
+  const caloriesPerServing = toOptionalNonNegativeNumber(item.caloriesPerServing);
+  if (caloriesPerServing === null) return null;
+  const ingredients = Array.isArray(item.ingredients) ? item.ingredients.map(ingredient => (ingredient && typeof ingredient === 'object' && String(ingredient.name ?? '').trim() ? {
+    name: String(ingredient.name).trim().slice(0, 80),
+    calories: toNonNegativeNumber(ingredient.calories, 0),
+    protein: toOptionalNonNegativeNumber(ingredient.protein)
+  } : null)).filter(Boolean).slice(0, 40) : [];
+  return {
+    ...identity,
+    servingLabel: String(item.servingLabel ?? '').trim().slice(0, 40) || '1 serving',
+    caloriesPerServing: roundTo(caloriesPerServing, 1),
+    proteinPerServing: toOptionalNonNegativeNumber(item.proteinPerServing) === null ? null : roundTo(Number(item.proteinPerServing), 1),
+    ingredients,
+    portions: ingredients.length ? Math.max(1, Math.min(100, toNonNegativeNumber(item.portions, 1))) : null
+  };
+}
+
 function sanitizeSettings(settings) {
   const defaults = createDefaultSettings();
   return {
@@ -1160,6 +1311,12 @@ function sanitizeSettings(settings) {
     lastSaveMethod: SAVE_METHODS.includes(settings.lastSaveMethod) ? settings.lastSaveMethod : null,
     unsavedChangeCount: Math.max(0, Math.floor(toNonNegativeNumber(settings.unsavedChangeCount, 0))),
     lastSeenVersion: typeof settings.lastSeenVersion === 'string' ? settings.lastSeenVersion.slice(0, 20) : null,
+    exerciseCalorieMode: settings.exerciseCalorieMode === 'log' ? 'log' : 'multiplier',
+    exerciseCalorieShare: Number(settings.exerciseCalorieShare) === 0.5 ? 0.5 : 1,
+    savedMeals: sanitizeSavedList(settings.savedMeals, sanitizeSavedMeal),
+    savedRoutines: sanitizeSavedList(settings.savedRoutines, sanitizeSavedRoutine),
+    savedActivities: sanitizeSavedList(settings.savedActivities, sanitizeSavedActivity),
+    savedFoods: sanitizeSavedList(settings.savedFoods, sanitizeSavedFood),
     profile: sanitizeProfile(settings.profile)
   };
 }
@@ -1178,7 +1335,9 @@ function normalizeEntry(collectionName, entry) {
       name: String(entry.name ?? '').slice(0, 80),
       calories: toNonNegativeNumber(entry.calories, 0),
       protein: toOptionalNonNegativeNumber(entry.protein),
-      meal: MEAL_ORDER.includes(entry.meal) ? entry.meal : 'Snack'
+      meal: MEAL_ORDER.includes(entry.meal) ? entry.meal : 'Snack',
+      servings: toOptionalPositiveNumber(entry.servings),
+      savedFoodId: typeof entry.savedFoodId === 'string' && entry.savedFoodId ? entry.savedFoodId.slice(0, 40) : null
     };
   }
   if (collectionName === 'workouts') {
@@ -1192,6 +1351,8 @@ function normalizeEntry(collectionName, entry) {
       reps: toOptionalNonNegativeNumber(entry.reps),
       weight: toOptionalNonNegativeNumber(entry.weight),
       duration: toOptionalNonNegativeNumber(entry.duration),
+      caloriesBurned: toOptionalNonNegativeNumber(entry.caloriesBurned),
+      activityKey: typeof entry.activityKey === 'string' && entry.activityKey ? entry.activityKey.slice(0, 80) : null,
       notes: String(entry.notes ?? '').slice(0, 200)
     };
   }
@@ -1204,6 +1365,11 @@ function normalizeEntry(collectionName, entry) {
       account: ACCOUNTS.some(account => account.name === entry.account) ? entry.account : 'Cash',
       note: String(entry.note ?? '').slice(0, 200)
     };
+  }
+  if (collectionName === 'steps') {
+    const stepCount = toOptionalPositiveNumber(entry.steps);
+    if (stepCount === null) return null;
+    return { ...baseFields, steps: Math.min(200000, Math.round(stepCount)) };
   }
   const bodyWeight = toOptionalPositiveNumber(entry.weight);
   if (bodyWeight === null) return null;
@@ -1263,7 +1429,7 @@ function loadData() {
 function computeDataFingerprint() {
   const settingsForFingerprint = { ...appData.settings };
   for (const bookkeepingKey of SAVE_BOOKKEEPING_KEYS) delete settingsForFingerprint[bookkeepingKey];
-  const dataText = JSON.stringify([appData.food, appData.workouts, appData.money, appData.bodyWeights, settingsForFingerprint]);
+  const dataText = JSON.stringify([appData.food, appData.workouts, appData.money, appData.bodyWeights, appData.steps, settingsForFingerprint]);
   let hash = 0x811c9dc5; // FNV-1a
   for (let characterIndex = 0; characterIndex < dataText.length; characterIndex += 1) {
     hash ^= dataText.charCodeAt(characterIndex);
@@ -2196,10 +2362,15 @@ function renderFoodView() {
   const proteinEaten = sumValues(foodEntries.map(entry => entry.protein || 0));
   const hasProtein = foodEntries.some(entry => entry.protein !== null);
   const proteinGoal = appData.settings.proteinGoal;
-  const caloriesLeft = calorieGoal - caloriesEaten;
-  const isOver = calorieGoal > 0 && caloriesLeft < 0;
-  const ringPercent = calorieGoal > 0 ? (caloriesEaten / calorieGoal) * 100 : (caloriesEaten > 0 ? 100 : 0);
-  const ringCenterHtml = calorieGoal > 0
+  // Exercise: in "log" mode, burned calories (100% or 50%) are added to today's goal; otherwise they're shown for information.
+  const burned = getBurnedCaloriesForDate(selectedDayKey);
+  const countsExercise = appData.settings.exerciseCalorieMode === 'log';
+  const exerciseCredit = getExerciseCreditForDate(selectedDayKey);
+  const calorieBudget = calorieGoal > 0 ? calorieGoal + exerciseCredit : 0;
+  const caloriesLeft = calorieBudget - caloriesEaten;
+  const isOver = calorieBudget > 0 && caloriesLeft < 0;
+  const ringPercent = calorieBudget > 0 ? (caloriesEaten / calorieBudget) * 100 : (caloriesEaten > 0 ? 100 : 0);
+  const ringCenterHtml = calorieBudget > 0
     ? `<span class="ring-value ${isOver ? 'over-text' : ''}">${formatNumber(Math.abs(caloriesLeft))}</span><span class="ring-label">${isOver ? 'kcal over' : 'kcal left'}</span>`
     : `<span class="ring-value">${formatNumber(caloriesEaten)}</span><span class="ring-label">kcal eaten</span>`;
 
@@ -2208,7 +2379,8 @@ function renderFoodView() {
       ${buildProgressRing(ringPercent, ringCenterHtml, isOver)}
       <div class="ring-stats">
         <div><div class="ring-stat-label">Eaten</div><div class="ring-stat-value">${formatNumber(caloriesEaten)} kcal</div></div>
-        <div><div class="ring-stat-label">Daily goal</div><div class="ring-stat-value">${calorieGoal > 0 ? `${formatNumber(calorieGoal)} kcal` : '—'}</div></div>
+        <div><div class="ring-stat-label">${exerciseCredit ? 'Goal + exercise' : 'Daily goal'}</div><div class="ring-stat-value">${calorieGoal > 0 ? (exerciseCredit ? `${formatNumber(calorieGoal)} + ${formatNumber(exerciseCredit)}` : `${formatNumber(calorieGoal)} kcal`) : '—'}</div></div>
+        ${burned.total > 0 || countsExercise ? `<button type="button" class="ring-stat-button" data-action="switch-view" data-value="workouts"><div class="ring-stat-label">Burned 🔥</div><div class="ring-stat-value">${formatNumber(burned.total)} kcal</div><div class="ring-stat-note">${countsExercise ? (appData.settings.exerciseCalorieShare < 1 ? '50% added to goal' : 'added to goal') : 'in your activity factor'}</div></button>` : ''}
         ${proteinGoal
           ? `<div><div class="ring-stat-label">Protein</div><div class="ring-stat-value ${proteinEaten >= proteinGoal ? 'income-text' : ''}">${formatNumber(proteinEaten)} / ${formatNumber(proteinGoal)} g</div></div>`
           : `<div><div class="ring-stat-label">${hasProtein ? 'Protein' : 'Items'}</div><div class="ring-stat-value">${hasProtein ? `${formatNumber(proteinEaten, 1)} g` : foodEntries.length}</div></div>`}
@@ -2225,7 +2397,7 @@ function renderFoodView() {
         <button type="button" class="entry-row animate-in" style="--order: ${rowOrder}" data-action="edit-food" data-value="${escapeHtml(entry.id)}">
           <span class="entry-text">
             <span class="entry-name">${escapeHtml(entry.name || 'Food')}</span>
-            ${entry.protein !== null ? `<span class="entry-detail">${formatNumber(entry.protein, 1)} g protein</span>` : ''}
+            ${entry.protein !== null || entry.servings ? `<span class="entry-detail">${escapeHtml([entry.servings ? `${formatNumber(entry.servings, 2)} × ${(appData.settings.savedFoods.find(food => food.id === entry.savedFoodId) || { servingLabel: 'serving' }).servingLabel}` : '', entry.protein !== null ? `${formatNumber(entry.protein, 1)} g protein` : ''].filter(Boolean).join(' · '))}</span>` : ''}
           </span>
           <span class="entry-amount">${formatNumber(entry.calories)} <small>kcal</small></span>
         </button>`;
@@ -2236,6 +2408,7 @@ function renderFoodView() {
           <span class="group-icon">${MEAL_ICONS[mealName]}</span>
           <span class="group-title">${mealName}</span>
           <span class="group-total">${mealEntries.length ? `${formatNumber(mealCalories)} kcal` : ''}</span>
+          ${mealEntries.length ? `<button type="button" class="add-small-button star-button" data-action="save-meal" data-value="${mealName}" aria-label="Save ${mealName} as a meal">⭐</button>` : ''}
           <button type="button" class="add-small-button" data-action="add-food" data-value="${mealName}" aria-label="Add to ${mealName}">${ICONS.plus}</button>
         </div>
         <div class="entry-list">${rows || '<div class="empty-line">Tap + to add food</div>'}</div>
@@ -2248,6 +2421,11 @@ function renderFoodView() {
     ${buildDayStrip('food')}
     <div class="${consumeSlideClass()}">
       ${ringCard}
+      <div class="quick-actions scroll-row">
+        <button type="button" class="chip" data-action="copy-day" data-value="food">↻ Copy a day</button>
+        <button type="button" class="chip" data-action="open-saved-meals">⭐ Saved meals${appData.settings.savedMeals.length ? ` (${appData.settings.savedMeals.length})` : ''}</button>
+        <button type="button" class="chip" data-action="open-my-foods">📒 My foods${appData.settings.savedFoods.length ? ` (${appData.settings.savedFoods.length})` : ''}</button>
+      </div>
       ${mealCards}
     </div>`;
 }
@@ -2330,10 +2508,20 @@ function openFoodSheet(entryId = null, presetMeal = null) {
   const isEditing = Boolean(existingEntry);
   let chosenMeal = existingEntry ? existingEntry.meal : (presetMeal || guessMealForCurrentTime());
   const recentFoods = isEditing ? [] : collectRecentFoods(15);
+  const savedFoods = appData.settings.savedFoods;
+  // When a food from "My foods" is picked, calories = per-serving value × servings (until you type your own).
+  let selectedSavedFood = existingEntry && existingEntry.savedFoodId ? savedFoods.find(food => food.id === existingEntry.savedFoodId) || null : null;
+  let nutritionEditedByHand = isEditing; // keep an existing entry's numbers until its servings change
   const html = `
     <form class="sheet-form" novalidate>
       ${buildSheetHeader(isEditing ? 'Edit food' : 'Add food')}
       <div class="sheet-body">
+        ${savedFoods.length ? `
+          <div class="field">
+            <span class="field-label">My foods <button type="button" class="link-button" data-action="open-my-foods">Edit</button></span>
+            <div class="chip-row scroll-row">${savedFoods.map(food =>
+              `<button type="button" class="chip ${selectedSavedFood && selectedSavedFood.id === food.id ? 'selected' : ''}" data-saved-food="${escapeHtml(food.id)}">${food.ingredients.length ? '🥘 ' : ''}${escapeHtml(food.name)}<span>${formatNumber(food.caloriesPerServing)}</span></button>`).join('')}</div>
+          </div>` : ''}
         ${recentFoods.length ? `
           <div class="field">
             <span class="field-label">Quick add from recent</span>
@@ -2344,6 +2532,10 @@ function openFoodSheet(entryId = null, presetMeal = null) {
           <span class="field-label">Food</span>
           <input class="input" name="name" maxlength="80" placeholder="e.g. Chicken rice" autocomplete="off" value="${escapeHtml(existingEntry ? existingEntry.name : '')}">
         </label>
+        <div class="servings-row" data-servings-row hidden>
+          <div class="field"><span class="field-label">Servings</span>${buildStepper('servings', existingEntry && existingEntry.servings ? existingEntry.servings : 1, 0.5)}</div>
+          <span class="servings-label" data-servings-label></span>
+        </div>
         <div class="field-row">
           <label class="field">
             <span class="field-label">Calories</span>
@@ -2353,6 +2545,10 @@ function openFoodSheet(entryId = null, presetMeal = null) {
             <span class="field-label">Protein (optional)</span>
             <div class="input-with-suffix"><input class="input" name="protein" type="number" inputmode="decimal" min="0" step="0.1" placeholder="0" value="${existingEntry && existingEntry.protein !== null ? existingEntry.protein : ''}"><span class="suffix">g</span></div>
           </label>
+        </div>
+        <div data-save-food-option ${isEditing ? 'hidden' : ''}>
+          <label class="checkbox-row"><input type="checkbox" name="saveToMyFoods"> Save to My foods (the calories above are one serving)</label>
+          <label class="field" data-serving-label-field hidden style="margin-top:8px"><span class="field-label">One serving is…</span><input class="input" name="servingLabel" maxlength="40" placeholder="e.g. 1 bowl, 1 cup, 100 g"></label>
         </div>
         <div class="field">
           <span class="field-label">Meal</span>
@@ -2368,40 +2564,99 @@ function openFoodSheet(entryId = null, presetMeal = null) {
 
   openSheet(html, sheetElement => {
     sheet.style.setProperty('--sheet-accent', 'var(--food)');
+    sheet.style.setProperty('--view-accent', 'var(--food)');
     const form = sheetElement.querySelector('form');
     const formElements = form.elements;
+    const servingsRow = form.querySelector('[data-servings-row]');
+    const servingsLabel = form.querySelector('[data-servings-label]');
+    const saveFoodOption = form.querySelector('[data-save-food-option]');
+    const servingLabelField = form.querySelector('[data-serving-label-field]');
     bindChoiceGrid(form.querySelector('.choice-grid'), value => { chosenMeal = value; });
+    bindSteppers(form);
+
+    const applySavedFood = () => {
+      servingsRow.hidden = !selectedSavedFood;
+      saveFoodOption.hidden = isEditing || Boolean(selectedSavedFood);
+      for (const chip of form.querySelectorAll('[data-saved-food]')) chip.classList.toggle('selected', Boolean(selectedSavedFood) && chip.dataset.savedFood === selectedSavedFood.id);
+      if (!selectedSavedFood) return;
+      const servings = parseOptionalNumber(formElements.servings.value);
+      const validServings = Number.isFinite(servings) && servings > 0 ? servings : 0;
+      servingsLabel.textContent = `× ${selectedSavedFood.servingLabel} (${formatNumber(selectedSavedFood.caloriesPerServing)} kcal${selectedSavedFood.proteinPerServing !== null ? `, ${formatNumber(selectedSavedFood.proteinPerServing, 1)} g protein` : ''} each)`;
+      if (nutritionEditedByHand) return;
+      formElements.calories.value = Math.round(selectedSavedFood.caloriesPerServing * validServings);
+      formElements.protein.value = selectedSavedFood.proteinPerServing === null ? '' : roundTo(selectedSavedFood.proteinPerServing * validServings, 1);
+    };
+    for (const chip of form.querySelectorAll('[data-saved-food]')) {
+      chip.addEventListener('click', () => {
+        selectedSavedFood = savedFoods.find(food => food.id === chip.dataset.savedFood) || null;
+        nutritionEditedByHand = false;
+        formElements.name.value = selectedSavedFood.name;
+        formElements.servings.value = 1;
+        for (const otherChip of form.querySelectorAll('[data-recent-index]')) otherChip.classList.remove('selected');
+        applySavedFood();
+      });
+    }
+    formElements.servings.addEventListener('input', () => { nutritionEditedByHand = false; applySavedFood(); });
+    for (const inputName of ['calories', 'protein']) formElements[inputName].addEventListener('input', () => { nutritionEditedByHand = true; });
+    formElements.saveToMyFoods.addEventListener('change', () => { servingLabelField.hidden = !formElements.saveToMyFoods.checked; });
 
     for (const chip of form.querySelectorAll('[data-recent-index]')) {
       chip.addEventListener('click', () => {
         const food = recentFoods[Number(chip.dataset.recentIndex)];
+        selectedSavedFood = null;
         formElements.name.value = food.name;
         formElements.calories.value = food.calories;
         formElements.protein.value = food.protein ?? '';
         for (const otherChip of form.querySelectorAll('[data-recent-index]')) otherChip.classList.toggle('selected', otherChip === chip);
+        applySavedFood();
       });
     }
 
+    formElements.name.addEventListener('input', () => {
+      // Typing a different name means it's no longer the picked "My foods" item.
+      if (selectedSavedFood && formElements.name.value.trim() !== selectedSavedFood.name) {
+        selectedSavedFood = null;
+        applySavedFood();
+      }
+    });
     formElements.name.addEventListener('change', () => {
-      if (isEditing || formElements.calories.value !== '') return;
+      if (isEditing || selectedSavedFood || formElements.calories.value !== '') return;
       const typedName = formElements.name.value.trim().toLowerCase();
+      const matchingSavedFood = savedFoods.find(food => food.name.trim().toLowerCase() === typedName);
+      if (matchingSavedFood) {
+        selectedSavedFood = matchingSavedFood;
+        formElements.servings.value = 1;
+        applySavedFood();
+        return;
+      }
       const previousEntry = findMostRecent(appData.food, entry => entry.name.trim().toLowerCase() === typedName);
       if (!previousEntry) return;
       formElements.calories.value = previousEntry.calories;
       if (formElements.protein.value === '' && previousEntry.protein !== null) formElements.protein.value = previousEntry.protein;
     });
+    applySavedFood();
 
     form.addEventListener('submit', event => {
       event.preventDefault();
       const name = formElements.name.value.trim();
       const calories = parseOptionalNumber(formElements.calories.value);
       const protein = parseOptionalNumber(formElements.protein.value);
+      const servings = selectedSavedFood ? parseOptionalNumber(formElements.servings.value) : null;
       const dateKey = formElements.date.value;
       if (!name) return markInvalid(formElements.name, 'What did you eat?');
+      if (selectedSavedFood && (!servings || servings <= 0)) return markInvalid(formElements.servings, 'How many servings?');
       if (calories === null || Number.isNaN(calories) || calories < 0) return markInvalid(formElements.calories, 'Enter the calories');
       if (Number.isNaN(protein) || (protein !== null && protein < 0)) return markInvalid(formElements.protein, 'Protein must be a number');
       if (!isValidDateKey(dateKey)) return markInvalid(formElements.date, 'Pick a date');
-      const entryFields = { name, calories: Math.round(calories), protein: protein === null ? null : roundTo(protein, 1), meal: chosenMeal, date: dateKey };
+      let savedFoodId = selectedSavedFood ? selectedSavedFood.id : null;
+      let entryServings = selectedSavedFood ? roundTo(servings, 2) : null;
+      if (!isEditing && !selectedSavedFood && formElements.saveToMyFoods.checked) {
+        const newFood = sanitizeSavedFood({ id: createId(), name, servingLabel: formElements.servingLabel.value, caloriesPerServing: calories, proteinPerServing: protein });
+        appData.settings.savedFoods.push(newFood);
+        savedFoodId = newFood.id;
+        entryServings = 1;
+      }
+      const entryFields = { name, calories: Math.round(calories), protein: protein === null ? null : roundTo(protein, 1), meal: chosenMeal, date: dateKey, servings: entryServings, savedFoodId };
       saveEntry('food', existingEntry, entryFields);
       navigateToDay(dateKey);
       closeSheet();
@@ -2423,6 +2678,30 @@ function describeWorkoutVolume(entry) {
   else if (entry.reps !== null) parts.push(pluralize(entry.reps, 'rep'));
   if (entry.duration !== null) parts.push(formatMinutes(entry.duration));
   return parts.join(' · ');
+}
+
+function buildActivityCard() {
+  const burned = getBurnedCaloriesForDate(selectedDayKey);
+  const stepsText = burned.steps ? formatNumber(burned.steps) : 'Add';
+  const stepsDetail = burned.steps
+    ? (burned.stepsWithoutEstimate ? 'add height & weight for kcal' : `≈ ${formatNumber(burned.stepCalories)} kcal`)
+    : 'steps today';
+  return `
+    <section class="card activity-card">
+      <button type="button" class="activity-tile" data-action="edit-steps">
+        <span class="activity-icon">👟</span>
+        <span><span class="activity-value">${stepsText}</span><span class="activity-label">${burned.steps ? 'steps' : 'steps'}</span><span class="activity-detail">${escapeHtml(stepsDetail)}</span></span>
+      </button>
+      <div class="activity-tile">
+        <span class="activity-icon">🔥</span>
+        <span><span class="activity-value">${formatNumber(burned.total)}</span><span class="activity-label">kcal burned</span><span class="activity-detail">${appData.settings.exerciseCalorieMode === 'log' ? 'added to your food goal' : 'steps + workouts'}</span></span>
+      </div>
+    </section>
+    <div class="quick-actions scroll-row">
+      <button type="button" class="chip" data-action="copy-day" data-value="workouts">↻ Copy a workout</button>
+      <button type="button" class="chip" data-action="open-routines">⭐ Routines${appData.settings.savedRoutines.length ? ` (${appData.settings.savedRoutines.length})` : ''}</button>
+      <button type="button" class="chip" data-action="open-activities">🔥 My activities</button>
+    </div>`;
 }
 
 function renderWorkoutsView() {
@@ -2455,7 +2734,7 @@ function renderWorkoutsView() {
       if (previousEntry && previousEntry.weight !== null && entry.weight !== null && previousEntry.weight !== entry.weight) {
         comparisonText = `${formatSigned(entry.weight - previousEntry.weight, 2, ` ${appData.settings.weightUnit}`)} vs last`;
       }
-      const detailParts = [entry.muscleGroup, describeWorkoutVolume(entry), comparisonText, entry.notes].filter(Boolean);
+      const detailParts = [entry.muscleGroup, describeWorkoutVolume(entry), entry.caloriesBurned ? `${formatNumber(entry.caloriesBurned)} kcal` : '', comparisonText, entry.notes].filter(Boolean);
       return `
         <button type="button" class="entry-row animate-in" style="--order: ${entryIndex}" data-action="edit-workout" data-value="${escapeHtml(entry.id)}">
           <span class="entry-icon" title="${escapeHtml(entry.muscleGroup)}">${findMuscleGroupIcon(entry.muscleGroup)}</span>
@@ -2466,12 +2745,12 @@ function renderWorkoutsView() {
           <span class="entry-amount">${entry.weight !== null ? formatWeight(entry.weight, 2) : ''}</span>
         </button>`;
     }).join('');
-    content = `${summaryCard}${buildCard('Exercises', `<div class="entry-list">${rows}</div>`)}`;
+    content = `${summaryCard}${buildCard('Exercises', `<div class="entry-list">${rows}</div>`, '', '<button type="button" class="link-button" data-action="save-routine">⭐ Save as routine</button>')}`;
   }
   views.workouts.innerHTML = `
     ${buildViewHeader('Workout')}
     ${buildDayStrip('workouts')}
-    <div class="${consumeSlideClass()}">${content}</div>`;
+    <div class="${consumeSlideClass()}">${buildActivityCard()}${content}</div>`;
 }
 
 function openWorkoutSheet(entryId = null) {
@@ -2513,6 +2792,17 @@ function openWorkoutSheet(entryId = null) {
             <input class="input" name="date" type="date" value="${existingEntry ? existingEntry.date : selectedDayKey}">
           </label>
         </div>
+        <div class="field">
+          <span class="field-label">Calories burned (optional)</span>
+          <select class="input" name="activityKey" aria-label="Activity for calorie estimate">${buildActivityOptionsHtml(existingEntry ? existingEntry.activityKey : '', existingEntry ? existingEntry.date : selectedDayKey)}</select>
+          <div class="new-category-panel" data-new-activity hidden>
+            <input class="input" name="newActivityName" maxlength="60" placeholder="Activity name" autocomplete="off">
+            <input class="input" name="newActivityRate" type="number" inputmode="decimal" min="0" step="0.1" placeholder="kcal/min" style="max-width:96px">
+            <button type="button" class="primary-button" data-add-new-activity>Add</button>
+          </div>
+          <div class="input-with-suffix"><input class="input" name="caloriesBurned" type="number" inputmode="numeric" min="0" step="1" placeholder="pick an activity + minutes, or type a number" value="${existingEntry && existingEntry.caloriesBurned !== null ? existingEntry.caloriesBurned : ''}"><span class="suffix">kcal</span></div>
+          <p class="hint" data-burn-hint></p>
+        </div>
         <label class="field">
           <span class="field-label">Notes (optional)</span>
           <input class="input" name="notes" maxlength="200" placeholder="e.g. felt easy, go heavier next time" value="${escapeHtml(existingEntry ? existingEntry.notes : '')}">
@@ -2530,6 +2820,74 @@ function openWorkoutSheet(entryId = null) {
     const muscleGroupGrid = form.querySelector('[data-muscle-group-grid] .choice-grid');
     let chosenMuscleGroup = existingEntry ? existingEntry.muscleGroup : 'Other';
     let muscleGroupPickedByHand = isEditing;
+    // Calories burned = activity rate × minutes, until you type your own number.
+    let caloriesTypedByHand = Boolean(existingEntry && existingEntry.caloriesBurned !== null && !existingEntry.activityKey);
+    let previousActivityKey = formElements.activityKey.value;
+    const burnHint = form.querySelector('[data-burn-hint]');
+    const newActivityPanel = form.querySelector('[data-new-activity]');
+    const updateBurnEstimate = () => {
+      const activityKey = formElements.activityKey.value;
+      const rate = activityKey ? getActivityRate(activityKey, formElements.date.value || selectedDayKey) : null;
+      const minutes = parseOptionalNumber(formElements.duration.value);
+      if (!rate) {
+        burnHint.textContent = caloriesTypedByHand ? '' : 'Tip: save activities you do often under "My activities" with their kcal per minute.';
+        return;
+      }
+      if (rate.caloriesPerMinute === null) {
+        burnHint.textContent = 'Log your body weight (or set it in the calculator) to estimate calories from METs.';
+        return;
+      }
+      const source = rate.metabolicEquivalent ? `MET ${rate.metabolicEquivalent}, net of resting (Ainsworth et al., 2011)` : 'your saved rate';
+      if (!minutes || minutes <= 0) {
+        burnHint.textContent = `${formatNumber(rate.caloriesPerMinute, 1)} kcal/min (${source}). Enter the duration above.`;
+        return;
+      }
+      const estimate = Math.round(rate.caloriesPerMinute * minutes);
+      burnHint.textContent = `${formatNumber(rate.caloriesPerMinute, 1)} kcal/min × ${formatNumber(minutes)} min = ${formatNumber(estimate)} kcal (${source}).${caloriesTypedByHand ? ' You typed your own number, so it is kept.' : ''}`;
+      if (!caloriesTypedByHand) formElements.caloriesBurned.value = estimate;
+    };
+    formElements.activityKey.addEventListener('change', () => {
+      if (formElements.activityKey.value === '__new__') {
+        newActivityPanel.hidden = false;
+        formElements.activityKey.value = previousActivityKey;
+        formElements.newActivityName.focus();
+        return;
+      }
+      previousActivityKey = formElements.activityKey.value;
+      caloriesTypedByHand = false;
+      const rate = getActivityRate(formElements.activityKey.value, selectedDayKey);
+      // A cardio activity with no exercise name yet: use the activity as the name.
+      if (rate && !formElements.exerciseName.value.trim()) {
+        formElements.exerciseName.value = rate.name;
+        formElements.exerciseName.dispatchEvent(new Event('input'));
+        if (rate.muscleGroup && !muscleGroupPickedByHand) {
+          chosenMuscleGroup = rate.muscleGroup;
+          for (const choiceButton of form.querySelectorAll('[data-muscle-group-grid] .choice')) choiceButton.classList.toggle('selected', choiceButton.dataset.value === chosenMuscleGroup);
+        }
+      }
+      updateBurnEstimate();
+    });
+    form.querySelector('[data-add-new-activity]').addEventListener('click', () => {
+      const rateValue = parseOptionalNumber(formElements.newActivityRate.value);
+      if (!formElements.newActivityName.value.trim()) { markInvalid(formElements.newActivityName, 'Name the activity'); return; }
+      if (!rateValue || rateValue <= 0 || rateValue > 40) { markInvalid(formElements.newActivityRate, 'Calories per minute, e.g. 8'); return; }
+      const activity = { id: createId(), name: formElements.newActivityName.value.trim().slice(0, 60), caloriesPerMinute: roundTo(rateValue, 1) };
+      appData.settings.savedActivities.push(activity);
+      saveData();
+      formElements.activityKey.innerHTML = buildActivityOptionsHtml(`saved:${activity.id}`, selectedDayKey);
+      formElements.activityKey.value = `saved:${activity.id}`;
+      previousActivityKey = formElements.activityKey.value;
+      newActivityPanel.hidden = true;
+      caloriesTypedByHand = false;
+      if (!formElements.exerciseName.value.trim()) formElements.exerciseName.value = activity.name;
+      updateBurnEstimate();
+      showToast(`Saved ${activity.name} (${formatNumber(activity.caloriesPerMinute, 1)} kcal/min)`);
+    });
+    formElements.duration.addEventListener('input', updateBurnEstimate);
+    formElements.caloriesBurned.addEventListener('input', () => {
+      caloriesTypedByHand = formElements.caloriesBurned.value !== '';
+      updateBurnEstimate();
+    });
     bindSteppers(form);
     bindChoiceGrid(muscleGroupGrid, value => {
       chosenMuscleGroup = value;
@@ -2566,6 +2924,12 @@ function openWorkoutSheet(entryId = null) {
         <div class="muted">${pluralize(matchingEntries.length, 'session')} logged</div>`;
       historyPanel.hidden = false;
       if (shouldPrefill && !isEditing) {
+        if (!formElements.activityKey.value && lastEntry.activityKey && formElements.activityKey.querySelector(`option[value="${CSS.escape(lastEntry.activityKey)}"]`)) {
+          formElements.activityKey.value = lastEntry.activityKey;
+          previousActivityKey = lastEntry.activityKey;
+          if (formElements.duration.value === '' && lastEntry.duration !== null) formElements.duration.value = lastEntry.duration;
+          updateBurnEstimate();
+        }
         if (formElements.sets.value === '' && lastEntry.sets !== null) formElements.sets.value = lastEntry.sets;
         if (formElements.reps.value === '' && lastEntry.reps !== null) formElements.reps.value = lastEntry.reps;
         if (formElements.weight.value === '' && lastEntry.weight !== null) formElements.weight.value = lastEntry.weight;
@@ -2584,6 +2948,7 @@ function openWorkoutSheet(entryId = null) {
       });
     }
     updateHistoryPanel(false);
+    updateBurnEstimate();
 
     form.addEventListener('submit', event => {
       event.preventDefault();
@@ -2592,12 +2957,14 @@ function openWorkoutSheet(entryId = null) {
       const reps = parseOptionalNumber(formElements.reps.value);
       const weight = parseOptionalNumber(formElements.weight.value);
       const duration = parseOptionalNumber(formElements.duration.value);
+      const caloriesBurnedValue = parseOptionalNumber(formElements.caloriesBurned.value);
       const dateKey = formElements.date.value;
       if (!exerciseName) return markInvalid(formElements.exerciseName, 'Name the exercise');
+      if (Number.isNaN(caloriesBurnedValue) || (caloriesBurnedValue !== null && caloriesBurnedValue < 0)) return markInvalid(formElements.caloriesBurned, 'Calories must be a number');
       for (const [value, inputElement, label] of [[sets, formElements.sets, 'Sets'], [reps, formElements.reps, 'Reps'], [weight, formElements.weight, 'Weight'], [duration, formElements.duration, 'Duration']]) {
         if (Number.isNaN(value) || (value !== null && value < 0)) return markInvalid(inputElement, `${label} must be a number`);
       }
-      if (sets === null && reps === null && weight === null && duration === null) {
+      if (sets === null && reps === null && weight === null && duration === null && caloriesBurnedValue === null) {
         return markInvalid(formElements.sets, 'Add sets, reps, weight or a duration');
       }
       if (!isValidDateKey(dateKey)) return markInvalid(formElements.date, 'Pick a date');
@@ -2608,6 +2975,8 @@ function openWorkoutSheet(entryId = null) {
         weight: weight === null ? null : roundTo(weight, 2),
         duration: duration === null ? null : Math.round(duration),
         muscleGroup: chosenMuscleGroup,
+        caloriesBurned: caloriesBurnedValue === null ? null : Math.round(caloriesBurnedValue),
+        activityKey: formElements.activityKey.value && formElements.activityKey.value !== '__new__' ? formElements.activityKey.value : null,
         notes: formElements.notes.value.trim(),
         date: dateKey
       };
@@ -3293,6 +3662,9 @@ const FORMULAS = {
   protein: mathBlock(mathText('Protein'), EQUALS, mathVariable('k'), TIMES, mathVariable('W')),
   healthyWeight: mathBlock(mathVariable('W'), EQUALS, mathText('BMI'), TIMES, mathSquare(mathVariable('h'))),
   waistToHeight: mathBlock(mathText('WHtR'), EQUALS, mathFraction(mathText('waist'), mathText('height'))),
+  steps: mathBlock(mathText('kcal'), EQUALS, mathNumber(0.5), TIMES, mathVariable('W'), TIMES, mathFraction(mathRow(mathText('steps'), TIMES, mathVariable('L')), mathNumber(1000))),
+  stride: mathBlock(mathVariable('L'), EQUALS, mathNumber(0.415), TIMES, mathVariable('h'), mathText(' (men), '), mathNumber(0.413), TIMES, mathVariable('h'), mathText(' (women)')),
+  activity: mathBlock(mathText('kcal'), EQUALS, mathBrackets(mathRow(mathText('MET'), MINUS, mathNumber(1))), TIMES, mathVariable('W'), TIMES, mathFraction(mathVariable('t'), mathNumber(60))),
   epley: mathBlock(mathText('1RM'), EQUALS, mathVariable('W'), TIMES, mathBrackets(mathRow(mathNumber(1), PLUS, mathFraction(mathText('reps'), mathNumber(30)))))
 };
 
@@ -3373,7 +3745,7 @@ function estimateNavyBodyFat(sex, heightCentimeters, neckCentimeters, waistCenti
  * All calculator results from the profile. Returns { missing: [...] } until sex, age, height and weight are known.
  * Weight is in kilograms here.
  */
-function computeBodyMetrics({ sex, age, heightCentimeters, weightKilograms, profile, workoutDaysPerWeek, observedMaintenanceCalories = null }) {
+function computeBodyMetrics({ sex, age, heightCentimeters, weightKilograms, profile, workoutDaysPerWeek, observedMaintenanceCalories = null, exerciseCalorieMode = 'multiplier' }) {
   const missing = [];
   if (!sex) missing.push('sex');
   if (!age) missing.push('birth year');
@@ -3416,7 +3788,9 @@ function computeBodyMetrics({ sex, age, heightCentimeters, weightKilograms, prof
   if (workoutDaysPerWeek !== null) {
     suggestedActivity = workoutDaysPerWeek < 1 ? 'sedentary' : workoutDaysPerWeek < 3 ? 'light' : workoutDaysPerWeek < 5.5 ? 'moderate' : 'very';
   }
-  const activityLevel = ACTIVITY_LEVELS.find(level => level.value === (profile.activityLevel || suggestedActivity || 'light'));
+  // "Log it" mode: the base is sedentary, and each day's logged exercise and steps are added on top (no double counting).
+  const countsLoggedExercise = exerciseCalorieMode === 'log';
+  const activityLevel = ACTIVITY_LEVELS.find(level => level.value === (countsLoggedExercise ? 'sedentary' : (profile.activityLevel || suggestedActivity || 'light')));
   const maintenanceCalories = basalMetabolicRate * activityLevel.factor;
 
   // Goal: ≈7,700 kcal per kg of change [9], spread over 7 days.
@@ -3442,7 +3816,7 @@ function computeBodyMetrics({ sex, age, heightCentimeters, weightKilograms, prof
   return {
     missing, inputs: { sex, age, heightCentimeters, weightKilograms }, bodyMassIndex, bodyMassIndexClass, healthyWeightRange, bodyFatPercent, bodyFatSource, leanMassKilograms,
     mifflinBmr, katchBmr, usesKatch, basalMetabolicRate, activityLevel, suggestedActivity, maintenanceCalories,
-    dailyAdjustment, targetCalories, targetIsFromLogs, warnings, proteinMinimum, proteinForTraining, proteinUpper, suggestedProtein, isTraining,
+    dailyAdjustment, targetCalories, targetIsFromLogs, countsLoggedExercise, warnings, proteinMinimum, proteinForTraining, proteinUpper, suggestedProtein, isTraining,
     waistToHeightRatio
   };
 }
@@ -3534,7 +3908,9 @@ function buildCalculationStepsHtml(metrics, observedMaintenance) {
 
   steps.push(buildCalculationStep('Maintenance calories (TDEE)', cite('fao'), FORMULAS.maintenance, [
     `${formatNumber(metrics.basalMetabolicRate)} × ${metrics.activityLevel.factor} (${metrics.activityLevel.label.toLowerCase()}) = ${formatNumber(metrics.maintenanceCalories)} kcal/day`
-  ], 'TDEE = total daily energy expenditure; PAL = physical activity level (1.2 sedentary to 1.9 extremely active).'));
+  ], metrics.countsLoggedExercise
+    ? 'TDEE = total daily energy expenditure; PAL = physical activity level. Sedentary (1.2) because you log exercise: each day\'s workouts and steps are added on top.'
+    : 'TDEE = total daily energy expenditure; PAL = physical activity level (1.2 sedentary to 1.9 extremely active).'));
 
   let maintenanceForTarget = metrics.maintenanceCalories;
   if (observedMaintenance) {
@@ -3544,6 +3920,21 @@ function buildCalculationStepsHtml(metrics, observedMaintenance) {
       `${formatNumber(observedMaintenance.averageCalories)} − (${formatWorkedNumber(trendKilogramsPerDay, 3)}) × 7,700 = ${formatNumber(observedMaintenance.maintenanceCalories)} kcal/day`
     ], `I_avg = your average daily intake; r = your weight trend in kg per day (over the last ${observedMaintenance.trackedDays} days); 7,700 kcal ≈ 1 kg of body weight. This replaces the formula in your target.`));
   }
+
+  // Exercise calories: steps (ACSM walking equation) and activities (Compendium METs).
+  const todaySteps = getStepsEntry(getTodayKey());
+  const exampleSteps = todaySteps ? todaySteps.steps : 10000;
+  const strideFactor = isMale ? 0.415 : 0.413;
+  const strideMeters = heightMeters * strideFactor;
+  const walkedKilometers = (exampleSteps * strideMeters) / 1000;
+  steps.push(buildCalculationStep('Calories from steps', cite('acsm'), FORMULAS.steps + FORMULAS.stride, [
+    `L = ${strideFactor} × ${formatNumber(heightMeters, 2)} = ${formatNumber(strideMeters, 2)} m`,
+    `0.5 × ${kilogramsText(weightKilograms)} × (${formatNumber(exampleSteps)} × ${formatNumber(strideMeters, 2)}) ÷ 1000 = ${formatNumber(WALKING_KILOCALORIES_PER_KILOGRAM_PER_KILOMETER * weightKilograms * walkedKilometers)} kcal${todaySteps ? ' (today)' : ' (example: 10,000 steps)'}`
+  ], 'W = weight (kg); L = stride length (m); h = height (m). Walking costs 0.1 mL O₂ per kg per metre ≈ 0.5 kcal per kg per km above resting. The stride rule (0.415/0.413 × height) is a common approximation, not from a single study.'));
+  const exampleActivity = BUILT_IN_ACTIVITIES.find(activity => activity.key === 'running-8');
+  steps.push(buildCalculationStep('Calories from an activity', cite('ainsworth'), FORMULAS.activity, [
+    `Example, running 8 km/h for 30 min: (${exampleActivity.metabolicEquivalent} − 1) × ${kilogramsText(weightKilograms)} × 30 ÷ 60 = ${formatNumber((exampleActivity.metabolicEquivalent - 1) * weightKilograms * 0.5)} kcal`
+  ], 'MET = metabolic equivalent from the Compendium; t = minutes. "− 1" removes resting energy, which is already in your BMR. Your own activities use the kcal/min you saved instead.'));
 
   steps.push(buildCalculationStep('Daily calorie target', cite('hall', 'wishnofsky'), FORMULAS.target, [
     `${formatNumber(maintenanceForTarget)} + (${formatWorkedNumber(profile.weeklyWeightChangeKilograms, 3)} × 7,700) ÷ 7 = ${formatNumber(metrics.targetCalories)} kcal/day`
@@ -3592,8 +3983,8 @@ function buildCalculatorResultsHtml(metrics, observedMaintenance) {
   return `
     ${tiles}
     <div class="calorie-summary">
-      <div><div class="stat-label">Maintenance (TDEE)</div><div class="calorie-big">${formatNumber(Math.round(metrics.maintenanceCalories / 10) * 10)}<small> kcal/day</small></div><div class="stat-detail">BMR × ${metrics.activityLevel.factor} (${escapeHtml(metrics.activityLevel.label.toLowerCase())})</div></div>
-      <div><div class="stat-label">Your target</div><div class="calorie-big accent">${formatNumber(Math.round(metrics.targetCalories / 10) * 10)}<small> kcal/day</small></div><div class="stat-detail">${escapeHtml(goalLabel)}${metrics.dailyAdjustment ? ` (${formatSigned(Math.round(metrics.dailyAdjustment), 0)} kcal)` : ''}${metrics.targetIsFromLogs ? ' · from your measured maintenance' : ''}</div></div>
+      <div><div class="stat-label">Maintenance (TDEE)</div><div class="calorie-big">${formatNumber(Math.round(metrics.maintenanceCalories / 10) * 10)}<small> kcal/day</small></div><div class="stat-detail">BMR × ${metrics.activityLevel.factor} (${escapeHtml(metrics.activityLevel.label.toLowerCase())})${metrics.countsLoggedExercise ? ' + your logged exercise each day' : ''}</div></div>
+      <div><div class="stat-label">Your target</div><div class="calorie-big accent">${formatNumber(Math.round(metrics.targetCalories / 10) * 10)}<small> kcal/day</small></div><div class="stat-detail">${escapeHtml(goalLabel)}${metrics.dailyAdjustment ? ` (${formatSigned(Math.round(metrics.dailyAdjustment), 0)} kcal)` : ''}${metrics.targetIsFromLogs ? ' · from your measured maintenance' : ''}${metrics.countsLoggedExercise ? ' · plus exercise each day' : ''}</div></div>
     </div>
     ${metrics.warnings.length ? `<div class="calculator-warning">${metrics.warnings.map(warning => `<div>⚠️ ${escapeHtml(warning)}</div>`).join('')}</div>` : ''}
     <ul class="insight-list">
@@ -3637,6 +4028,16 @@ function openBodyCalculatorSheet() {
         </div>
         ${latestWeightEntry ? `<p class="hint" style="margin-top:-6px">Weight from your latest weigh-in (${escapeHtml(formatMediumDate(latestWeightEntry.date))}).</p>` : ''}
         <div class="field">
+          <span class="field-label">How do you count exercise?</span>
+          ${buildSegmented('exerciseMode', [{ value: 'log', label: 'Log it (auto-sedentary)' }, { value: 'multiplier', label: 'Activity multiplier' }], settings.exerciseCalorieMode)}
+          <div data-log-mode-options ${settings.exerciseCalorieMode === 'log' ? '' : 'hidden'}>
+            <p class="hint" style="margin-top:6px">Your base is sedentary (BMR × 1.2). Each day, the calories from your logged workouts and steps are added to that day's food goal, so exercise is never counted twice.</p>
+            <div class="field" style="margin-top:6px"><span class="field-label">Add how much of the burned calories?</span>
+              ${buildSegmented('exerciseShare', [{ value: '1', label: '100%' }, { value: '0.5', label: '50% (safer)' }], String(settings.exerciseCalorieShare))}</div>
+            <p class="hint" style="margin-top:6px">Calorie estimates from devices and formulas often run high; wrist trackers were off by 27–93% in one study ${cite('shcherbina')}. Counting half is a common safety margin.</p>
+          </div>
+        </div>
+        <div class="field" data-activity-level-field ${settings.exerciseCalorieMode === 'log' ? 'hidden' : ''}>
           <span class="field-label">Activity level</span>
           ${workoutDaysPerWeek !== null ? `<p class="hint">Your logs: about ${formatNumber(workoutDaysPerWeek, 1)} workout days per week over the last 4 weeks.</p>` : ''}
           <div class="toggle-list" data-activity-list>${ACTIVITY_LEVELS.map(level => `
@@ -3686,6 +4087,7 @@ function openBodyCalculatorSheet() {
       const observedMaintenance = computeObservedMaintenance(addDays(getTodayKey(), -41), getTodayKey());
       currentMetrics = computeBodyMetrics({
         observedMaintenanceCalories: observedMaintenance ? observedMaintenance.maintenanceCalories : null,
+        exerciseCalorieMode: appData.settings.exerciseCalorieMode,
         sex: currentProfile.sex,
         age,
         heightCentimeters: appData.settings.heightCentimeters,
@@ -3713,6 +4115,20 @@ function openBodyCalculatorSheet() {
     };
 
     bindSegmented(sheetElement.querySelector('[data-segment-key="calculatorSex"]'), value => updateProfile({ sex: value }));
+    bindSegmented(sheetElement.querySelector('[data-segment-key="exerciseMode"]'), value => {
+      appData.settings.exerciseCalorieMode = value;
+      sheetElement.querySelector('[data-log-mode-options]').hidden = value !== 'log';
+      sheetElement.querySelector('[data-activity-level-field]').hidden = value === 'log';
+      updateSegmentedIndicators(sheetElement);
+      saveData();
+      recalculate();
+      renderActiveView();
+    });
+    bindSegmented(sheetElement.querySelector('[data-segment-key="exerciseShare"]'), value => {
+      appData.settings.exerciseCalorieShare = Number(value);
+      saveData();
+      renderActiveView();
+    });
     bindSegmented(sheetElement.querySelector('[data-segment-key="calculatorGoal"]'), value => updateProfile({ weeklyWeightChangeKilograms: Number(value) }));
     sheetElement.querySelector('[data-activity-list]').addEventListener('click', event => {
       const row = event.target.closest('[data-activity]');
@@ -3743,6 +4159,583 @@ function openBodyCalculatorSheet() {
       showToast(`Goals set: ${formatNumber(appData.settings.calorieGoal)} kcal, ${formatNumber(appData.settings.proteinGoal)} g protein`);
     });
     recalculate();
+  });
+}
+
+/* =====================================================================
+   EXERCISE CALORIES — steps (ACSM walking equation), activities (Compendium METs or your own kcal/min)
+   ===================================================================== */
+
+/** Body weight in kg to use for a day: the latest weigh-in on or before it, else any weigh-in, else the calculator's weight. */
+function getBodyWeightKilogramsOn(dateKey) {
+  const onOrBefore = findMostRecent(appData.bodyWeights, entry => entry.date <= dateKey);
+  const anyEntry = onOrBefore || findMostRecent(appData.bodyWeights, () => true);
+  const weight = anyEntry ? anyEntry.weight : appData.settings.profile.calculatorWeight;
+  return weight ? toKilograms(weight) : null;
+}
+
+function findBuiltInActivity(activityKey) {
+  return BUILT_IN_ACTIVITIES.find(activity => `met:${activity.key}` === activityKey) || null;
+}
+
+function findSavedActivity(activityKey) {
+  return appData.settings.savedActivities.find(activity => `saved:${activity.id}` === activityKey) || null;
+}
+
+/** Calories per minute for an activity: your own number, or net MET × body weight (Ainsworth et al., 2011). */
+function getActivityRate(activityKey, dateKey) {
+  const savedActivity = findSavedActivity(activityKey);
+  if (savedActivity) return { name: savedActivity.name, caloriesPerMinute: savedActivity.caloriesPerMinute, metabolicEquivalent: null, muscleGroup: null };
+  const builtInActivity = findBuiltInActivity(activityKey);
+  if (!builtInActivity) return null;
+  const weightKilograms = getBodyWeightKilogramsOn(dateKey);
+  if (!weightKilograms) return { name: builtInActivity.name, caloriesPerMinute: null, metabolicEquivalent: builtInActivity.metabolicEquivalent, muscleGroup: builtInActivity.muscleGroup, weightKilograms: null };
+  return {
+    name: builtInActivity.name,
+    caloriesPerMinute: ((builtInActivity.metabolicEquivalent - 1) * weightKilograms) / 60,
+    metabolicEquivalent: builtInActivity.metabolicEquivalent,
+    muscleGroup: builtInActivity.muscleGroup,
+    weightKilograms
+  };
+}
+
+function getStepsEntry(dateKey) {
+  return findMostRecent(appData.steps, entry => entry.date === dateKey);
+}
+
+/** Net calories from walking: steps × stride → km, × 0.5 kcal per kg per km (ACSM, 2021). Stride ≈ 0.415 × height (men) or 0.413 (women). */
+function estimateStepCalories(stepCount, dateKey) {
+  const heightCentimeters = appData.settings.heightCentimeters;
+  const weightKilograms = getBodyWeightKilogramsOn(dateKey);
+  if (!stepCount || !heightCentimeters || !weightKilograms) return null;
+  const sex = appData.settings.profile.sex;
+  const strideFactor = sex === 'male' ? 0.415 : sex === 'female' ? 0.413 : 0.414;
+  const strideMeters = (heightCentimeters / 100) * strideFactor;
+  const kilometers = (stepCount * strideMeters) / 1000;
+  return { calories: WALKING_KILOCALORIES_PER_KILOGRAM_PER_KILOMETER * weightKilograms * kilometers, strideMeters, strideFactor, kilometers, weightKilograms };
+}
+
+function getBurnedCaloriesForDate(dateKey) {
+  const workoutCalories = sumValues(getEntriesForDate('workouts', dateKey).map(entry => entry.caloriesBurned || 0));
+  const stepsEntry = getStepsEntry(dateKey);
+  const stepEstimate = stepsEntry ? estimateStepCalories(stepsEntry.steps, dateKey) : null;
+  const stepCalories = stepEstimate ? stepEstimate.calories : 0;
+  return { workoutCalories, stepCalories, steps: stepsEntry ? stepsEntry.steps : 0, stepsWithoutEstimate: Boolean(stepsEntry && !stepEstimate), total: workoutCalories + stepCalories };
+}
+
+/** Calories added to a day's goal: only in "log exercise" mode, at 100% or 50%. */
+function getExerciseCreditForDate(dateKey) {
+  if (appData.settings.exerciseCalorieMode !== 'log') return 0;
+  return Math.round(getBurnedCaloriesForDate(dateKey).total * appData.settings.exerciseCalorieShare);
+}
+
+function buildActivityOptionsHtml(selectedKey, dateKey) {
+  const savedOptions = appData.settings.savedActivities.map(activity =>
+    `<option value="saved:${escapeHtml(activity.id)}" ${`saved:${activity.id}` === selectedKey ? 'selected' : ''}>${escapeHtml(activity.name)} · ${formatNumber(activity.caloriesPerMinute, 1)} kcal/min</option>`).join('');
+  const builtInOptions = BUILT_IN_ACTIVITIES.map(activity => {
+    const rate = getActivityRate(`met:${activity.key}`, dateKey);
+    const rateText = rate && rate.caloriesPerMinute !== null ? `${formatNumber(rate.caloriesPerMinute, 1)} kcal/min` : `MET ${activity.metabolicEquivalent}`;
+    return `<option value="met:${activity.key}" ${`met:${activity.key}` === selectedKey ? 'selected' : ''}>${escapeHtml(activity.name)} · ${rateText}</option>`;
+  }).join('');
+  return `
+    <option value="">No calorie estimate</option>
+    ${savedOptions ? `<optgroup label="My activities">${savedOptions}</optgroup>` : ''}
+    <optgroup label="Common activities (Compendium)">${builtInOptions}</optgroup>
+    <option value="__new__">+ Add my own activity…</option>`;
+}
+
+/* ---------- Steps ---------- */
+
+function openStepsSheet(dateKey = selectedDayKey) {
+  const existingEntry = getStepsEntry(dateKey);
+  const html = `
+    <form class="sheet-form" novalidate>
+      ${buildSheetHeader('Steps')}
+      <div class="sheet-body">
+        <div class="field">
+          <span class="field-label">Steps on ${escapeHtml(formatMediumDate(dateKey))} (from your phone's Health / Fitness app)</span>
+          ${buildStepper('steps', existingEntry ? existingEntry.steps : '', 500, { large: true })}
+        </div>
+        <div class="history-panel" data-steps-preview hidden></div>
+        <p class="hint">Calories are the extra energy walking takes on top of resting (already counted in your BMR) ${cite('acsm')}. If a walk is already in your steps, don't also log it as a workout.</p>
+      </div>
+      ${buildSheetFooter(Boolean(existingEntry), 'Save steps')}
+    </form>`;
+  openSheet(html, sheetElement => {
+    sheet.style.setProperty('--sheet-accent', 'var(--workout)');
+    sheet.style.setProperty('--view-accent', 'var(--workout)');
+    const form = sheetElement.querySelector('form');
+    const preview = form.querySelector('[data-steps-preview]');
+    bindSteppers(form);
+    const updatePreview = () => {
+      const stepCount = parseOptionalNumber(form.elements.steps.value);
+      if (!stepCount || stepCount <= 0) { preview.hidden = true; return; }
+      const estimate = estimateStepCalories(stepCount, dateKey);
+      preview.hidden = false;
+      preview.innerHTML = estimate
+        ? `<div>≈ <strong>${formatNumber(estimate.calories)} kcal</strong> burned walking</div>
+           <div class="muted">${formatNumber(stepCount)} steps × ${formatNumber(estimate.strideMeters, 2)} m stride = ${formatNumber(estimate.kilometers, 1)} km × 0.5 × ${formatNumber(estimate.weightKilograms, 1)} kg</div>`
+        : `<div>Add your height and weight (and sex) in the <button type="button" class="link-button" data-action="open-calculator">body calculator</button> to turn steps into calories.</div>`;
+    };
+    form.elements.steps.addEventListener('input', updatePreview);
+    updatePreview();
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const stepCount = parseOptionalNumber(form.elements.steps.value);
+      if (stepCount === null || Number.isNaN(stepCount) || stepCount < 0) return markInvalid(form.elements.steps, 'Enter your steps');
+      // One steps entry per day: update it, or remove it when set to 0.
+      appData.steps = appData.steps.filter(entry => entry.date !== dateKey || (existingEntry && entry.id === existingEntry.id));
+      if (stepCount === 0) {
+        if (existingEntry) appData.steps = appData.steps.filter(entry => entry.id !== existingEntry.id);
+        saveData();
+      } else {
+        saveEntry('steps', existingEntry, { date: dateKey, steps: Math.round(stepCount) });
+      }
+      closeSheet();
+      renderActiveView();
+      showToast(stepCount ? `Saved ${formatNumber(stepCount)} steps` : 'Steps cleared');
+    });
+    bindSheetDelete(form, 'steps', existingEntry);
+  });
+}
+
+/* ---------- My activities (your own kcal per minute) ---------- */
+
+function openActivitiesSheet() {
+  const html = `
+    <div class="sheet-form">
+      ${buildSheetHeader('My activities')}
+      <div class="sheet-body">
+        <p class="hint">Save activities you do often with their calories per minute: from your watch, a chatbot ("calories per minute for boxing at 70 kg?") or a calculator. Then log them by picking the activity and entering minutes.</p>
+        <div class="new-category-panel">
+          <input class="input" name="activityName" maxlength="60" placeholder="Activity, e.g. Boxing class" autocomplete="off">
+          <input class="input" name="activityRate" type="number" inputmode="decimal" min="0" step="0.1" placeholder="kcal/min" style="max-width:96px">
+          <button type="button" class="primary-button" data-add-activity>Add</button>
+        </div>
+        <div class="card" style="margin:0; padding: 6px 14px; box-shadow:none; background: var(--surface-muted)" data-activity-list></div>
+        <details class="calculator-details">
+          <summary>Built-in activities (Compendium METs)</summary>
+          <p class="hint" style="margin-top:8px">Net calories per minute = (MET − 1) × weight (kg) ÷ 60, so resting energy isn't counted twice ${cite('ainsworth')}.</p>
+          <div data-built-in-list></div>
+        </details>
+      </div>
+      <div class="sheet-footer"><button type="button" class="primary-button" data-action="close-sheet">Done</button></div>
+    </div>`;
+  openSheet(html, sheetElement => {
+    sheet.style.setProperty('--sheet-accent', 'var(--workout)');
+    const listElement = sheetElement.querySelector('[data-activity-list]');
+    const nameInput = sheetElement.querySelector('[name="activityName"]');
+    const rateInput = sheetElement.querySelector('[name="activityRate"]');
+    const renderList = () => {
+      const activities = appData.settings.savedActivities;
+      listElement.innerHTML = activities.length ? activities.map(activity => `
+        <div class="category-manage-row">
+          <span class="category-icon">🔥</span>
+          <span class="category-name">${escapeHtml(activity.name)} <span class="muted" style="font-weight:600">· ${formatNumber(activity.caloriesPerMinute, 1)} kcal/min</span></span>
+          <button type="button" class="chip danger" data-delete-activity="${escapeHtml(activity.id)}">Delete</button>
+        </div>`).join('') : '<div class="empty-line" style="padding:8px 0">No activities saved yet.</div>';
+    };
+    const weightKilograms = getBodyWeightKilogramsOn(getTodayKey());
+    sheetElement.querySelector('[data-built-in-list]').innerHTML = BUILT_IN_ACTIVITIES.map(activity => `
+      <div class="category-manage-row">
+        <span class="category-name">${escapeHtml(activity.name)}</span>
+        <span class="muted" style="font-size:13px; white-space:nowrap">MET ${activity.metabolicEquivalent}${weightKilograms ? ` · ${formatNumber(((activity.metabolicEquivalent - 1) * weightKilograms) / 60, 1)} kcal/min` : ''}</span>
+      </div>`).join('');
+    renderList();
+    listElement.addEventListener('click', event => {
+      const deleteButton = event.target.closest('[data-delete-activity]');
+      if (!deleteButton) return;
+      appData.settings.savedActivities = appData.settings.savedActivities.filter(activity => activity.id !== deleteButton.dataset.deleteActivity);
+      saveData();
+      renderList();
+    });
+    sheetElement.querySelector('[data-add-activity]').addEventListener('click', () => {
+      const rate = parseOptionalNumber(rateInput.value);
+      if (!nameInput.value.trim()) { markInvalid(nameInput, 'Name the activity'); return; }
+      if (!rate || rate <= 0 || rate > 40) { markInvalid(rateInput, 'Enter calories per minute (e.g. 8)'); return; }
+      appData.settings.savedActivities.push({ id: createId(), name: nameInput.value.trim().slice(0, 60), caloriesPerMinute: roundTo(rate, 1) });
+      saveData();
+      nameInput.value = '';
+      rateInput.value = '';
+      renderList();
+      showToast('Activity saved');
+    });
+  });
+}
+
+/* ---------- Copy from another day ---------- */
+
+function summarizeDayEntries(collectionName, entries) {
+  if (collectionName === 'food') {
+    return `${pluralize(entries.length, 'item')} · ${formatNumber(sumValues(entries.map(entry => entry.calories)))} kcal · ${entries.map(entry => entry.name).slice(0, 3).join(', ')}${entries.length > 3 ? '…' : ''}`;
+  }
+  return `${pluralize(entries.length, 'exercise')} · ${entries.map(entry => entry.exerciseName).slice(0, 3).join(', ')}${entries.length > 3 ? '…' : ''}`;
+}
+
+function openCopyDaySheet(collectionName) {
+  const isFood = collectionName === 'food';
+  const datesWithEntries = [...new Set(appData[collectionName].map(entry => entry.date))]
+    .filter(dateKey => dateKey !== selectedDayKey)
+    .sort().reverse().slice(0, 30);
+  const html = `
+    <div class="sheet-form">
+      ${buildSheetHeader(isFood ? 'Copy a day of food' : 'Copy a workout')}
+      <div class="sheet-body">
+        <p class="hint">Copies everything from that day to ${escapeHtml(formatRelativeDayName(selectedDayKey).toLowerCase() === 'today' ? 'today' : formatMediumDate(selectedDayKey))}. You can undo right after.</p>
+        ${datesWithEntries.length ? `<div class="toggle-list">${datesWithEntries.map(dateKey => `
+          <button type="button" class="toggle-row" data-copy-date="${dateKey}">
+            <span class="toggle-text"><span class="toggle-label">${escapeHtml(formatMediumDate(dateKey))}</span><span class="toggle-detail">${escapeHtml(summarizeDayEntries(collectionName, getEntriesForDate(collectionName, dateKey)))}</span></span>
+            <span class="toggle-check">${ICONS.plus}</span>
+          </button>`).join('')}</div>` : '<div class="empty-line">Nothing logged on other days yet.</div>'}
+      </div>
+    </div>`;
+  openSheet(html, sheetElement => {
+    sheet.style.setProperty('--sheet-accent', isFood ? 'var(--food)' : 'var(--workout)');
+    sheetElement.addEventListener('click', event => {
+      const row = event.target.closest('[data-copy-date]');
+      if (!row) return;
+      const sourceEntries = getEntriesForDate(collectionName, row.dataset.copyDate).map(entry => (isFood ? entry : { ...entry, notes: '' }));
+      closeSheet();
+      copyEntriesToSelectedDay(collectionName, sourceEntries, `Copied ${pluralize(sourceEntries.length, isFood ? 'item' : 'exercise')} from ${formatShortDate(row.dataset.copyDate)}`);
+    });
+  });
+}
+
+/* ---------- Saved meals ---------- */
+
+function openSaveMealSheet(mealName) {
+  const mealEntries = sortChronologically(getEntriesForDate('food', selectedDayKey).filter(entry => entry.meal === mealName));
+  if (!mealEntries.length) return;
+  const html = `
+    <form class="sheet-form" novalidate>
+      ${buildSheetHeader(`Save ${mealName.toLowerCase()} as a meal`)}
+      <div class="sheet-body">
+        <label class="field"><span class="field-label">Name</span><input class="input" name="mealName" maxlength="60" value="My usual ${escapeHtml(mealName.toLowerCase())}"></label>
+        <div class="history-panel">${mealEntries.map(entry => `<div>${escapeHtml(entry.name)} · <strong>${formatNumber(entry.calories)} kcal</strong></div>`).join('')}
+          <div class="muted">${formatNumber(sumValues(mealEntries.map(entry => entry.calories)))} kcal in total</div></div>
+      </div>
+      <div class="sheet-footer"><button type="submit" class="primary-button">Save meal</button></div>
+    </form>`;
+  openSheet(html, sheetElement => {
+    sheet.style.setProperty('--sheet-accent', 'var(--food)');
+    const form = sheetElement.querySelector('form');
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const name = form.elements.mealName.value.trim();
+      if (!name) return markInvalid(form.elements.mealName, 'Name the meal');
+      appData.settings.savedMeals.push({ id: createId(), name: name.slice(0, 60), meal: mealName, items: mealEntries.map(entry => ({ name: entry.name, calories: entry.calories, protein: entry.protein })) });
+      saveData();
+      closeSheet();
+      showToast(`Saved "${name}"`);
+    });
+  });
+}
+
+function openSavedMealsSheet() {
+  const html = `
+    <div class="sheet-form">
+      ${buildSheetHeader('Saved meals')}
+      <div class="sheet-body">
+        <p class="hint">Tap a meal to add it to ${escapeHtml(formatMediumDate(selectedDayKey))}. Save a meal with the ⭐ on any meal card.</p>
+        <div class="toggle-list" data-saved-meal-list></div>
+      </div>
+      <div class="sheet-footer"><button type="button" class="primary-button" data-action="close-sheet">Done</button></div>
+    </div>`;
+  openSheet(html, sheetElement => {
+    sheet.style.setProperty('--sheet-accent', 'var(--food)');
+    const listElement = sheetElement.querySelector('[data-saved-meal-list]');
+    const renderList = () => {
+      const meals = appData.settings.savedMeals;
+      listElement.innerHTML = meals.length ? meals.map(meal => `
+        <div class="saved-item-row">
+          <button type="button" class="toggle-row" data-add-saved-meal="${escapeHtml(meal.id)}">
+            <span class="toggle-icon">${MEAL_ICONS[meal.meal]}</span>
+            <span class="toggle-text"><span class="toggle-label">${escapeHtml(meal.name)}</span><span class="toggle-detail">${escapeHtml(meal.items.map(item => item.name).join(', '))} · ${formatNumber(sumValues(meal.items.map(item => item.calories)))} kcal</span></span>
+            <span class="toggle-check">${ICONS.plus}</span>
+          </button>
+          <button type="button" class="chip danger" data-delete-saved-meal="${escapeHtml(meal.id)}" aria-label="Delete ${escapeHtml(meal.name)}">✕</button>
+        </div>`).join('') : '<div class="empty-line">No saved meals yet. Log a meal, then tap ⭐ on its card.</div>';
+    };
+    renderList();
+    listElement.addEventListener('click', event => {
+      const deleteButton = event.target.closest('[data-delete-saved-meal]');
+      const addButton = event.target.closest('[data-add-saved-meal]');
+      if (deleteButton) {
+        appData.settings.savedMeals = appData.settings.savedMeals.filter(meal => meal.id !== deleteButton.dataset.deleteSavedMeal);
+        saveData();
+        renderList();
+      } else if (addButton) {
+        const meal = appData.settings.savedMeals.find(savedMeal => savedMeal.id === addButton.dataset.addSavedMeal);
+        if (!meal) return;
+        closeSheet();
+        copyEntriesToSelectedDay('food', meal.items.map(item => ({ ...item, meal: meal.meal, servings: null, savedFoodId: null })), `Added ${meal.name}`);
+      }
+    });
+  });
+}
+
+/* ---------- Workout routines ---------- */
+
+function openSaveRoutineSheet() {
+  const workoutEntries = sortChronologically(getEntriesForDate('workouts', selectedDayKey));
+  if (!workoutEntries.length) return;
+  const html = `
+    <form class="sheet-form" novalidate>
+      ${buildSheetHeader('Save as routine')}
+      <div class="sheet-body">
+        <label class="field"><span class="field-label">Name</span><input class="input" name="routineName" maxlength="60" placeholder="e.g. Push day, Leg day"></label>
+        <div class="history-panel">${workoutEntries.map(entry => `<div>${escapeHtml(entry.exerciseName)} <span class="muted">${escapeHtml(describeWorkoutVolume(entry))}${entry.weight !== null ? ` @ ${escapeHtml(formatWeight(entry.weight, 2))}` : ''}</span></div>`).join('')}</div>
+        <p class="hint">When you use the routine, each exercise starts from the weight, sets and reps you logged most recently.</p>
+      </div>
+      <div class="sheet-footer"><button type="submit" class="primary-button">Save routine</button></div>
+    </form>`;
+  openSheet(html, sheetElement => {
+    sheet.style.setProperty('--sheet-accent', 'var(--workout)');
+    const form = sheetElement.querySelector('form');
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const name = form.elements.routineName.value.trim();
+      if (!name) return markInvalid(form.elements.routineName, 'Name the routine');
+      appData.settings.savedRoutines.push({
+        id: createId(), name: name.slice(0, 60),
+        exercises: workoutEntries.map(entry => ({
+          exerciseName: entry.exerciseName, muscleGroup: entry.muscleGroup, sets: entry.sets, reps: entry.reps, weight: entry.weight,
+          duration: entry.duration, caloriesBurned: entry.caloriesBurned, activityKey: entry.activityKey
+        }))
+      });
+      saveData();
+      closeSheet();
+      showToast(`Saved routine "${name}"`);
+    });
+  });
+}
+
+function openRoutinesSheet() {
+  const html = `
+    <div class="sheet-form">
+      ${buildSheetHeader('Routines')}
+      <div class="sheet-body">
+        <p class="hint">Tap a routine to add it to ${escapeHtml(formatMediumDate(selectedDayKey))}. Save one with "⭐ Save as routine" on a logged day.</p>
+        <div class="toggle-list" data-routine-list></div>
+      </div>
+      <div class="sheet-footer"><button type="button" class="primary-button" data-action="close-sheet">Done</button></div>
+    </div>`;
+  openSheet(html, sheetElement => {
+    sheet.style.setProperty('--sheet-accent', 'var(--workout)');
+    const listElement = sheetElement.querySelector('[data-routine-list]');
+    const renderList = () => {
+      const routines = appData.settings.savedRoutines;
+      listElement.innerHTML = routines.length ? routines.map(routine => `
+        <div class="saved-item-row">
+          <button type="button" class="toggle-row" data-add-routine="${escapeHtml(routine.id)}">
+            <span class="toggle-icon">💪</span>
+            <span class="toggle-text"><span class="toggle-label">${escapeHtml(routine.name)}</span><span class="toggle-detail">${escapeHtml(routine.exercises.map(exercise => exercise.exerciseName).join(', '))}</span></span>
+            <span class="toggle-check">${ICONS.plus}</span>
+          </button>
+          <button type="button" class="chip danger" data-delete-routine="${escapeHtml(routine.id)}" aria-label="Delete ${escapeHtml(routine.name)}">✕</button>
+        </div>`).join('') : '<div class="empty-line">No routines yet. Log a workout, then tap "⭐ Save as routine".</div>';
+    };
+    renderList();
+    listElement.addEventListener('click', event => {
+      const deleteButton = event.target.closest('[data-delete-routine]');
+      const addButton = event.target.closest('[data-add-routine]');
+      if (deleteButton) {
+        appData.settings.savedRoutines = appData.settings.savedRoutines.filter(routine => routine.id !== deleteButton.dataset.deleteRoutine);
+        saveData();
+        renderList();
+      } else if (addButton) {
+        const routine = appData.settings.savedRoutines.find(savedRoutine => savedRoutine.id === addButton.dataset.addRoutine);
+        if (!routine) return;
+        // Start each exercise from what you did most recently (progress since the routine was saved carries over).
+        const entries = routine.exercises.map(exercise => {
+          const latest = findMostRecent(appData.workouts, entry => normalizeExerciseKey(entry.exerciseName) === normalizeExerciseKey(exercise.exerciseName) && entry.date <= selectedDayKey);
+          const source = latest || exercise;
+          return {
+            exerciseName: exercise.exerciseName, muscleGroup: exercise.muscleGroup, sets: source.sets, reps: source.reps, weight: source.weight,
+            duration: source.duration, caloriesBurned: source.caloriesBurned, activityKey: source.activityKey ?? exercise.activityKey, notes: '', date: selectedDayKey, createdAt: ''
+          };
+        });
+        closeSheet();
+        copyEntriesToSelectedDay('workouts', entries, `Added ${routine.name}`);
+      }
+    });
+  });
+}
+
+/* ---------- My foods & recipes ---------- */
+
+function describeSavedFood(food) {
+  return `${food.servingLabel} · ${formatNumber(food.caloriesPerServing)} kcal${food.proteinPerServing !== null ? ` · ${formatNumber(food.proteinPerServing, 1)} g protein` : ''}`;
+}
+
+function openMyFoodsSheet() {
+  const html = `
+    <div class="sheet-form">
+      ${buildSheetHeader('My foods')}
+      <div class="sheet-body">
+        <p class="hint">Foods and recipes with their calories per serving. When logging, pick one and enter how many servings: calories are worked out for you.</p>
+        <div class="button-grid">
+          <button type="button" class="primary-button" data-new-food="food">+ New food</button>
+          <button type="button" class="secondary-button" data-new-food="recipe">+ New recipe</button>
+        </div>
+        <div class="toggle-list" data-food-list></div>
+      </div>
+      <div class="sheet-footer"><button type="button" class="primary-button" data-action="close-sheet">Done</button></div>
+    </div>`;
+  openSheet(html, sheetElement => {
+    sheet.style.setProperty('--sheet-accent', 'var(--food)');
+    const foods = appData.settings.savedFoods;
+    sheetElement.querySelector('[data-food-list]').innerHTML = foods.length ? foods.map(food => `
+      <button type="button" class="toggle-row" data-edit-food="${escapeHtml(food.id)}">
+        <span class="toggle-icon">${food.ingredients.length ? '🥘' : '🍽️'}</span>
+        <span class="toggle-text"><span class="toggle-label">${escapeHtml(food.name)}</span><span class="toggle-detail">${escapeHtml(describeSavedFood(food))}${food.ingredients.length ? ` · recipe, ${pluralize(food.ingredients.length, 'ingredient')}` : ''}</span></span>
+        <span class="toggle-check">${ICONS.chevronRight}</span>
+      </button>`).join('') : '<div class="empty-line">No foods saved yet.</div>';
+    sheetElement.addEventListener('click', event => {
+      const newButton = event.target.closest('[data-new-food]');
+      const editButton = event.target.closest('[data-edit-food]');
+      if (newButton) openSavedFoodEditor(null, newButton.dataset.newFood === 'recipe');
+      else if (editButton) openSavedFoodEditor(editButton.dataset.editFood, false);
+    });
+  });
+}
+
+/** Add or edit a saved food. Recipes add up their ingredients and divide by the number of portions. */
+function openSavedFoodEditor(foodId, startAsRecipe) {
+  const existingFood = foodId ? appData.settings.savedFoods.find(food => food.id === foodId) : null;
+  const isRecipe = existingFood ? existingFood.ingredients.length > 0 : startAsRecipe;
+  let ingredients = existingFood ? existingFood.ingredients.map(ingredient => ({ ...ingredient })) : [];
+  const otherFoods = appData.settings.savedFoods.filter(food => food.id !== foodId);
+  const html = `
+    <form class="sheet-form" novalidate>
+      ${buildSheetHeader(existingFood ? `Edit ${isRecipe ? 'recipe' : 'food'}` : (isRecipe ? 'New recipe' : 'New food'))}
+      <div class="sheet-body">
+        <label class="field"><span class="field-label">Name</span><input class="input" name="foodName" maxlength="60" placeholder="${isRecipe ? 'e.g. Chicken curry' : 'e.g. Rice (cooked)'}" value="${escapeHtml(existingFood ? existingFood.name : '')}"></label>
+        <label class="field"><span class="field-label">One serving is…</span><input class="input" name="servingLabel" maxlength="40" placeholder="${isRecipe ? '1 portion' : 'e.g. 1 cup, 100 g, 1 slice'}" value="${escapeHtml(existingFood ? existingFood.servingLabel : (isRecipe ? '1 portion' : ''))}"></label>
+        ${isRecipe ? `
+          <div class="field">
+            <span class="field-label">Ingredients (for the whole recipe)</span>
+            <div class="card" style="margin:0; padding: 6px 14px; box-shadow:none; background: var(--surface-muted)" data-ingredient-list></div>
+            ${otherFoods.length ? `<div class="field-row" style="margin-top:8px">
+              <select class="input" name="ingredientFood"><option value="">From my foods…</option>${otherFoods.map(food => `<option value="${escapeHtml(food.id)}">${escapeHtml(food.name)} (${escapeHtml(food.servingLabel)}, ${formatNumber(food.caloriesPerServing)} kcal)</option>`).join('')}</select>
+              <input class="input" name="ingredientServings" type="number" inputmode="decimal" min="0" step="0.25" value="1" style="max-width:76px" aria-label="Servings">
+              <button type="button" class="secondary-button" data-add-ingredient-food style="flex:none">Add</button>
+            </div>` : ''}
+            <div class="field-row" style="margin-top:8px">
+              <input class="input" name="ingredientName" maxlength="80" placeholder="Ingredient" autocomplete="off">
+              <input class="input" name="ingredientCalories" type="number" inputmode="numeric" min="0" placeholder="kcal" style="max-width:76px">
+              <input class="input" name="ingredientProtein" type="number" inputmode="decimal" min="0" placeholder="g prot." style="max-width:76px">
+              <button type="button" class="secondary-button" data-add-ingredient style="flex:none">Add</button>
+            </div>
+          </div>
+          <div class="field"><span class="field-label">Makes how many portions?</span>${buildStepper('portions', existingFood ? existingFood.portions : 4, 1)}</div>
+          <div class="history-panel" data-recipe-total></div>` : `
+          <div class="field-row">
+            <label class="field"><span class="field-label">Calories per serving</span><div class="input-with-suffix"><input class="input" name="caloriesPerServing" type="number" inputmode="numeric" min="0" step="1" placeholder="0" value="${existingFood ? existingFood.caloriesPerServing : ''}"><span class="suffix">kcal</span></div></label>
+            <label class="field"><span class="field-label">Protein per serving</span><div class="input-with-suffix"><input class="input" name="proteinPerServing" type="number" inputmode="decimal" min="0" step="0.1" placeholder="optional" value="${existingFood && existingFood.proteinPerServing !== null ? existingFood.proteinPerServing : ''}"><span class="suffix">g</span></div></label>
+          </div>
+          <p class="hint">Check the nutrition label, or ask a chatbot (e.g. "calories in 1 cup of cooked white rice").</p>`}
+      </div>
+      <div class="sheet-footer">
+        ${existingFood ? '<button type="button" class="danger-button" data-delete-food>Delete</button>' : ''}
+        <button type="submit" class="primary-button">Save</button>
+      </div>
+    </form>`;
+  openSheet(html, sheetElement => {
+    sheet.style.setProperty('--sheet-accent', 'var(--food)');
+    sheet.style.setProperty('--view-accent', 'var(--food)');
+    const form = sheetElement.querySelector('form');
+    const formElements = form.elements;
+    const computeRecipeTotals = () => {
+      const portions = Math.max(1, parseOptionalNumber(formElements.portions.value) || 1);
+      const totalCalories = sumValues(ingredients.map(ingredient => ingredient.calories));
+      const hasProtein = ingredients.some(ingredient => ingredient.protein !== null);
+      const totalProtein = sumValues(ingredients.map(ingredient => ingredient.protein || 0));
+      return { portions, totalCalories, totalProtein: hasProtein ? totalProtein : null, caloriesPerPortion: totalCalories / portions, proteinPerPortion: hasProtein ? totalProtein / portions : null };
+    };
+    const renderIngredients = () => {
+      if (!isRecipe) return;
+      form.querySelector('[data-ingredient-list]').innerHTML = ingredients.length ? ingredients.map((ingredient, ingredientIndex) => `
+        <div class="category-manage-row">
+          <span class="category-name">${escapeHtml(ingredient.name)} <span class="muted" style="font-weight:600">· ${formatNumber(ingredient.calories)} kcal${ingredient.protein !== null ? ` · ${formatNumber(ingredient.protein, 1)} g` : ''}</span></span>
+          <button type="button" class="chip danger" data-remove-ingredient="${ingredientIndex}" aria-label="Remove ${escapeHtml(ingredient.name)}">✕</button>
+        </div>`).join('') : '<div class="empty-line" style="padding:8px 0">Add each ingredient with its calories.</div>';
+      const totals = computeRecipeTotals();
+      form.querySelector('[data-recipe-total]').innerHTML = `
+        <div>Whole recipe: <strong>${formatNumber(totals.totalCalories)} kcal</strong>${totals.totalProtein !== null ? ` · ${formatNumber(totals.totalProtein, 1)} g protein` : ''}</div>
+        <div>Per portion (÷ ${formatNumber(totals.portions)}): <strong>${formatNumber(totals.caloriesPerPortion)} kcal</strong>${totals.proteinPerPortion !== null ? ` · ${formatNumber(totals.proteinPerPortion, 1)} g protein` : ''}</div>`;
+    };
+    if (isRecipe) {
+      bindSteppers(form);
+      formElements.portions.addEventListener('input', renderIngredients);
+      form.querySelector('[data-ingredient-list]').addEventListener('click', event => {
+        const removeButton = event.target.closest('[data-remove-ingredient]');
+        if (!removeButton) return;
+        ingredients.splice(Number(removeButton.dataset.removeIngredient), 1);
+        renderIngredients();
+      });
+      form.querySelector('[data-add-ingredient]').addEventListener('click', () => {
+        const name = formElements.ingredientName.value.trim();
+        const calories = parseOptionalNumber(formElements.ingredientCalories.value);
+        const protein = parseOptionalNumber(formElements.ingredientProtein.value);
+        if (!name) { markInvalid(formElements.ingredientName, 'Name the ingredient'); return; }
+        if (calories === null || Number.isNaN(calories) || calories < 0) { markInvalid(formElements.ingredientCalories, 'Enter its calories'); return; }
+        ingredients.push({ name: name.slice(0, 80), calories: Math.round(calories), protein: protein === null || Number.isNaN(protein) ? null : roundTo(protein, 1) });
+        formElements.ingredientName.value = '';
+        formElements.ingredientCalories.value = '';
+        formElements.ingredientProtein.value = '';
+        renderIngredients();
+      });
+      const addFromFoodsButton = form.querySelector('[data-add-ingredient-food]');
+      if (addFromFoodsButton) {
+        addFromFoodsButton.addEventListener('click', () => {
+          const food = otherFoods.find(savedFood => savedFood.id === formElements.ingredientFood.value);
+          const servings = parseOptionalNumber(formElements.ingredientServings.value);
+          if (!food) { markInvalid(formElements.ingredientFood, 'Pick a food'); return; }
+          if (!servings || servings <= 0) { markInvalid(formElements.ingredientServings, 'How many servings?'); return; }
+          ingredients.push({
+            name: `${food.name} × ${formatNumber(servings, 2)} (${food.servingLabel})`.slice(0, 80),
+            calories: Math.round(food.caloriesPerServing * servings),
+            protein: food.proteinPerServing === null ? null : roundTo(food.proteinPerServing * servings, 1)
+          });
+          renderIngredients();
+        });
+      }
+      renderIngredients();
+    }
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const name = formElements.foodName.value.trim();
+      if (!name) return markInvalid(formElements.foodName, 'Name the food');
+      let foodFields;
+      if (isRecipe) {
+        if (!ingredients.length) return markInvalid(formElements.ingredientName, 'Add at least one ingredient');
+        const totals = computeRecipeTotals();
+        foodFields = { caloriesPerServing: totals.caloriesPerPortion, proteinPerServing: totals.proteinPerPortion, ingredients, portions: totals.portions };
+      } else {
+        const calories = parseOptionalNumber(formElements.caloriesPerServing.value);
+        const protein = parseOptionalNumber(formElements.proteinPerServing.value);
+        if (calories === null || Number.isNaN(calories) || calories < 0) return markInvalid(formElements.caloriesPerServing, 'Enter calories per serving');
+        if (Number.isNaN(protein) || (protein !== null && protein < 0)) return markInvalid(formElements.proteinPerServing, 'Protein must be a number');
+        foodFields = { caloriesPerServing: calories, proteinPerServing: protein, ingredients: [], portions: null };
+      }
+      const savedFood = sanitizeSavedFood({ id: existingFood ? existingFood.id : createId(), name, servingLabel: formElements.servingLabel.value, ...foodFields });
+      appData.settings.savedFoods = existingFood
+        ? appData.settings.savedFoods.map(food => (food.id === existingFood.id ? savedFood : food))
+        : [...appData.settings.savedFoods, savedFood];
+      saveData();
+      showToast(`Saved ${savedFood.name}: ${formatNumber(savedFood.caloriesPerServing)} kcal per ${savedFood.servingLabel}`);
+      openMyFoodsSheet();
+    });
+    const deleteButton = form.querySelector('[data-delete-food]');
+    if (deleteButton) {
+      deleteButton.addEventListener('click', () => {
+        appData.settings.savedFoods = appData.settings.savedFoods.filter(food => food.id !== existingFood.id);
+        saveData();
+        showToast(`Deleted ${existingFood.name}`);
+        openMyFoodsSheet();
+      });
+    }
   });
 }
 
@@ -3954,7 +4947,9 @@ function buildFoodAnalysis(period) {
   const averageProtein = proteinByDate.size ? sumValues([...proteinByDate.values()]) / proteinByDate.size : null;
   const highestDay = dailyTotals.reduce((best, current) => (current[1] > best[1] ? current : best));
   const lowestDay = dailyTotals.reduce((best, current) => (current[1] < best[1] ? current : best));
-  const daysWithinGoal = calorieGoal > 0 ? dailyTotals.filter(([, value]) => value <= calorieGoal).length : null;
+  const goalForDate = dateKey => calorieGoal + getExerciseCreditForDate(dateKey); // adds logged exercise in "log it" mode
+  const daysWithinGoal = calorieGoal > 0 ? dailyTotals.filter(([dateKey, value]) => value <= goalForDate(dateKey)).length : null;
+  const averageGoal = calorieGoal > 0 ? averageValues(dailyTotals.map(([dateKey]) => goalForDate(dateKey))) : 0;
 
   const tiles = [
     { label: 'Avg per day', value: `${formatNumber(averageCalories)} kcal`, detailHtml: buildDeltaBadge(averageCalories, previousAverage, 'neutral', period.periodName ? `vs ${period.periodName}` : '') },
@@ -3990,7 +4985,7 @@ function buildFoodAnalysis(period) {
       value,
       axisLabel: bucket.axisLabel,
       isFuture: bucket.isFuture,
-      isOverGoal: calorieGoal > 0 && value > calorieGoal,
+      isOverGoal: calorieGoal > 0 && value > (isMultiDayBucket ? calorieGoal : goalForDate(bucket.dayKeys[0])),
       tooltip: `${bucket.title}\n${loggedValues.length ? `${formatNumber(value)} kcal${isMultiDayBucket ? ' avg/day' : ''}` : 'Nothing logged'}${calorieTrendValues && calorieTrendValues[bucketIndex] !== null ? `\n7-day avg ${formatNumber(calorieTrendValues[bucketIndex])} kcal` : ''}${bucket.dayKeys.includes(todayKey) && isTodayExcluded ? '\n(today, in progress)' : ''}`
     };
   });
@@ -4030,8 +5025,8 @@ function buildFoodAnalysis(period) {
 
   const insights = [];
   if (calorieGoal > 0) {
-    const averageDifference = averageCalories - calorieGoal;
-    insights.push({ icon: '🎯', text: `You stayed within your ${formatNumber(calorieGoal)} kcal goal on ${daysWithinGoal} of ${pluralize(loggedDays, 'logged day')} (${formatPercent(daysWithinGoal / loggedDays)}).` });
+    const averageDifference = averageCalories - averageGoal;
+    insights.push({ icon: '🎯', text: `You stayed within your ${appData.settings.exerciseCalorieMode === 'log' ? `goal (${formatNumber(calorieGoal)} kcal plus that day's exercise)` : `${formatNumber(calorieGoal)} kcal goal`} on ${daysWithinGoal} of ${pluralize(loggedDays, 'logged day')} (${formatPercent(daysWithinGoal / loggedDays)}).` });
     insights.push({ icon: averageDifference > 0 ? '📈' : '📉', text: `On average you ate ${formatNumber(Math.abs(averageDifference))} kcal ${averageDifference > 0 ? 'above' : 'below'} your goal per day.` });
   }
   const comparisonText = describeComparison(averageCalories, previousAverage, period.periodName, 'higher', 'lower');
@@ -4083,9 +5078,31 @@ function computeStreaks(activeDates) {
   return { currentStreak, longestStreak };
 }
 
+function buildStepsAndBurnCard(period) {
+  const stepEntries = filterByDateRange(appData.steps, period.startKey, period.elapsedEndKey);
+  const workoutEntries = filterByDateRange(appData.workouts, period.startKey, period.elapsedEndKey);
+  const workoutCalories = sumValues(workoutEntries.map(entry => entry.caloriesBurned || 0));
+  if (!stepEntries.length && !workoutCalories) return '';
+  const stepsByDate = new Map(stepEntries.map(entry => [entry.date, entry.steps]));
+  const stepCalories = sumValues(stepEntries.map(entry => (estimateStepCalories(entry.steps, entry.date) || { calories: 0 }).calories));
+  const isMultiDayBucket = statsPeriodType === 'year' || (statsPeriodType === 'all' && period.totalDays > 92);
+  const tiles = [];
+  if (stepEntries.length) {
+    tiles.push({ label: 'Avg steps / day', value: formatNumber(averageValues(stepEntries.map(entry => entry.steps))), detailHtml: escapeHtml(`on ${pluralize(stepEntries.length, 'logged day')}`) });
+    tiles.push({ label: 'Total steps', value: formatNumber(sumValues(stepEntries.map(entry => entry.steps))) });
+  }
+  tiles.push({ label: 'Burned (est.)', value: `${formatNumber(stepCalories + workoutCalories)} kcal`, detailHtml: escapeHtml(`${formatNumber(stepCalories)} steps · ${formatNumber(workoutCalories)} workouts`) });
+  const chartHtml = stepEntries.length ? buildBarChart(getPeriodBuckets(period).map(bucket => {
+    const values = bucket.dayKeys.filter(dateKey => stepsByDate.has(dateKey)).map(dateKey => stepsByDate.get(dateKey));
+    const value = values.length ? averageValues(values) : 0;
+    return { value, axisLabel: bucket.axisLabel, isFuture: bucket.isFuture, tooltip: `${bucket.title}\n${values.length ? `${formatNumber(value)} steps${isMultiDayBucket ? ' avg/day' : ''}` : 'No steps logged'}` };
+  }), { colorVariable: '--workout' }) : '';
+  return buildCard('Steps & calories burned', `${buildStatTiles(tiles)}${chartHtml ? `<div style="margin-top:14px">${chartHtml}</div>` : ''}<p class="hint" style="margin-top:8px">Steps ${cite('acsm')}; activities ${cite('ainsworth')}. Net of resting energy.</p>`);
+}
+
 function buildWorkoutAnalysis(period) {
   const entries = filterByDateRange(appData.workouts, period.startKey, period.elapsedEndKey);
-  if (!entries.length) return buildEmptyState('🏋️', 'No workouts logged', `Nothing logged for ${period.label.toLowerCase()} yet.`);
+  if (!entries.length) return buildEmptyState('🏋️', 'No workouts logged', `Nothing logged for ${period.label.toLowerCase()} yet.`) + buildStepsAndBurnCard(period);
   const unit = appData.settings.weightUnit;
   const historyIndex = buildWorkoutHistoryIndex();
   const workoutDates = new Set(entries.map(entry => entry.date));
@@ -4288,6 +5305,7 @@ function buildWorkoutAnalysis(period) {
     ${buildCard(useVolume ? 'Volume over time' : 'Training over time', buildBarChart(bars, { colorVariable: '--workout', formatAxisValue: formatCompactNumber }), '', useVolume ? `sets × reps × ${escapeHtml(unit)}` : '')}
     ${progressCard}
     ${muscleGroupRows.length ? buildCard('Muscle groups', buildBreakdownList(muscleGroupRows), '', 'share of sets') : ''}
+    ${buildStepsAndBurnCard(period)}
     ${buildCard('Consistency', buildConsistencyHeatmap(setsByDateAllTime, {
       colorVariable: '--workout', activeDayWord: 'workout day',
       describeValue: value => (value ? pluralize(value, 'set') : 'Rest')
@@ -5014,6 +6032,7 @@ const EXPORT_DATASETS = [
   { key: 'workouts', label: 'Workouts', icon: '🏋️' },
   { key: 'money', label: 'Money', icon: '💸' },
   { key: 'bodyWeights', label: 'Weight', icon: '⚖️' },
+  { key: 'steps', label: 'Steps', icon: '👟' },
   { key: 'dailySummary', label: 'Daily summary', icon: '📅', description: 'one row per day: calories, training, money, weight' }
 ];
 const XLSX_MIME_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
@@ -5054,10 +6073,10 @@ function buildExportTable(datasetKey, range) {
       sheetName: 'Food', fileLabel: 'food',
       columns: [
         { header: 'Date', type: 'date', width: 12 }, { header: 'Meal', type: 'text', width: 11 },
-        { header: 'Food', type: 'text', width: 30 }, { header: 'Calories (kcal)', type: 'number', width: 15 },
+        { header: 'Food', type: 'text', width: 30 }, { header: 'Servings', type: 'number', width: 10 }, { header: 'Calories (kcal)', type: 'number', width: 15 },
         { header: 'Protein (g)', type: 'number', width: 12 }
       ],
-      rows: sortChronologically(appData.food.filter(inRange)).map(entry => [entry.date, entry.meal, entry.name, entry.calories, entry.protein])
+      rows: sortChronologically(appData.food.filter(inRange)).map(entry => [entry.date, entry.meal, entry.name, entry.servings, entry.calories, entry.protein])
     };
   }
   if (datasetKey === 'workouts') {
@@ -5068,13 +6087,13 @@ function buildExportTable(datasetKey, range) {
         { header: 'Muscle group', type: 'text', width: 13 }, { header: 'Sets', type: 'number', width: 7 }, { header: 'Reps', type: 'number', width: 7 },
         { header: `Weight (${unit})`, type: 'number', width: 12 }, { header: `Volume (${unit})`, type: 'number', width: 13 },
         { header: `Est. 1RM (${unit})`, type: 'number', width: 14 }, { header: 'Duration (min)', type: 'number', width: 14 },
-        { header: 'Notes', type: 'text', width: 30 }
+        { header: 'Calories burned (kcal)', type: 'number', width: 20 }, { header: 'Notes', type: 'text', width: 30 }
       ],
       rows: sortChronologically(appData.workouts.filter(inRange)).map(entry => {
         const oneRepMax = estimateOneRepMax(entry.weight, entry.reps);
         const volume = computeWorkoutVolume(entry);
         return [entry.date, entry.exerciseName, entry.muscleGroup, entry.sets, entry.reps, entry.weight, volume || null,
-          oneRepMax === null ? null : roundTo(oneRepMax, 1), entry.duration, entry.notes || null];
+          oneRepMax === null ? null : roundTo(oneRepMax, 1), entry.duration, entry.caloriesBurned, entry.notes || null];
       })
     };
   }
@@ -5107,6 +6126,17 @@ function buildExportTable(datasetKey, range) {
     };
   }
 
+  if (datasetKey === 'steps') {
+    return {
+      sheetName: 'Steps', fileLabel: 'steps',
+      columns: [{ header: 'Date', type: 'date', width: 12 }, { header: 'Steps', type: 'number', width: 10 }, { header: 'Est. calories (kcal, net)', type: 'number', width: 22 }],
+      rows: sortChronologically(appData.steps.filter(inRange)).map(entry => {
+        const estimate = estimateStepCalories(entry.steps, entry.date);
+        return [entry.date, entry.steps, estimate ? Math.round(estimate.calories) : null];
+      })
+    };
+  }
+
   // Daily summary: one row per day that has anything logged.
   const caloriesByDate = sumByDate(appData.food.filter(inRange), entry => entry.calories);
   const proteinByDate = sumByDate(appData.food.filter(entry => inRange(entry) && entry.protein !== null), entry => entry.protein);
@@ -5129,7 +6159,8 @@ function buildExportTable(datasetKey, range) {
       { header: 'Sets', type: 'number', width: 7 }, { header: `Volume (${unit})`, type: 'number', width: 13 },
       { header: 'Workout (min)', type: 'number', width: 14 }, { header: `Income${currencySuffix}`, type: 'money', width: 13 },
       { header: `Expenses${currencySuffix}`, type: 'money', width: 13 }, { header: `Net${currencySuffix}`, type: 'money', width: 13 },
-      { header: `Body weight (${unit})`, type: 'number', width: 17 }
+      { header: `Body weight (${unit})`, type: 'number', width: 17 },
+      { header: 'Steps', type: 'number', width: 10 }, { header: 'Burned (kcal, est.)', type: 'number', width: 18 }
     ],
     rows: getDatesWithAnyEntry(range).map(dateKey => {
       const hasMoney = incomeByDate.has(dateKey) || expensesByDate.has(dateKey);
@@ -5144,7 +6175,9 @@ function buildExportTable(datasetKey, range) {
         hasMoney ? (incomeByDate.get(dateKey) || 0) : null,
         hasMoney ? (expensesByDate.get(dateKey) || 0) : null,
         hasMoney ? roundTo((incomeByDate.get(dateKey) || 0) - (expensesByDate.get(dateKey) || 0), 2) : null,
-        valueOrNull(bodyWeightByDate, dateKey)
+        valueOrNull(bodyWeightByDate, dateKey),
+        getStepsEntry(dateKey) ? getStepsEntry(dateKey).steps : null,
+        getBurnedCaloriesForDate(dateKey).total ? Math.round(getBurnedCaloriesForDate(dateKey).total) : null
       ];
     })
   };
@@ -5656,6 +6689,14 @@ const clickActions = {
   'open-categories': () => openCategoriesSheet(),
   'open-calculator': () => openBodyCalculatorSheet(),
   'open-changelog': () => openChangelogSheet(),
+  'edit-steps': () => openStepsSheet(selectedDayKey),
+  'copy-day': value => openCopyDaySheet(value),
+  'save-meal': value => openSaveMealSheet(value),
+  'open-saved-meals': () => openSavedMealsSheet(),
+  'open-my-foods': () => openMyFoodsSheet(),
+  'save-routine': () => openSaveRoutineSheet(),
+  'open-routines': () => openRoutinesSheet(),
+  'open-activities': () => openActivitiesSheet(),
   'open-data': () => openDataSheet(),
   'save-now': () => saveToFile(),
   'close-sheet': () => closeSheet(),

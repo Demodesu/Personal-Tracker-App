@@ -7,18 +7,28 @@ A personal food, workout, money and body-weight tracker that runs entirely in th
 - ✈️ **Works offline.** After the first visit it opens without internet, and it can be added to the home screen like an app.
 - 💾 Save / restore your data as a `.json` file, and export to Excel or CSV.
 - 🧮 Body & calorie calculator (BMI, body fat, BMR, daily calories, protein) based on published formulas, with references in the app.
+- 🔥 Calories burned from steps and workouts, optionally added to your daily food goal.
+- 📒 My foods & recipes (log by servings), saved meals, workout routines, and copying any previous day.
 
 ## Install on iPhone
 1. Open the GitHub Pages link in **Safari**.
 2. Tap **Share → Add to Home Screen**.
 3. Always open it from the home-screen icon (data saved there isn't cleared by Safari's cleanup of unused sites).
 
+### Updating the home-screen icon on iPhone
+iPhone keeps the icon from when you added the app. To get a new icon you have to remove and re-add the app, **and removing it deletes the app's data on the phone**. So:
+1. In the app, tap **Save** and keep the file (Save to Files).
+2. Remove the app from the home screen, then add it again from Safari.
+3. Open it, go to **Settings → Save & restore → Open saved file**, and pick your file.
+
+App updates themselves (new features) never need this; they arrive automatically.
+
 ## Install on Android
 Open the link in **Chrome** → menu (⋮) → **Add to Home screen** / **Install app**.
 
 ## Files
 - `index.html`: the whole app
-- `manifest.webmanifest`, icons: home-screen name and icon
+- `manifest.webmanifest`, `icon.svg` and the PNG icons: home-screen name and icon (`icon.svg` is the editable artwork)
 - `sw.js`: offline cache (does not contain your data)
 - `CHANGELOG.md`: version history (also in the app: tap the version at the bottom)
 - `LICENSE`: MIT license
@@ -70,11 +80,27 @@ $$\text{Protein (g)} = \text{g per kg} \times \text{weight (kg)}$$
 
 $$\text{WHtR} = \frac{\text{waist}}{\text{height}}$$
 
+**Calories from steps** (American College of Sports Medicine, 2021), net of resting energy. Walking costs 0.1 mL O₂ per kg per metre ≈ 0.5 kcal per kg per km; stride length L ≈ 0.415 × height (men) or 0.413 × height (women), a common approximation
+
+$$\text{kcal} = 0.5 \times W \times \frac{\text{steps} \times L}{1000}$$
+
+**Calories from an activity** (Ainsworth et al., 2011), net of resting energy, with t in minutes; saved activities use your own kcal/min instead
+
+$$\text{kcal} = (\text{MET} - 1) \times W \times \frac{t}{60}$$
+
+**Recipe per portion** and **logged servings**
+
+$$\text{kcal per portion} = \frac{\sum \text{ingredient kcal}}{\text{portions}}, \qquad \text{kcal logged} = \text{kcal per serving} \times \text{servings}$$
+
 **Estimated one-rep max** in workout stats (Epley, 1985), for sets of up to 12 reps
 
 $$\text{1RM} = \text{weight} \times \left(1 + \frac{\text{reps}}{30}\right)$$
 
 ## References
+Ainsworth, B. E., Haskell, W. L., Herrmann, S. D., Meckes, N., Bassett, D. R., Jr., Tudor-Locke, C., Greer, J. L., Vezina, J., Whitt-Glover, M. C., & Leon, A. S. (2011). 2011 Compendium of Physical Activities: A second update of codes and MET values. *Medicine & Science in Sports & Exercise, 43*(8), 1575–1581. https://doi.org/10.1249/MSS.0b013e31821ece12
+
+American College of Sports Medicine. (2021). *ACSM's guidelines for exercise testing and prescription* (11th ed.). Wolters Kluwer.
+
 Ashwell, M., Gunn, P., & Gibson, S. (2012). Waist-to-height ratio is a better screening tool than waist circumference and BMI for adult cardiometabolic risk factors: Systematic review and meta-analysis. *Obesity Reviews, 13*(3), 275–286. https://doi.org/10.1111/j.1467-789X.2011.00952.x
 
 Deurenberg, P., Weststrate, J. A., & Seidell, J. C. (1991). Body mass index as a measure of body fatness: Age- and sex-specific prediction formulas. *British Journal of Nutrition, 65*(2), 105–114. https://doi.org/10.1079/BJN19910073
@@ -100,6 +126,8 @@ Mifflin, M. D., St Jeor, S. T., Hill, L. A., Scott, B. J., Daugherty, S. A., & K
 Morton, R. W., Murphy, K. T., McKellar, S. R., Schoenfeld, B. J., Henselmans, M., Helms, E., Aragon, A. A., Devries, M. C., Banfield, L., Krieger, J. W., & Phillips, S. M. (2018). A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults. *British Journal of Sports Medicine, 52*(6), 376–384. https://doi.org/10.1136/bjsports-2017-097608
 
 National Heart, Lung, and Blood Institute. (1998). *Clinical guidelines on the identification, evaluation, and treatment of overweight and obesity in adults: The evidence report* (NIH Publication No. 98-4083). National Institutes of Health.
+
+Shcherbina, A., Mattsson, C. M., Waggott, D., Salisbury, H., Christle, J. W., Hastie, T., Wheeler, M. T., & Ashley, E. A. (2017). Accuracy in wrist-worn, sensor-based measurements of heart rate and energy expenditure in a diverse cohort. *Journal of Personalized Medicine, 7*(2), 3. https://doi.org/10.3390/jpm7020003
 
 WHO Expert Consultation. (2004). Appropriate body-mass index for Asian populations and its implications for policy and intervention strategies. *The Lancet, 363*(9403), 157–163. https://doi.org/10.1016/S0140-6736(03)15268-3
 

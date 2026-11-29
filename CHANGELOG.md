@@ -2,6 +2,17 @@
 
 All notable changes to Daily Tracker. The version is also shown at the bottom of the app (tap it for "What's new").
 
+## 1.2.1 · 2026-11-29 · New icon
+- New app icon: a flexed arm holding cash. The artwork is in `icon.svg`.
+
+## 1.2.0 · 2026-11-29 · Exercise calories, My foods & shortcuts
+- Calories burned: log steps (ACSM walking equation) and calories for workouts, from Compendium MET values, your own saved activities (kcal per minute × minutes) or a number you type.
+- Food ring shows burned calories. New setting: "Log it (auto-sedentary)" adds each day's exercise to that day's goal (100% or 50%), or keep a fixed activity multiplier.
+- My foods: save foods with calories per serving, build recipes from ingredients and portions, then log by servings with calories worked out for you.
+- Copy a whole day of food or a workout from any recent day; saved meals and workout routines (routines start from your latest weights).
+- Steps and calories-burned card in workout stats; steps, burned calories and servings in Excel/CSV export.
+- Calculator shows the steps and activity formulas worked with your numbers, with new APA references.
+
 ## 1.1.0 · 2026-11-29 · Calculator, fixes & about
 - Body & calorie calculator: BMI, body fat (measured, US Navy tape method or BMI-based), BMR (Mifflin–St Jeor / Katch–McArdle), maintenance calories, daily target and protein.
 - "How it's calculated": every formula typeset, then worked through with your own numbers, with APA citations and a full APA reference list (also in the README).
