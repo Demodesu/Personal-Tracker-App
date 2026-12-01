@@ -6,6 +6,7 @@ A personal food, workout, money and body-weight tracker that runs entirely in th
 - 🙈 **No data collection.** No accounts, no tracking, no analytics. Nothing you log is ever sent anywhere; it stays in your own browser on your own device.
 - ✈️ **Works offline.** After the first visit it opens without internet, and it can be added to the home screen like an app.
 - 📅 **Today** page with food and exercise together; the + button adds anything, with one-tap repeats and "your usual" foods.
+- 🏆 **PRs** tab: a table of every exercise's heaviest set, estimated 1-rep max and progress since you started, with rep maxes (1, 3, 5, 8, 10, 12 reps) and the full PR history per exercise.
 - 💾 Save / restore your data as a `.json` file, and export to Excel or CSV.
 - 🧮 Body & calorie calculator (BMI, body fat, BMR, daily calories, protein) based on published formulas, with references in the app.
 - 🔥 Calories burned from steps and workouts (all 1,111 activities of the 2024 Compendium, searchable, plus automatic weight-training estimates), optionally added to your daily food goal.
@@ -102,7 +103,7 @@ $$\text{kcal} = \frac{\text{kcal per 100 g} \times \text{portion (g)} \times \te
 
 $$\text{kcal per portion} = \frac{\sum \text{ingredient kcal}}{\text{portions}}, \qquad \text{kcal logged} = \text{kcal per serving} \times \text{servings}$$
 
-**Estimated one-rep max** in workout stats (Epley, 1985), for sets of up to 12 reps
+**Estimated one-rep max** in the PRs tab and workout stats (Epley, 1985), for sets of up to 12 reps (a single rep counts as its own weight)
 
 $$\text{1RM} = \text{weight} \times \left(1 + \frac{\text{reps}}{30}\right)$$
 

@@ -99,6 +99,7 @@
   body[data-view="money"] { --view-accent: var(--money); }
   body[data-view="weight"] { --view-accent: var(--weight); }
   body[data-view="stats"] { --view-accent: var(--stats); }
+  body[data-view="records"] { --view-accent: var(--workout); }
   body.sheet-open { overflow: hidden; }
   button, input, select, textarea { font: inherit; color: inherit; }
   button {
@@ -620,6 +621,15 @@
   .quick-add-icon { font-size: 28px; line-height: 1.2; }
   .quick-add-label { font-weight: 800; font-size: 15px; }
   .quick-add-detail { font-size: 11px; color: var(--text-secondary); font-weight: 600; max-width: 100%; text-align: center; line-height: 1.25; overflow-wrap: anywhere; }
+  .records-table td small, .records-table td .records-name { display: block; }
+  .records-table td small { font-size: 11px; color: var(--text-tertiary); font-weight: 600; white-space: nowrap; }
+  .records-table td small.income-text { color: var(--income); }
+  .records-table td small.expense-text { color: var(--expense); }
+  .records-table td:first-child { white-space: normal; width: 100%; }
+  .records-table .records-name { white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }
+  .records-row { cursor: pointer; transition: background 0.15s; }
+  .records-row:active { background: var(--surface-muted); }
+  .records-table td { vertical-align: top; }
   .quick-actions { display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; margin: -2px -16px 12px; padding: 2px 16px 4px; scrollbar-width: none; }
   .quick-actions::-webkit-scrollbar { display: none; }
   .quick-actions .chip { flex: none; }
@@ -792,6 +802,7 @@
   <section class="view" id="foodView" data-view-name="food"></section>
   <section class="view" id="moneyView" data-view-name="money" hidden></section>
   <section class="view" id="weightView" data-view-name="weight" hidden></section>
+  <section class="view" id="recordsView" data-view-name="records" hidden></section>
   <section class="view" id="statsView" data-view-name="stats" hidden></section>
   <footer class="app-footer">
     <button type="button" data-action="open-changelog">Daily Tracker <span data-app-version></span> · What's new</button>
@@ -806,6 +817,9 @@
   <div class="tab-bar-inner" id="tabBar">
     <button class="tab-button" type="button" data-action="switch-view" data-value="food">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8 2.5v3M16 2.5v3M4 9.5h16M8.5 14.5l2.2 2.2 4.8-4.8"/></svg>Today
+    </button>
+    <button class="tab-button" type="button" data-action="switch-view" data-value="records">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20.5h7M10 17h4"/></svg>PRs
     </button>
     <button class="tab-button" type="button" data-action="switch-view" data-value="money">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M15.5 14.5h2.5"/><path d="M7 6l8-3 1.2 3"/></svg>Money
@@ -832,8 +846,16 @@
    ===================================================================== */
 
 // App version: bump this (and the cache name in sw.js) with every update, and add an entry to VERSION_HISTORY.
-const APP_VERSION = '1.5.0';
+const APP_VERSION = '1.6.0';
 const VERSION_HISTORY = [
+  {
+    version: '1.6.0', date: '2026-12-01', title: 'PRs tab',
+    changes: [
+      'New PRs tab: a table of every exercise with its heaviest set, estimated 1-rep max and progress since you started; search, filter by muscle group and sort.',
+      'Recent PRs at the top, with how much each one improved.',
+      'Tap an exercise for its rep maxes (best weight for 1, 3, 5, 8, 10 and 12 reps), a 1-rep-max chart and its full PR history, then log it again in one tap.'
+    ]
+  },
   {
     version: '1.5.0', date: '2026-11-29', title: 'Today: food & exercise together',
     changes: [
@@ -1583,6 +1605,7 @@ const views = {
   food: document.getElementById('foodView'),
   money: document.getElementById('moneyView'),
   weight: document.getElementById('weightView'),
+  records: document.getElementById('recordsView'),
   stats: document.getElementById('statsView')
 };
 const floatingAddButton = document.getElementById('floatingAddButton');
@@ -3084,7 +3107,7 @@ function openQuickAddSheet() {
   });
 }
 
-function openWorkoutSheet(entryId = null) {
+function openWorkoutSheet(entryId = null, presetExerciseName = '') {
   const existingEntry = entryId ? findEntry('workouts', entryId) : null;
   const isEditing = Boolean(existingEntry);
   const recentExercises = collectRecentUniqueValues(appData.workouts, entry => entry.exerciseName, 15);
@@ -3096,7 +3119,7 @@ function openWorkoutSheet(entryId = null) {
       <div class="sheet-body">
         <label class="field">
           <span class="field-label">Workout / exercise name</span>
-          <input class="input" name="exerciseName" maxlength="80" placeholder="e.g. Bench press, Squat, Running" autocomplete="off" value="${escapeHtml(existingEntry ? existingEntry.exerciseName : '')}">
+          <input class="input" name="exerciseName" maxlength="80" placeholder="e.g. Bench press, Squat, Running" autocomplete="off" value="${escapeHtml(existingEntry ? existingEntry.exerciseName : presetExerciseName)}">
         </label>
         ${recentExercises.length && !isEditing ? `<div class="chip-row scroll-row">${recentExercises.map(exerciseName =>
           `<button type="button" class="chip" data-exercise-name="${escapeHtml(exerciseName)}">${escapeHtml(exerciseName)}</button>`).join('')}</div>` : ''}
@@ -3316,7 +3339,7 @@ function openWorkoutSheet(entryId = null) {
         updateHistoryPanel(true);
       });
     }
-    updateHistoryPanel(false);
+    updateHistoryPanel(Boolean(presetExerciseName && !isEditing));
     autoPickStrengthActivity();
     updateBurnEstimate();
 
@@ -5535,6 +5558,243 @@ function bindUsdaPicker(pickerElement, { onApply, onClear, getLocalMatches = () 
 }
 
 /* =====================================================================
+   PERSONAL RECORDS — per-exercise PR table, rep maxes and PR history
+   ===================================================================== */
+
+const REP_MAX_TARGETS = [1, 3, 5, 8, 10, 12];
+let recordsSearchText = '';
+let recordsMuscleGroup = '';
+let recordsSort = 'recent';
+
+/**
+ * Records for one exercise from its entries (oldest first).
+ * Heaviest weight uses the same rule as the 🏆 badge: heavier than every earlier set of that exercise.
+ * A rep max (e.g. "5RM") is the heaviest weight lifted for at least that many reps.
+ */
+function computeExerciseRecords(exerciseEntries) {
+  const latestEntry = exerciseEntries[exerciseEntries.length - 1];
+  const records = {
+    exerciseKey: normalizeExerciseKey(latestEntry.exerciseName),
+    exerciseName: latestEntry.exerciseName,
+    muscleGroup: latestEntry.muscleGroup,
+    sessionCount: new Set(exerciseEntries.map(entry => entry.date)).size,
+    firstDate: exerciseEntries[0].date,
+    lastDate: latestEntry.date,
+    bestWeight: null, bestOneRepMax: null, bestVolume: null, bestBodyweightReps: null,
+    repMaxes: new Map(), timeline: [], firstWeight: null, latestWeight: null
+  };
+  for (const entry of exerciseEntries) {
+    const hasWeight = entry.weight !== null && entry.weight > 0;
+    if (hasWeight) {
+      if (records.firstWeight === null) records.firstWeight = entry.weight;
+      records.latestWeight = entry.weight;
+      if (!records.bestWeight || entry.weight > records.bestWeight.value) {
+        records.timeline.push({ date: entry.date, weight: entry.weight, reps: entry.reps, improvement: records.bestWeight ? entry.weight - records.bestWeight.value : null, entryId: entry.id });
+        records.bestWeight = { value: entry.weight, date: entry.date, reps: entry.reps };
+      }
+      const oneRepMax = estimateOneRepMax(entry.weight, entry.reps);
+      if (oneRepMax !== null && (!records.bestOneRepMax || oneRepMax > records.bestOneRepMax.value)) {
+        records.bestOneRepMax = { value: oneRepMax, date: entry.date, weight: entry.weight, reps: entry.reps };
+      }
+      const volume = computeWorkoutVolume(entry);
+      if (volume > 0 && (!records.bestVolume || volume > records.bestVolume.value)) records.bestVolume = { value: volume, date: entry.date, entry };
+      if (entry.reps !== null) {
+        for (const targetReps of REP_MAX_TARGETS) {
+          if (entry.reps < targetReps) continue;
+          const current = records.repMaxes.get(targetReps);
+          if (!current || entry.weight > current.weight) records.repMaxes.set(targetReps, { weight: entry.weight, reps: entry.reps, date: entry.date });
+        }
+      }
+    } else if (entry.reps !== null && entry.reps > 0 && (!records.bestBodyweightReps || entry.reps > records.bestBodyweightReps.value)) {
+      records.bestBodyweightReps = { value: entry.reps, date: entry.date };
+    }
+  }
+  records.isBodyweightOnly = records.bestWeight === null;
+  records.lastPrDate = records.timeline.length ? records.timeline[records.timeline.length - 1].date : null;
+  return records;
+}
+
+function buildAllExerciseRecords() {
+  return [...buildWorkoutHistoryIndex().entriesByExercise.values()]
+    .map(computeExerciseRecords)
+    .filter(records => !records.isBodyweightOnly || records.bestBodyweightReps);
+}
+
+function sortAndFilterRecords(allRecords) {
+  const terms = normalizeSearchText(recordsSearchText).split(/\s+/).filter(Boolean);
+  const filtered = allRecords.filter(records =>
+    (!recordsMuscleGroup || records.muscleGroup === recordsMuscleGroup) &&
+    terms.every(term => normalizeSearchText(records.exerciseName).includes(term)));
+  const strength = records => (records.bestOneRepMax ? records.bestOneRepMax.value : records.bestWeight ? records.bestWeight.value : 0);
+  if (recordsSort === 'name') filtered.sort((first, second) => first.exerciseName.localeCompare(second.exerciseName));
+  else if (recordsSort === 'strongest') filtered.sort((first, second) => strength(second) - strength(first));
+  else filtered.sort((first, second) => (second.lastDate > first.lastDate ? 1 : second.lastDate < first.lastDate ? -1 : 0));
+  return filtered;
+}
+
+function describeChangeSinceStart(records) {
+  if (records.firstWeight === null || records.latestWeight === null || records.sessionCount < 2) return { text: '—', tone: '' };
+  const change = records.latestWeight - records.firstWeight;
+  if (Math.abs(change) < 0.001) return { text: '±0', tone: '' };
+  return { text: `${formatSigned(change, 2)} (${formatSigned((change / records.firstWeight) * 100, 0, '%')})`, tone: change > 0 ? 'income-text' : 'expense-text' };
+}
+
+function buildRecordsTableHtml(records) {
+  if (!records.length) return '<div class="empty-line" style="padding:12px 0">No exercises match.</div>';
+  const unit = appData.settings.weightUnit;
+  return `
+    <div class="table-scroll">
+      <table class="table records-table">
+        <thead><tr><th>Exercise</th><th>Heaviest</th><th>Est. 1RM</th></tr></thead>
+        <tbody>${records.map(exerciseRecords => {
+          const change = describeChangeSinceStart(exerciseRecords);
+          const isRecentPr = exerciseRecords.lastPrDate && exerciseRecords.lastPrDate >= addDays(getTodayKey(), -13) && exerciseRecords.timeline.length > 1;
+          const bestCell = exerciseRecords.isBodyweightOnly
+            ? `<strong>${formatNumber(exerciseRecords.bestBodyweightReps.value)} reps</strong><small>${escapeHtml(formatShortDate(exerciseRecords.bestBodyweightReps.date))}</small>`
+            : `<strong>${escapeHtml(formatNumber(exerciseRecords.bestWeight.value, 2))}${exerciseRecords.bestWeight.reps ? ` × ${formatNumber(exerciseRecords.bestWeight.reps)}` : ''}</strong><small>${escapeHtml(formatShortDate(exerciseRecords.bestWeight.date))}</small>`;
+          return `
+            <tr class="records-row" data-action="open-exercise-records" data-value="${escapeHtml(exerciseRecords.exerciseKey)}">
+              <td><span class="records-name">${findMuscleGroupIcon(exerciseRecords.muscleGroup)} ${escapeHtml(exerciseRecords.exerciseName)}${isRecentPr ? ' <span class="badge">🏆 new</span>' : ''}</span><small>${pluralize(exerciseRecords.sessionCount, 'session')} · last ${escapeHtml(formatShortDate(exerciseRecords.lastDate))}</small>${change.text === '—' ? '' : `<small class="${change.tone}">${escapeHtml(change.text)} since start</small>`}</td>
+              <td>${bestCell}</td>
+              <td>${exerciseRecords.bestOneRepMax ? `<strong>${escapeHtml(formatNumber(exerciseRecords.bestOneRepMax.value, 1))}</strong><small>${escapeHtml(formatShortDate(exerciseRecords.bestOneRepMax.date))}</small>` : '—'}</td>
+            </tr>`;
+        }).join('')}</tbody>
+      </table>
+    </div>
+    <p class="hint" style="margin-top:8px">Weights in ${escapeHtml(unit)}. Heaviest = weight × reps of your heaviest set. Since start = your latest weight compared with your first. Est. 1RM = estimated one-rep max for sets of up to 12 reps ${cite('epley')}. Tap an exercise for rep maxes and its PR history.</p>`;
+}
+
+function renderRecordsView() {
+  const allRecords = buildAllExerciseRecords();
+  if (!allRecords.length) {
+    views.records.innerHTML = `
+      ${buildViewHeader('Personal records')}
+      ${buildEmptyState('🏆', 'No PRs yet', 'Log exercises with weight and reps, and your personal records show up here automatically.',
+        '<button type="button" class="primary-button" style="flex:none" data-action="add-workout">Log an exercise</button>')}`;
+    return;
+  }
+  const recentPrs = allRecords
+    .flatMap(exerciseRecords => exerciseRecords.timeline.filter(event => event.improvement !== null).map(event => ({ ...event, exerciseRecords })))
+    .filter(event => event.date >= addDays(getTodayKey(), -59))
+    .sort((first, second) => (second.date > first.date ? 1 : second.date < first.date ? -1 : 0))
+    .slice(0, 6);
+  const musclesPresent = MUSCLE_GROUPS.filter(group => allRecords.some(exerciseRecords => exerciseRecords.muscleGroup === group.name));
+  if (recordsMuscleGroup && !musclesPresent.some(group => group.name === recordsMuscleGroup)) recordsMuscleGroup = '';
+  const totalPrCount = sumValues(allRecords.map(exerciseRecords => Math.max(0, exerciseRecords.timeline.length - 1)));
+  views.records.innerHTML = `
+    ${buildViewHeader('Personal records', `${pluralize(allRecords.length, 'exercise')} · ${pluralize(totalPrCount, 'PR')} set`)}
+    ${recentPrs.length ? buildCard('🏆 Recent PRs', `<div class="entry-list">${recentPrs.map((event, eventIndex) => `
+      <button type="button" class="entry-row animate-in" style="--order: ${eventIndex}" data-action="open-exercise-records" data-value="${escapeHtml(event.exerciseRecords.exerciseKey)}">
+        <span class="entry-icon">${findMuscleGroupIcon(event.exerciseRecords.muscleGroup)}</span>
+        <span class="entry-text"><span class="entry-name">${escapeHtml(event.exerciseRecords.exerciseName)}</span><span class="entry-detail">${escapeHtml(formatMediumDate(event.date))}${event.reps ? ` · ${pluralize(event.reps, 'rep')}` : ''}</span></span>
+        <span class="entry-amount">${escapeHtml(formatWeight(event.weight, 2))}<small class="income-text">${escapeHtml(formatSigned(event.improvement, 2, ` ${appData.settings.weightUnit}`))}</small></span>
+      </button>`).join('')}</div>`, '', 'last 60 days') : ''}
+    <section class="card">
+      <input class="input" type="search" data-records-search placeholder="🔎 Search exercises" value="${escapeHtml(recordsSearchText)}" autocomplete="off" style="margin-bottom:10px">
+      <div class="chip-row scroll-row" data-records-muscle-row style="margin-bottom:10px">
+        <button type="button" class="chip ${recordsMuscleGroup ? '' : 'selected'}" data-records-muscle="">All</button>
+        ${musclesPresent.map(group => `<button type="button" class="chip ${recordsMuscleGroup === group.name ? 'selected' : ''}" data-records-muscle="${escapeHtml(group.name)}">${group.icon} ${escapeHtml(group.name)}</button>`).join('')}
+      </div>
+      ${buildSegmented('recordsSort', [{ value: 'recent', label: 'Recent' }, { value: 'strongest', label: 'Strongest' }, { value: 'name', label: 'A–Z' }], recordsSort, 'records-sort')}
+      <div data-records-table style="margin-top:12px">${buildRecordsTableHtml(sortAndFilterRecords(allRecords))}</div>
+    </section>`;
+  // Typing filters the table without redrawing the search box (so the keyboard stays open).
+  const searchInput = views.records.querySelector('[data-records-search]');
+  const tableHolder = views.records.querySelector('[data-records-table]');
+  searchInput.addEventListener('input', () => {
+    recordsSearchText = searchInput.value;
+    tableHolder.innerHTML = buildRecordsTableHtml(sortAndFilterRecords(allRecords));
+  });
+  views.records.querySelector('[data-records-muscle-row]').addEventListener('click', event => {
+    const chip = event.target.closest('[data-records-muscle]');
+    if (!chip) return;
+    recordsMuscleGroup = chip.dataset.recordsMuscle;
+    for (const otherChip of views.records.querySelectorAll('[data-records-muscle]')) otherChip.classList.toggle('selected', otherChip === chip);
+    tableHolder.innerHTML = buildRecordsTableHtml(sortAndFilterRecords(allRecords));
+  });
+}
+
+function openExerciseRecordsSheet(exerciseKey) {
+  const exerciseEntries = buildWorkoutHistoryIndex().entriesByExercise.get(exerciseKey);
+  if (!exerciseEntries) return;
+  const records = computeExerciseRecords(exerciseEntries);
+  const unit = appData.settings.weightUnit;
+  const tiles = records.isBodyweightOnly
+    ? [{ label: 'Most reps', value: `${formatNumber(records.bestBodyweightReps.value)} reps`, detailHtml: escapeHtml(formatMediumDate(records.bestBodyweightReps.date)) }]
+    : [
+        { label: 'Heaviest set', value: `${formatWeight(records.bestWeight.value, 2)}${records.bestWeight.reps ? ` × ${formatNumber(records.bestWeight.reps)}` : ''}`, detailHtml: escapeHtml(formatMediumDate(records.bestWeight.date)) },
+        records.bestOneRepMax ? { label: 'Best est. 1RM', value: formatWeight(records.bestOneRepMax.value, 1), detailHtml: escapeHtml(`${formatNumber(records.bestOneRepMax.weight, 2)} × ${formatNumber(records.bestOneRepMax.reps || 1)} · ${formatShortDate(records.bestOneRepMax.date)}`) } : null,
+        records.bestVolume ? { label: 'Best set volume', value: formatWeight(records.bestVolume.value, 0), detailHtml: escapeHtml(`${describeWorkoutVolume(records.bestVolume.entry)} · ${formatShortDate(records.bestVolume.date)}`) } : null
+      ].filter(Boolean);
+  tiles.push({ label: 'Sessions', value: formatNumber(records.sessionCount), detailHtml: escapeHtml(`since ${formatMediumDate(records.firstDate)}`) });
+
+  const repMaxRows = REP_MAX_TARGETS.filter(targetReps => records.repMaxes.has(targetReps)).map(targetReps => {
+    const repMax = records.repMaxes.get(targetReps);
+    const oneRepMax = estimateOneRepMax(repMax.weight, repMax.reps);
+    return `<tr><td><strong>${targetReps}RM</strong></td><td>${escapeHtml(formatNumber(repMax.weight, 2))}</td><td>${formatNumber(repMax.reps)}</td><td>${oneRepMax ? escapeHtml(formatNumber(oneRepMax, 1)) : '—'}</td><td>${escapeHtml(formatShortDate(repMax.date))}</td></tr>`;
+  }).join('');
+  const oneRepMaxByDate = new Map();
+  const weightByDate = new Map();
+  for (const entry of exerciseEntries) {
+    if (entry.weight === null || entry.weight <= 0) continue;
+    weightByDate.set(entry.date, Math.max(weightByDate.get(entry.date) || 0, entry.weight));
+    const oneRepMax = estimateOneRepMax(entry.weight, entry.reps);
+    if (oneRepMax !== null) oneRepMaxByDate.set(entry.date, Math.max(oneRepMaxByDate.get(entry.date) || 0, oneRepMax));
+  }
+  const toPoints = valueMap => [...valueMap.entries()].sort(([firstDate], [secondDate]) => (firstDate < secondDate ? -1 : 1)).map(([dateKey, value]) => ({ dateKey, value }));
+  const oneRepMaxPoints = toPoints(oneRepMaxByDate);
+  const chartPoints = oneRepMaxPoints.length >= 2 ? oneRepMaxPoints : toPoints(weightByDate);
+
+  const html = `
+    <div class="sheet-form">
+      ${buildSheetHeader(records.exerciseName)}
+      <div class="sheet-body">
+        <div class="muted" style="font-size:13px; margin-top:-8px">${findMuscleGroupIcon(records.muscleGroup)} ${escapeHtml(records.muscleGroup)}</div>
+        ${buildStatTiles(tiles)}
+        ${repMaxRows ? `
+          <div class="field">
+            <span class="field-label">Rep maxes: heaviest weight for at least that many reps</span>
+            <div class="table-scroll"><table class="table">
+              <thead><tr><th>Reps</th><th>Weight (${escapeHtml(unit)})</th><th>Done</th><th>Est. 1RM</th><th>Date</th></tr></thead>
+              <tbody>${repMaxRows}</tbody>
+            </table></div>
+          </div>` : ''}
+        ${chartPoints.length >= 2 ? `
+          <div class="field">
+            <span class="field-label">${oneRepMaxPoints.length >= 2 ? 'Estimated 1-rep max' : 'Heaviest weight'} over time</span>
+            ${buildLineChartPlaceholder({
+              points: chartPoints,
+              secondaryPoints: oneRepMaxPoints.length >= 2 ? toPoints(weightByDate) : [],
+              colorVariable: '--workout',
+              primaryLabel: oneRepMaxPoints.length >= 2 ? 'Estimated 1-rep max' : 'Heaviest weight',
+              secondaryLabel: 'Heaviest weight lifted',
+              formatAxisValue: value => formatNumber(value, 1),
+              formatTooltip: (point, heaviestWeight) => `${formatMediumDate(point.dateKey)}\n${formatWeight(point.value, 1)}${heaviestWeight !== undefined && oneRepMaxPoints.length >= 2 ? `\nHeaviest ${formatWeight(heaviestWeight, 2)}` : ''}`
+            })}
+          </div>` : ''}
+        ${records.timeline.length ? `
+          <div class="field">
+            <span class="field-label">PR history (${pluralize(Math.max(0, records.timeline.length - 1), 'PR')} since your first set)</span>
+            <div class="entry-list">${records.timeline.slice().reverse().map(event => `
+              <div class="entry-row" style="cursor:default">
+                <span class="entry-icon">${event.improvement === null ? '🏁' : '🏆'}</span>
+                <span class="entry-text"><span class="entry-name">${escapeHtml(formatWeight(event.weight, 2))}${event.reps ? ` × ${formatNumber(event.reps)}` : ''}</span><span class="entry-detail">${escapeHtml(formatMediumDate(event.date))}${event.improvement === null ? ' · first logged' : ''}</span></span>
+                <span class="entry-amount income-text">${event.improvement === null ? '' : escapeHtml(formatSigned(event.improvement, 2, ` ${unit}`))}</span>
+              </div>`).join('')}</div>
+          </div>` : ''}
+        <p class="hint">Est. 1RM ${cite('epley')}, for sets of up to 12 reps.</p>
+      </div>
+      <div class="sheet-footer"><button type="button" class="primary-button" data-log-exercise>Log ${escapeHtml(records.exerciseName)}</button></div>
+    </div>`;
+  openSheet(html, sheetElement => {
+    sheet.style.setProperty('--sheet-accent', 'var(--workout)');
+    sheet.style.setProperty('--view-accent', 'var(--workout)');
+    hydrateLineCharts(sheetElement);
+    sheetElement.querySelector('[data-log-exercise]').addEventListener('click', () => openWorkoutSheet(null, records.exerciseName));
+  });
+}
+
+/* =====================================================================
    VERSION & WHAT'S NEW
    ===================================================================== */
 
@@ -7435,6 +7695,7 @@ const viewRenderers = {
   food: renderTodayView,
   money: renderMoneyView,
   weight: renderWeightView,
+  records: renderRecordsView,
   stats: renderStatsView
 };
 
@@ -7495,6 +7756,7 @@ function openAddSheetForCurrentView() {
   if (activeView === 'food') openQuickAddSheet();
   else if (activeView === 'money') openMoneySheet();
   else if (activeView === 'weight') openWeightSheet();
+  else if (activeView === 'records') openWorkoutSheet();
 }
 
 const clickActions = {
@@ -7505,6 +7767,8 @@ const clickActions = {
   'open-categories': () => openCategoriesSheet(),
   'open-calculator': () => openBodyCalculatorSheet(),
   'open-changelog': () => openChangelogSheet(),
+  'open-exercise-records': value => openExerciseRecordsSheet(value),
+  'records-sort': value => { recordsSort = value; renderActiveView(); },
   'edit-steps': () => openStepsSheet(selectedDayKey),
   'scroll-to-exercise': () => scrollToExerciseSection(),
   'add-usual-food': value => addUsualFood(value),

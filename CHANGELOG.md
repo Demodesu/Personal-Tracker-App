@@ -2,6 +2,11 @@
 
 All notable changes to Daily Tracker. The version is also shown at the bottom of the app (tap it for "What's new").
 
+## 1.6.0 · 2026-12-01 · PRs tab
+- New PRs tab: a table of every exercise with its heaviest set, estimated 1-rep max and progress since you started; search, filter by muscle group and sort (recent, strongest, A–Z).
+- Recent PRs at the top, with how much each one improved.
+- Tap an exercise for its rep maxes (best weight for 1, 3, 5, 8, 10 and 12 reps), a 1-rep-max chart and its full PR history, then log it again in one tap (last session filled in).
+
 ## 1.5.0 · 2026-11-29 · Today: food & exercise together
 - New Today tab: calories eaten and burned, meals, steps and exercise on one page (Food and Workout tabs merged; 4 tabs instead of 5).
 - The + button opens a quick-add menu: Food, Exercise, Steps, Weight, Money or a saved meal, plus one-tap "add again" for recent foods and exercises.
