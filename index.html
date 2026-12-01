@@ -123,6 +123,20 @@
   .view-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 6px 0 14px; }
   .view-header h1 { font-size: 32px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; margin: 0; }
   .view-header .subtitle { font-size: 14px; color: var(--text-secondary); font-weight: 500; }
+  /* Double-tap no longer zooms the page (pinch-to-zoom still works). */
+  html, button, a, input, select, textarea, label, summary { touch-action: manipulation; }
+  .page-tip { display: flex; gap: 8px; align-items: flex-start; margin: -6px 0 14px; padding: 10px 6px 10px 14px; border-radius: 16px; background: color-mix(in srgb, var(--view-accent) 10%, var(--surface)); }
+  .page-tip p { margin: 0; flex: 1; font-size: 13px; line-height: 1.45; color: var(--text-secondary); }
+  .page-tip-close { flex: none; width: 28px; height: 28px; border: 0; border-radius: 50%; background: transparent; color: var(--text-tertiary); font-size: 20px; line-height: 1; cursor: pointer; }
+  .balance-headline { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .balance-value { font-size: 34px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .balance-value small { font-size: 15px; font-weight: 700; color: var(--text-secondary); letter-spacing: 0; }
+  .balance-weight { font-size: 18px; font-weight: 800; padding-bottom: 4px; }
+  .balance-breakdown { margin-top: 4px; font-size: 13px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .balance-week { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--separator); font-size: 13px; color: var(--text-secondary); }
+  .balance-week strong { font-weight: 700; color: var(--text); }
+  .balance-week strong.income-text { color: var(--income); }
+  .balance-week strong.expense-text { color: var(--expense); }
   .icon-button {
     width: 40px; height: 40px; border-radius: 50%; border: none; flex: none;
     background: var(--surface); color: var(--text); box-shadow: var(--shadow);
@@ -846,8 +860,17 @@
    ===================================================================== */
 
 // App version: bump this (and the cache name in sw.js) with every update, and add an entry to VERSION_HISTORY.
-const APP_VERSION = '1.6.0';
+const APP_VERSION = '1.7.0';
 const VERSION_HISTORY = [
+  {
+    version: '1.7.0', date: '2026-12-01', title: 'Energy balance',
+    changes: [
+      'Energy balance on Today: calories out minus eaten, your deficit or surplus for the day and the last 7 days, and roughly what it means in body weight.',
+      'A short tip under each page title says what the page is for and what to tap; hide it with ×, bring them back in Settings.',
+      'Double-tapping no longer zooms the page (pinch-to-zoom still works).',
+      'Save on iPhone makes one file, always called tracker-data.json: save it to the same folder and tap Replace to keep a single up-to-date copy (it used to make an extra text file too).'
+    ]
+  },
   {
     version: '1.6.0', date: '2026-12-01', title: 'PRs tab',
     changes: [
@@ -974,7 +997,15 @@ const ACCOUNTS = [{ name: 'Cash', icon: '💵' }, { name: 'Card', icon: '💳' }
 const DEFAULT_CATEGORY_ICON = '🏷️';
 const SAVE_METHODS = ['file', 'download', 'share', 'copy'];
 // Bookkeeping settings that don't count as "your data" when deciding whether there are unsaved changes.
-const SAVE_BOOKKEEPING_KEYS = ['lastBackupAt', 'lastSavedAt', 'lastSavedFingerprint', 'lastSavedFileName', 'lastSaveMethod', 'unsavedChangeCount', 'categoriesMigrated', 'lastSeenVersion'];
+const SAVE_BOOKKEEPING_KEYS = ['lastBackupAt', 'lastSavedAt', 'lastSavedFingerprint', 'lastSavedFileName', 'lastSaveMethod', 'unsavedChangeCount', 'categoriesMigrated', 'lastSeenVersion', 'hiddenPageTips'];
+/** Short "what this page does" text shown under each page's title (defined early: settings loading checks these names). */
+const PAGE_TIPS = {
+  food: 'Log food and exercise here; + adds anything. The ring shows calories left, Energy balance your deficit.',
+  records: 'Your best lifts, found from the exercises you log. Tap one for rep maxes and its PR history.',
+  money: 'Log income and spending with +. Daily, Calendar and Monthly show where your money goes.',
+  weight: 'Weigh in every few days at the same time of day. The calculator works out your calorie goal.',
+  stats: 'Trends for everything you log. Pick a section and a period; ⬇ exports to Excel or CSV.'
+};
 const SAVED_FILE_NAME = 'tracker-data.json';
 const isAppleMobileDevice = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isAndroidDevice = /Android/i.test(navigator.userAgent);
@@ -1281,6 +1312,7 @@ function createDefaultSettings() {
     savedFoods: [],
     favoriteActivityCodes: [],
     gettingStartedDismissed: false,
+    hiddenPageTips: [],
     autoEstimateStrengthCalories: true,
     strengthRestSeconds: 90,
     profile: createDefaultProfile()
@@ -1439,6 +1471,7 @@ function sanitizeSettings(settings) {
     favoriteActivityCodes: Array.isArray(settings.favoriteActivityCodes) ? [...new Set(settings.favoriteActivityCodes.filter(code => COMPENDIUM_BY_CODE.has(code)))].slice(0, 60) : [],
     autoEstimateStrengthCalories: settings.autoEstimateStrengthCalories !== false,
     gettingStartedDismissed: settings.gettingStartedDismissed === true,
+    hiddenPageTips: Array.isArray(settings.hiddenPageTips) ? [...new Set(settings.hiddenPageTips.filter(viewName => typeof viewName === 'string' && Object.hasOwn(PAGE_TIPS, viewName)))] : [],
     strengthRestSeconds: Math.max(0, Math.min(600, Math.round(toNonNegativeNumber(settings.strengthRestSeconds, 90)))),
     profile: sanitizeProfile(settings.profile)
   };
@@ -2559,15 +2592,107 @@ function buildFoodSectionsHtml() {
   return { ringCard, mealCards };
 }
 
+/* ---------- Energy balance: deficit or surplus ---------- */
+
+/**
+ * Calories out for a day: maintenance from the calculator (BMR × activity factor),
+ * plus that day's exercise in "log it" mode (the same amount that is added to the goal).
+ * Null until the calculator knows sex, birth year, height and a body weight.
+ */
+function computeCaloriesOutForDate(dateKey, workoutDaysPerWeek) {
+  const profile = appData.settings.profile;
+  const metrics = computeBodyMetrics({
+    sex: profile.sex,
+    age: profile.birthYear ? new Date().getFullYear() - profile.birthYear : null,
+    heightCentimeters: appData.settings.heightCentimeters,
+    weightKilograms: getBodyWeightKilogramsOn(dateKey),
+    profile,
+    workoutDaysPerWeek,
+    exerciseCalorieMode: appData.settings.exerciseCalorieMode
+  });
+  if (metrics.missing.length) return null;
+  const exerciseCredit = getExerciseCreditForDate(dateKey);
+  return { maintenanceCalories: metrics.maintenanceCalories, exerciseCredit, total: metrics.maintenanceCalories + exerciseCredit, activityLevel: metrics.activityLevel };
+}
+
+/** Body-weight change that a calorie balance works out to, in your unit (≈7,700 kcal per kg). Positive balance = deficit = loss. */
+function convertCalorieBalanceToWeight(calorieBalance) {
+  return fromKilograms(-calorieBalance / KILOCALORIES_PER_KILOGRAM);
+}
+
+/** Green when the balance points the way your calculator goal does (deficit to lose, surplus to gain). */
+function describeCalorieBalanceTone(calorieBalance) {
+  const weeklyGoal = appData.settings.profile.weeklyWeightChangeKilograms || 0;
+  if (weeklyGoal === 0 || Math.round(calorieBalance) === 0) return '';
+  return (calorieBalance > 0) === (weeklyGoal < 0) ? 'income-text' : 'expense-text';
+}
+
+function buildEnergyBalanceHtml() {
+  const workoutDaysPerWeek = getWorkoutDaysPerWeek();
+  const caloriesOut = computeCaloriesOutForDate(selectedDayKey, workoutDaysPerWeek);
+  if (!caloriesOut) {
+    return `<button type="button" class="calculator-entry animate-in" data-action="open-calculator"><span>⚖️</span><span><strong>See your daily deficit</strong><small>Fill in the calculator (sex, birth year, height, weight) to see calories out vs eaten, and what it means for your weight.</small></span>${ICONS.chevronRight}</button>`;
+  }
+  const unit = appData.settings.weightUnit;
+  const todayKey = getTodayKey();
+  const isToday = selectedDayKey === todayKey;
+  const dayFoodEntries = getEntriesForDate('food', selectedDayKey);
+  const caloriesEaten = sumValues(dayFoodEntries.map(entry => entry.calories));
+  const dayBalance = caloriesOut.total - caloriesEaten;
+  const dayTone = describeCalorieBalanceTone(dayBalance);
+
+  // Last 7 days up to the selected day: only days with food logged, and not today (it isn't over yet).
+  let weekBalance = 0;
+  let weekDayCount = 0;
+  for (let dayOffset = 0; dayOffset < 7; dayOffset += 1) {
+    const dateKey = addDays(selectedDayKey, -dayOffset);
+    if (dateKey >= todayKey) continue;
+    const foodEntries = getEntriesForDate('food', dateKey);
+    if (!foodEntries.length) continue;
+    const dayCaloriesOut = dateKey === selectedDayKey ? caloriesOut : computeCaloriesOutForDate(dateKey, workoutDaysPerWeek);
+    if (!dayCaloriesOut) continue;
+    weekBalance += dayCaloriesOut.total - sumValues(foodEntries.map(entry => entry.calories));
+    weekDayCount += 1;
+  }
+  const describeBalance = calorieBalance => (Math.round(calorieBalance) >= 0 ? 'deficit' : 'surplus');
+  const weekTone = describeCalorieBalanceTone(weekBalance);
+  const balanceLabel = calorieBalance => `${describeBalance(calorieBalance) === 'deficit' ? 'Deficit' : 'Surplus'}${isToday ? ' so far' : ''}`;
+  const exerciseNote = caloriesOut.exerciseCredit ? ` (incl. ${formatNumber(caloriesOut.exerciseCredit)} exercise)` : '';
+  const headlineHtml = dayFoodEntries.length
+    ? `
+      <div class="balance-headline">
+        <div><div class="ring-stat-label">${balanceLabel(dayBalance)}</div><div class="balance-value ${dayTone}">${formatNumber(Math.abs(dayBalance))}<small> kcal</small></div></div>
+        <div class="balance-weight ${dayTone}">≈ ${escapeHtml(formatSigned(convertCalorieBalanceToWeight(dayBalance), 2, ` ${unit}`))}</div>
+      </div>
+      <div class="balance-breakdown">${formatNumber(caloriesOut.total)} out${exerciseNote} − ${formatNumber(caloriesEaten)} eaten</div>`
+    : `
+      <div class="balance-headline">
+        <div><div class="ring-stat-label">Deficit</div><div class="balance-value">—</div></div>
+      </div>
+      <div class="balance-breakdown">${formatNumber(caloriesOut.total)} kcal out${exerciseNote}. Log food to see your deficit.</div>`;
+
+  const body = `
+    ${headlineHtml}
+    ${weekDayCount ? `
+      <div class="balance-week">
+        <span>${isToday ? 'Last 7 days' : `7 days to ${escapeHtml(formatShortDate(selectedDayKey))}`} · ${pluralize(weekDayCount, 'logged day')}</span>
+        <strong class="${weekTone}">${formatNumber(Math.abs(weekBalance))} kcal ${describeBalance(weekBalance)} ≈ ${escapeHtml(formatSigned(convertCalorieBalanceToWeight(weekBalance), 2, ` ${unit}`))}</strong>
+      </div>` : ''}
+    <p class="hint" style="margin:10px 0 0">Out = maintenance ${formatNumber(caloriesOut.maintenanceCalories)} kcal (BMR × ${caloriesOut.activityLevel.factor}, from the calculator)${caloriesOut.exerciseCredit ? ' + logged exercise' : ''}. About 7,700 kcal ≈ 1 kg ${cite('wishnofsky', 'hall')}; day-to-day scale changes are mostly water.</p>`;
+  return buildCard('⚖️ Energy balance', body, 'energy-balance', isToday ? 'today so far' : escapeHtml(formatMediumDate(selectedDayKey)));
+}
+
 /** The Today page: calories in and out, meals and exercise for the selected day, all in one place. */
 function renderTodayView() {
   const { ringCard, mealCards } = buildFoodSectionsHtml();
   views.food.innerHTML = `
     ${buildViewHeader(formatRelativeDayName(selectedDayKey) === 'Today' ? 'Today' : 'Daily log')}
+    ${buildPageTip('food')}
     ${buildDayStrip('today')}
     <div class="${consumeSlideClass()}">
       ${buildGettingStartedHtml()}
       ${ringCard}
+      ${buildEnergyBalanceHtml()}
       ${buildUsualFoodsHtml()}
       <div class="quick-actions scroll-row">
         <button type="button" class="chip" data-action="copy-day" data-value="food">↻ Copy a day</button>
@@ -2576,6 +2701,16 @@ function renderTodayView() {
       </div>
       ${mealCards}
       ${buildExerciseSectionHtml()}
+    </div>`;
+}
+
+/** A short "what this page does" paragraph under each page's title. Hide it with ×; Settings brings them back. */
+function buildPageTip(viewName) {
+  if (appData.settings.hiddenPageTips.includes(viewName)) return '';
+  return `
+    <div class="page-tip">
+      <p>${escapeHtml(PAGE_TIPS[viewName])}</p>
+      <button type="button" class="page-tip-close" data-action="hide-page-tip" data-value="${viewName}" aria-label="Hide this tip">×</button>
     </div>`;
 }
 
@@ -3550,6 +3685,7 @@ function renderMoneyView() {
   else body = buildMoneyDaily(periodEntries);
   views.money.innerHTML = `
     ${buildViewHeader('Money')}
+    ${buildPageTip('money')}
     <div class="controls-stack">
       <div class="card period-navigator with-pill" style="margin:0; padding:8px 10px">
         <button type="button" class="chevron-button" data-action="money-shift" data-value="-1" aria-label="Previous">${ICONS.chevronLeft}</button>
@@ -3862,6 +3998,7 @@ function renderWeightView() {
   if (!sortedEntries.length) {
     views.weight.innerHTML = `
       ${buildViewHeader('Weight')}
+      ${buildPageTip('weight')}
       ${buildEmptyState('⚖️', 'Track your body weight', 'Log your weight every few days to see your trend line here.',
         '<button type="button" class="primary-button" style="flex:none" data-action="add-weight">Log weight</button>')}
       <button type="button" class="calculator-entry animate-in" data-action="open-calculator"><span>🧮</span><span><strong>Body & calorie calculator</strong><small>BMI, body fat, BMR, daily calories, protein</small></span>${ICONS.chevronRight}</button>`;
@@ -3942,6 +4079,7 @@ function renderWeightView() {
 
   views.weight.innerHTML = `
     ${buildViewHeader('Weight')}
+    ${buildPageTip('weight')}
     ${heroCard}
     <button type="button" class="calculator-entry animate-in" data-action="open-calculator"><span>🧮</span><span><strong>Body & calorie calculator</strong><small>BMI, body fat, BMR, daily calories, protein</small></span>${ICONS.chevronRight}</button>
     ${chartCard}
@@ -5669,6 +5807,7 @@ function renderRecordsView() {
   if (!allRecords.length) {
     views.records.innerHTML = `
       ${buildViewHeader('Personal records')}
+      ${buildPageTip('records')}
       ${buildEmptyState('🏆', 'No PRs yet', 'Log exercises with weight and reps, and your personal records show up here automatically.',
         '<button type="button" class="primary-button" style="flex:none" data-action="add-workout">Log an exercise</button>')}`;
     return;
@@ -5683,6 +5822,7 @@ function renderRecordsView() {
   const totalPrCount = sumValues(allRecords.map(exerciseRecords => Math.max(0, exerciseRecords.timeline.length - 1)));
   views.records.innerHTML = `
     ${buildViewHeader('Personal records', `${pluralize(allRecords.length, 'exercise')} · ${pluralize(totalPrCount, 'PR')} set`)}
+    ${buildPageTip('records')}
     ${recentPrs.length ? buildCard('🏆 Recent PRs', `<div class="entry-list">${recentPrs.map((event, eventIndex) => `
       <button type="button" class="entry-row animate-in" style="--order: ${eventIndex}" data-action="open-exercise-records" data-value="${escapeHtml(event.exerciseRecords.exerciseKey)}">
         <span class="entry-icon">${findMuscleGroupIcon(event.exerciseRecords.muscleGroup)}</span>
@@ -6659,6 +6799,7 @@ function renderStatsView() {
   views.stats.innerHTML = `
     ${buildViewHeader('Stats', `${period.label} · ${formatShortDate(period.startKey)} – ${formatShortDate(period.endKey)}`,
       `<button type="button" class="icon-button" data-action="open-export" aria-label="Export data">${ICONS.download}</button>`)}
+    ${buildPageTip('stats')}
     <div class="controls-stack">
       ${buildSegmented('statsSection', [
         { value: 'food', label: 'Food' }, { value: 'workouts', label: 'Workout' }, { value: 'money', label: 'Money' }, { value: 'weight', label: 'Weight' }
@@ -6792,12 +6933,14 @@ async function saveToFile({ chooseNewFile = false } = {}) {
       // Picker blocked or not allowed here (e.g. some local-file setups): fall back to a download.
     }
   }
-  const fileName = `tracker-data-${getTodayKey()}.json`;
+  // iPhone: always the same name, so saving to the same folder in Files offers "Replace" instead of making a new copy.
+  // Downloads (Android, desktop) can't replace a file, so those get dated names that sort newest last.
+  const fileName = isAppleMobileDevice ? SAVED_FILE_NAME : `tracker-data-${getTodayKey()}.json`;
   const file = new File([backupText], fileName, { type: 'application/json' });
   if (isAppleMobileDevice) {
     if (!(await saveOrShareFiles([file]))) return false;
     markSaved('share', fileName);
-    showToast('Saved. Choose "Save to Files" if you haven\'t yet.');
+    showToast('Choose "Save to Files", the same folder as last time, then Replace.');
   } else {
     downloadFile(file);
     markSaved('download', fileName);
@@ -6832,7 +6975,7 @@ function describeSaveLocation() {
     return { icon: '📥', title: fileName, detail: isAndroidDevice ? 'In your Downloads folder (Files app → Downloads). Each Save makes a new dated file; keep the newest.' : 'In your Downloads folder. Each Save makes a new dated file; keep the newest.' };
   }
   if (settings.lastSaveMethod === 'share') {
-    return { icon: '📤', title: fileName, detail: isAppleMobileDevice ? 'Where you chose in the share menu, usually Files → On My iPhone or iCloud Drive.' : 'Where you chose in the share menu.' };
+    return { icon: '📤', title: fileName, detail: isAppleMobileDevice ? 'Where you chose in the share menu, usually Files → On My iPhone or iCloud Drive. Save into the same folder each time and tap Replace, so you keep one up-to-date file.' : 'Where you chose in the share menu.' };
   }
   return { icon: '📋', title: 'Copied as text', detail: 'Wherever you pasted it, for example a note to yourself.' };
 }
@@ -6987,6 +7130,7 @@ function openSettingsSheet() {
             <li><span>⚕️</span><span><strong>Not medical or financial advice.</strong> Calorie and body numbers are estimates from published formulas. Check with a doctor or dietitian before big diet or exercise changes. Use at your own risk; the author isn't responsible for injuries, health effects or lost data.</span></li>
           </ul>
           <p class="hint">Provided as is, under the MIT License · © 2026 Demodesu</p>
+          ${settings.hiddenPageTips.length ? '<button type="button" class="secondary-button" data-action="show-page-tips" style="margin-bottom:8px">💡 Show page tips again</button>' : ''}
           <button type="button" class="secondary-button" data-action="open-changelog">Version ${APP_VERSION} (${escapeHtml(formatMediumDate(VERSION_HISTORY[0].date))}) · What's new</button>
         </div>
         <div class="settings-group">
@@ -7058,7 +7202,7 @@ function downloadFile(file) {
 async function saveOrShareFiles(files) {
   try {
     if (navigator.canShare && navigator.canShare({ files })) {
-      await navigator.share({ files, title: files.length === 1 ? files[0].name : 'Tracker export' });
+      await navigator.share({ files });
       return true;
     }
   } catch (error) {
@@ -7773,6 +7917,8 @@ const clickActions = {
   'scroll-to-exercise': () => scrollToExerciseSection(),
   'add-usual-food': value => addUsualFood(value),
   'dismiss-getting-started': () => { appData.settings.gettingStartedDismissed = true; saveData(); renderActiveView(); },
+  'hide-page-tip': value => { if (!appData.settings.hiddenPageTips.includes(value)) appData.settings.hiddenPageTips.push(value); saveData(); renderActiveView(); },
+  'show-page-tips': () => { appData.settings.hiddenPageTips = []; saveData(); closeSheet(); renderActiveView(); showToast('Page tips are back on every tab'); },
   'copy-day': value => openCopyDaySheet(value),
   'save-meal': value => openSaveMealSheet(value),
   'open-saved-meals': () => openSavedMealsSheet(),

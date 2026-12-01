@@ -6,6 +6,7 @@ A personal food, workout, money and body-weight tracker that runs entirely in th
 - 🙈 **No data collection.** No accounts, no tracking, no analytics. Nothing you log is ever sent anywhere; it stays in your own browser on your own device.
 - ✈️ **Works offline.** After the first visit it opens without internet, and it can be added to the home screen like an app.
 - 📅 **Today** page with food and exercise together; the + button adds anything, with one-tap repeats and "your usual" foods.
+- ⚖️ **Energy balance** on Today: your calorie deficit or surplus for the day and the last 7 days, and roughly what it means in body weight.
 - 🏆 **PRs** tab: a table of every exercise's heaviest set, estimated 1-rep max and progress since you started, with rep maxes (1, 3, 5, 8, 10, 12 reps) and the full PR history per exercise.
 - 💾 Save / restore your data as a `.json` file, and export to Excel or CSV.
 - 🧮 Body & calorie calculator (BMI, body fat, BMR, daily calories, protein) based on published formulas, with references in the app.
@@ -17,6 +18,9 @@ A personal food, workout, money and body-weight tracker that runs entirely in th
 1. Open the GitHub Pages link in **Safari**.
 2. Tap **Share → Add to Home Screen**.
 3. Always open it from the home-screen icon (data saved there isn't cleared by Safari's cleanup of unused sites).
+
+### Saving on iPhone
+Tap **Save**, then **Save to Files**. The file is always called `tracker-data.json`, so save it to the same folder each time and tap **Replace**: you keep one up-to-date file instead of a pile of copies. (A web app can't overwrite a file on iPhone by itself, so Files asks you.)
 
 ### Updating the home-screen icon on iPhone
 iPhone keeps the icon from when you added the app. To get a new icon you have to remove and re-add the app, **and removing it deletes the app's data on the phone**. So:
@@ -74,6 +78,10 @@ $$\text{TDEE} = \text{BMR} \times \text{activity factor}$$
 $$\text{Maintenance}_{\text{logs}} = \overline{\text{intake}} - \frac{\Delta\,\text{weight (kg)}}{\text{day}} \times 7700$$
 
 $$\text{Target} = \text{Maintenance} + \frac{\text{weekly change (kg)} \times 7700}{7}$$
+
+**Energy balance** on Today (Wishnofsky, 1958; Hall, 2008): calories out are the calculator's maintenance, plus that day's logged exercise when exercise is added to the goal. The 7-day total counts only days with food logged, and not today
+
+$$\text{Deficit} = \text{calories out} - \text{eaten}, \qquad \Delta\,\text{weight (kg)} \approx -\frac{\text{Deficit}}{7700}$$
 
 **Protein** (Institute of Medicine, 2005; Morton et al., 2018): 0.8 g/kg minimum, about 1.6 g/kg (up to 2.2) when strength training
 

@@ -2,6 +2,12 @@
 
 All notable changes to Daily Tracker. The version is also shown at the bottom of the app (tap it for "What's new").
 
+## 1.7.0 · 2026-12-01 · Energy balance
+- Energy balance on Today: calories out minus eaten, your deficit or surplus for the day and the last 7 days, and roughly what it means in body weight (7,700 kcal ≈ 1 kg).
+- A short tip under each page title says what the page is for; hide it with ×, bring them back in Settings.
+- Double-tapping no longer zooms the page (pinch-to-zoom still works).
+- Save on iPhone makes one file, always called tracker-data.json: save it to the same folder and tap Replace to keep a single up-to-date copy. It no longer creates an extra text file.
+
 ## 1.6.0 · 2026-12-01 · PRs tab
 - New PRs tab: a table of every exercise with its heaviest set, estimated 1-rep max and progress since you started; search, filter by muscle group and sort (recent, strongest, A–Z).
 - Recent PRs at the top, with how much each one improved.
