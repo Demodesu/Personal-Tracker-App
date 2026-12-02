@@ -9,7 +9,7 @@ A personal food, workout, money and body-weight tracker that runs entirely in th
 - ⚖️ **Energy balance** on Today: your calorie deficit or surplus for the day and the last 7 days, and roughly what it means in body weight.
 - 🏆 **PRs** tab: a table of every exercise's heaviest set, estimated 1-rep max and progress since you started, with rep maxes (1, 3, 5, 8, 10, 12 reps) and the full PR history per exercise.
 - 💾 Save / restore your data as a `.json` file, and export to Excel or CSV.
-- 🧮 Body & calorie calculator (BMI, body fat, BMR, daily calories, protein) based on published formulas, with references in the app.
+- 🧮 Body & calorie calculator (BMI, body fat, BMR, daily calories, protein) based on published formulas, with references in the app. Set your goal as a weekly pace (slider) or a target body fat % / weight by a date.
 - 🔥 Calories burned from steps and workouts (all 1,111 activities of the 2024 Compendium, searchable, plus automatic weight-training estimates), optionally added to your daily food goal.
 - 🔎 Search 5,287 common foods from USDA FoodData Central and log them by portion.
 - 📒 My foods & recipes (log by servings), saved meals, workout routines, and copying any previous day.
@@ -78,6 +78,10 @@ $$\text{TDEE} = \text{BMR} \times \text{activity factor}$$
 $$\text{Maintenance}_{\text{logs}} = \overline{\text{intake}} - \frac{\Delta\,\text{weight (kg)}}{\text{day}} \times 7700$$
 
 $$\text{Target} = \text{Maintenance} + \frac{\text{weekly change (kg)} \times 7700}{7}$$
+
+**Goal by target and date**: a target body fat becomes a target weight by keeping today's lean body mass (LBM), then the weekly change is spread over the weeks left. If that would mean losing more than about 1% of body weight a week (or gaining more than 0.5%), the safer pace is used instead
+
+$$W_{\text{target}} = \frac{\text{LBM}}{1 - \text{BF}_{\text{target}}}, \qquad \Delta = \frac{W_{\text{target}} - W}{\text{weeks left}}$$
 
 **Energy balance** on Today (Wishnofsky, 1958; Hall, 2008): calories out are the calculator's maintenance, plus that day's logged exercise when exercise is added to the goal. The 7-day total counts only days with food logged, and not today
 

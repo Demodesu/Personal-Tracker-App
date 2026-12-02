@@ -125,6 +125,11 @@
   .view-header .subtitle { font-size: 14px; color: var(--text-secondary); font-weight: 500; }
   /* Double-tap no longer zooms the page (pinch-to-zoom still works). */
   html, button, a, input, select, textarea, label, summary { touch-action: manipulation; }
+  .goal-panel { margin-top: 10px; }
+  .goal-slider { width: 100%; accent-color: var(--view-accent); height: 28px; margin: 0; }
+  .goal-slider-scale { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; color: var(--text-tertiary); }
+  .goal-summary { margin-top: 8px; font-size: 13px; line-height: 1.45; color: var(--text-secondary); display: flex; flex-direction: column; gap: 4px; }
+  .goal-summary strong { color: var(--text); }
   .page-tip { display: flex; gap: 8px; align-items: flex-start; margin: -6px 0 14px; padding: 10px 6px 10px 14px; border-radius: 16px; background: color-mix(in srgb, var(--view-accent) 10%, var(--surface)); }
   .page-tip p { margin: 0; flex: 1; font-size: 13px; line-height: 1.45; color: var(--text-secondary); }
   .page-tip-close { flex: none; width: 28px; height: 28px; border: 0; border-radius: 50%; background: transparent; color: var(--text-tertiary); font-size: 20px; line-height: 1; cursor: pointer; }
@@ -860,8 +865,17 @@
    ===================================================================== */
 
 // App version: bump this (and the cache name in sw.js) with every update, and add an entry to VERSION_HISTORY.
-const APP_VERSION = '1.7.0';
+const APP_VERSION = '1.8.0';
 const VERSION_HISTORY = [
+  {
+    version: '1.8.0', date: '2026-12-02', title: 'Goal by target & date',
+    changes: [
+      'Calculator goal: a slider for any weekly pace, instead of a few fixed steps.',
+      'Or set a target body fat % (or weight) and a date: the app works out the target weight (keeping your lean mass), the weekly pace you need and your calories.',
+      'If a date would need losing more than about 1% of your weight a week (or gaining more than 0.5%), the target uses the safer pace and tells you when that gets you there.',
+      'Shows when you would reach your target at a steady 0.5–1% a week, and warns about very low body-fat targets.'
+    ]
+  },
   {
     version: '1.7.0', date: '2026-12-01', title: 'Energy balance',
     changes: [
@@ -2612,7 +2626,7 @@ function computeCaloriesOutForDate(dateKey, workoutDaysPerWeek) {
   });
   if (metrics.missing.length) return null;
   const exerciseCredit = getExerciseCreditForDate(dateKey);
-  return { maintenanceCalories: metrics.maintenanceCalories, exerciseCredit, total: metrics.maintenanceCalories + exerciseCredit, activityLevel: metrics.activityLevel };
+  return { maintenanceCalories: metrics.maintenanceCalories, exerciseCredit, total: metrics.maintenanceCalories + exerciseCredit, activityLevel: metrics.activityLevel, weeklyChangeKilograms: metrics.weeklyChangeKilograms };
 }
 
 /** Body-weight change that a calorie balance works out to, in your unit (≈7,700 kcal per kg). Positive balance = deficit = loss. */
@@ -2621,8 +2635,7 @@ function convertCalorieBalanceToWeight(calorieBalance) {
 }
 
 /** Green when the balance points the way your calculator goal does (deficit to lose, surplus to gain). */
-function describeCalorieBalanceTone(calorieBalance) {
-  const weeklyGoal = appData.settings.profile.weeklyWeightChangeKilograms || 0;
+function describeCalorieBalanceTone(calorieBalance, weeklyGoal) {
   if (weeklyGoal === 0 || Math.round(calorieBalance) === 0) return '';
   return (calorieBalance > 0) === (weeklyGoal < 0) ? 'income-text' : 'expense-text';
 }
@@ -2639,7 +2652,7 @@ function buildEnergyBalanceHtml() {
   const dayFoodEntries = getEntriesForDate('food', selectedDayKey);
   const caloriesEaten = sumValues(dayFoodEntries.map(entry => entry.calories));
   const dayBalance = caloriesOut.total - caloriesEaten;
-  const dayTone = describeCalorieBalanceTone(dayBalance);
+  const dayTone = describeCalorieBalanceTone(dayBalance, caloriesOut.weeklyChangeKilograms);
 
   // Last 7 days up to the selected day: only days with food logged, and not today (it isn't over yet).
   let weekBalance = 0;
@@ -2655,7 +2668,7 @@ function buildEnergyBalanceHtml() {
     weekDayCount += 1;
   }
   const describeBalance = calorieBalance => (Math.round(calorieBalance) >= 0 ? 'deficit' : 'surplus');
-  const weekTone = describeCalorieBalanceTone(weekBalance);
+  const weekTone = describeCalorieBalanceTone(weekBalance, caloriesOut.weeklyChangeKilograms);
   const balanceLabel = calorieBalance => `${describeBalance(calorieBalance) === 'deficit' ? 'Deficit' : 'Surplus'}${isToday ? ' so far' : ''}`;
   const exerciseNote = caloriesOut.exerciseCredit ? ` (incl. ${formatNumber(caloriesOut.exerciseCredit)} exercise)` : '';
   const headlineHtml = dayFoodEntries.length
@@ -4194,6 +4207,8 @@ const FORMULAS = {
   katch: mathBlock(mathText('BMR'), EQUALS, mathNumber(370), PLUS, mathNumber(21.6), TIMES, mathText('LBM')),
   maintenance: mathBlock(mathText('TDEE'), EQUALS, mathText('BMR'), TIMES, mathText('PAL')),
   target: mathBlock(mathText('Target'), EQUALS, mathText('TDEE'), PLUS, mathFraction(mathRow(mathVariable('Δ'), TIMES, mathNumber('7,700')), mathNumber(7))),
+  targetWeight: mathBlock(mathSubscript(mathVariable('W'), mathText('target')), EQUALS, mathFraction(mathText('LBM'), mathRow(mathNumber(1), MINUS, mathSubscript(mathText('BF'), mathText('target'))))),
+  weeklyPace: mathBlock(mathVariable('Δ'), EQUALS, mathFraction(mathRow(mathSubscript(mathVariable('W'), mathText('target')), MINUS, mathVariable('W')), mathVariable('t'))),
   observedMaintenance: mathBlock(mathText('TDEE'), EQUALS, mathSubscript(mathVariable('I'), mathText('avg')), MINUS, mathVariable('r'), TIMES, mathNumber('7,700')),
   protein: mathBlock(mathText('Protein'), EQUALS, mathVariable('k'), TIMES, mathVariable('W')),
   healthyWeight: mathBlock(mathVariable('W'), EQUALS, mathText('BMI'), TIMES, mathSquare(mathVariable('h'))),
@@ -4219,7 +4234,8 @@ function createDefaultProfile() {
   return {
     sex: null, birthYear: null, calculatorWeight: null, bodyFatPercent: null,
     neckCentimeters: null, waistCentimeters: null, hipCentimeters: null,
-    activityLevel: null, weeklyWeightChangeKilograms: 0, useAsianBmiCutoffs: false
+    activityLevel: null, weeklyWeightChangeKilograms: 0, useAsianBmiCutoffs: false,
+    goalMode: 'pace', goalTargetType: 'bodyFat', targetBodyFatPercent: null, targetWeightKilograms: null, targetDate: null
   };
 }
 
@@ -4230,6 +4246,8 @@ function sanitizeProfile(profile) {
   const birthYear = toOptionalPositiveNumber(profile.birthYear);
   const bodyFatPercent = toOptionalPositiveNumber(profile.bodyFatPercent);
   const weeklyChange = Number(profile.weeklyWeightChangeKilograms);
+  const targetBodyFatPercent = toOptionalPositiveNumber(profile.targetBodyFatPercent);
+  const targetWeightKilograms = toOptionalPositiveNumber(profile.targetWeightKilograms);
   return {
     sex: profile.sex === 'male' || profile.sex === 'female' ? profile.sex : null,
     birthYear: birthYear && birthYear >= currentYear - 110 && birthYear <= currentYear - 10 ? Math.round(birthYear) : null,
@@ -4239,8 +4257,13 @@ function sanitizeProfile(profile) {
     waistCentimeters: toOptionalPositiveNumber(profile.waistCentimeters),
     hipCentimeters: toOptionalPositiveNumber(profile.hipCentimeters),
     activityLevel: ACTIVITY_LEVELS.some(level => level.value === profile.activityLevel) ? profile.activityLevel : null,
-    weeklyWeightChangeKilograms: Number.isFinite(weeklyChange) && Math.abs(weeklyChange) <= 1.5 ? weeklyChange : defaults.weeklyWeightChangeKilograms,
-    useAsianBmiCutoffs: profile.useAsianBmiCutoffs === true
+    weeklyWeightChangeKilograms: Number.isFinite(weeklyChange) && Math.abs(weeklyChange) <= 1.5 ? roundTo(weeklyChange, 3) : defaults.weeklyWeightChangeKilograms,
+    useAsianBmiCutoffs: profile.useAsianBmiCutoffs === true,
+    goalMode: profile.goalMode === 'target' ? 'target' : 'pace',
+    goalTargetType: profile.goalTargetType === 'weight' ? 'weight' : 'bodyFat',
+    targetBodyFatPercent: targetBodyFatPercent && targetBodyFatPercent >= 3 && targetBodyFatPercent <= 60 ? targetBodyFatPercent : null,
+    targetWeightKilograms: targetWeightKilograms && targetWeightKilograms >= 20 && targetWeightKilograms <= 400 ? targetWeightKilograms : null,
+    targetDate: typeof profile.targetDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(profile.targetDate) ? profile.targetDate : null
   };
 }
 
@@ -4332,14 +4355,20 @@ function computeBodyMetrics({ sex, age, heightCentimeters, weightKilograms, prof
 
   // Goal: ≈7,700 kcal per kg of change [9], spread over 7 days.
   // When your own logs give a measured maintenance, that beats the formula, so the target starts from it.
-  const dailyAdjustment = (profile.weeklyWeightChangeKilograms * KILOCALORIES_PER_KILOGRAM) / 7;
+  const goalPlan = computeGoalPlan(profile, weightKilograms, leanMassKilograms);
+  const weeklyChangeKilograms = goalPlan.weeklyChangeKilograms;
+  const dailyAdjustment = (weeklyChangeKilograms * KILOCALORIES_PER_KILOGRAM) / 7;
   const targetIsFromLogs = observedMaintenanceCalories !== null;
   const targetCalories = (targetIsFromLogs ? observedMaintenanceCalories : maintenanceCalories) + dailyAdjustment;
   const calorieFloor = sex === 'male' ? 1500 : 1200; // lower ends of usual low-calorie diets [12], rounded up
   const warnings = [];
   if (targetCalories < basalMetabolicRate) warnings.push('This target is below your estimated BMR. Eating below BMR for long periods is not recommended; choose a slower rate.');
   if (targetCalories < calorieFloor) warnings.push(`Below about ${formatNumber(calorieFloor)} kcal/day, diets are usually done only with medical supervision (NHLBI, 1998).`);
-  if (profile.weeklyWeightChangeKilograms < 0 && Math.abs(profile.weeklyWeightChangeKilograms) / weightKilograms > 0.01) warnings.push('Losing more than about 1% of body weight per week is fast and makes keeping muscle harder.');
+  if (weeklyChangeKilograms < 0 && Math.abs(weeklyChangeKilograms) / weightKilograms > MAXIMUM_WEEKLY_LOSS_SHARE + 0.0001) warnings.push('Losing more than about 1% of body weight per week is fast and makes keeping muscle harder.');
+  if (weeklyChangeKilograms > 0 && weeklyChangeKilograms / weightKilograms > MAXIMUM_WEEKLY_GAIN_SHARE + 0.0001) warnings.push('Gaining faster than about 0.5% of body weight a week usually adds more fat than muscle.');
+  if (goalPlan.isTarget && profile.goalTargetType === 'bodyFat' && profile.targetBodyFatPercent && profile.targetBodyFatPercent < (sex === 'male' ? 8 : 15)) {
+    warnings.push(`A body fat of ${formatNumber(profile.targetBodyFatPercent, 1)}% is very lean: hard to reach and keep, and very low body fat can affect health.`);
+  }
 
   // Protein: RDA 0.8 g/kg [10]; about 1.6 g/kg (up to 2.2) helps when strength training [11].
   const isTraining = workoutDaysPerWeek !== null ? workoutDaysPerWeek >= 1 : ['moderate', 'very', 'extra'].includes(activityLevel.value);
@@ -4353,7 +4382,7 @@ function computeBodyMetrics({ sex, age, heightCentimeters, weightKilograms, prof
   return {
     missing, inputs: { sex, age, heightCentimeters, weightKilograms }, bodyMassIndex, bodyMassIndexClass, healthyWeightRange, bodyFatPercent, bodyFatSource, leanMassKilograms,
     mifflinBmr, katchBmr, usesKatch, basalMetabolicRate, activityLevel, suggestedActivity, maintenanceCalories,
-    dailyAdjustment, targetCalories, targetIsFromLogs, countsLoggedExercise, warnings, proteinMinimum, proteinForTraining, proteinUpper, suggestedProtein, isTraining,
+    dailyAdjustment, targetCalories, targetIsFromLogs, goalPlan, weeklyChangeKilograms, countsLoggedExercise, warnings, proteinMinimum, proteinForTraining, proteinUpper, suggestedProtein, isTraining,
     waistToHeightRatio
   };
 }
@@ -4387,12 +4416,51 @@ function getWorkoutDaysPerWeek() {
   return recentDates.size / 4;
 }
 
-function getWeeklyChangeOptions() {
-  // Shown in the person's unit; stored in kilograms.
-  if (appData.settings.weightUnit === 'lb') {
-    return [-1.5, -1, -0.5, 0, 0.5].map(pounds => ({ kilograms: roundTo(pounds * POUNDS_TO_KILOGRAMS, 3), label: pounds === 0 ? 'Keep' : `${pounds > 0 ? '+' : '−'}${Math.abs(pounds)}` }));
+/** Slider range for the weekly pace, in the person's unit (stored in kilograms). */
+function getWeeklyChangeSliderRange() {
+  return appData.settings.weightUnit === 'lb'
+    ? { minimum: -2.5, maximum: 1, step: 0.1 }
+    : { minimum: -1.25, maximum: 0.5, step: 0.05 };
+}
+
+// Paces usually advised: lose up to about 1% of body weight a week; gain slowly (about 0.5% a week at most) to limit fat gain.
+const MAXIMUM_WEEKLY_LOSS_SHARE = 0.01;
+const MAXIMUM_WEEKLY_GAIN_SHARE = 0.005;
+
+/**
+ * The weekly change the goal asks for.
+ * Pace mode: the slider value.
+ * Target mode: (target weight − current weight) ÷ weeks left. A body-fat target becomes a weight by keeping
+ * today's lean mass: target weight = lean mass ÷ (1 − target body fat). If the date needs a faster pace than
+ * is usually advised, the advised maximum is used instead and the plan says when that gets you there.
+ */
+function computeGoalPlan(profile, weightKilograms, leanMassKilograms) {
+  if (profile.goalMode !== 'target') return { isTarget: false, status: 'pace', weeklyChangeKilograms: profile.weeklyWeightChangeKilograms };
+  const targetWeightKilograms = profile.goalTargetType === 'bodyFat'
+    ? (profile.targetBodyFatPercent ? leanMassKilograms / (1 - profile.targetBodyFatPercent / 100) : null)
+    : profile.targetWeightKilograms;
+  const plan = { isTarget: true, status: 'incomplete', weeklyChangeKilograms: 0, targetWeightKilograms, neededWeeklyChangeKilograms: null, weeksLeft: null, changeKilograms: null };
+  if (!targetWeightKilograms || !profile.targetDate) return plan;
+  plan.changeKilograms = targetWeightKilograms - weightKilograms;
+  if (Math.abs(plan.changeKilograms) < 0.1) { plan.status = 'reached'; return plan; }
+  const daysLeft = countDaysInclusive(getTodayKey(), profile.targetDate) - 1;
+  if (daysLeft < 7) { plan.status = 'date-too-soon'; return plan; }
+  plan.weeksLeft = daysLeft / 7;
+  plan.neededWeeklyChangeKilograms = plan.changeKilograms / plan.weeksLeft;
+  const maximumWeeklyChange = weightKilograms * (plan.changeKilograms < 0 ? MAXIMUM_WEEKLY_LOSS_SHARE : MAXIMUM_WEEKLY_GAIN_SHARE);
+  if (Math.abs(plan.neededWeeklyChangeKilograms) > maximumWeeklyChange) {
+    plan.status = 'too-fast';
+    plan.weeklyChangeKilograms = Math.sign(plan.changeKilograms) * maximumWeeklyChange;
+  } else {
+    plan.status = 'ok';
+    plan.weeklyChangeKilograms = plan.neededWeeklyChangeKilograms;
   }
-  return [-0.75, -0.5, -0.25, 0, 0.25].map(kilograms => ({ kilograms, label: kilograms === 0 ? 'Keep' : `${kilograms > 0 ? '+' : '−'}${Math.abs(kilograms)}` }));
+  return plan;
+}
+
+/** Date you'd reach a weight change at a steady pace (kg per week). */
+function estimateDateForChange(changeKilograms, weeklyChangeKilograms) {
+  return addDays(getTodayKey(), Math.ceil((Math.abs(changeKilograms) / Math.abs(weeklyChangeKilograms)) * 7));
 }
 
 /** Every step written out: the formula (typeset), then the same formula with your numbers. */
@@ -4479,9 +4547,23 @@ function buildCalculationStepsHtml(metrics, observedMaintenance) {
     `Code ${exampleLift.code}, 3 sets of 8–15 reps: (${formatNumber(exampleLift.metabolicEquivalent, 1)} − 1) × ${kilogramsText(weightKilograms)} × ${formatNumber(exampleLiftMinutes, 1)} ÷ 60 = ${formatNumber((exampleLift.metabolicEquivalent - 1) * weightKilograms * exampleLiftMinutes / 60)} kcal`
   ], `n = sets; r = rest between sets in seconds (Settings). Codes: 02054 for 8–15 reps (MET 3.5), 02052 for squats and deadlifts (5.0), 02050 for heavy sets of 5 reps or fewer (6.0), 02056 for body-weight exercises (3.0). Lifting is stop-start, so treat this as a rough session estimate.`));
 
+  const goalPlan = metrics.goalPlan;
+  if (goalPlan.isTarget && goalPlan.targetWeightKilograms) {
+    if (profile.goalTargetType === 'bodyFat') {
+      steps.push(buildCalculationStep('Target weight from target body fat', '', FORMULAS.targetWeight, [
+        `${kilogramsText(metrics.leanMassKilograms)} ÷ (1 − ${formatNumber(profile.targetBodyFatPercent, 1)} ÷ 100) = ${kilogramsText(goalPlan.targetWeightKilograms)} kg`
+      ], 'LBM = your lean body mass today; BF = target body fat %. Assumes you keep your lean mass while the change is fat, which strength training and enough protein help with.'));
+    }
+    if (goalPlan.neededWeeklyChangeKilograms !== null) {
+      steps.push(buildCalculationStep('Weekly change for your date', '', FORMULAS.weeklyPace, [
+        `(${kilogramsText(goalPlan.targetWeightKilograms)} − ${kilogramsText(weightKilograms)}) ÷ ${formatNumber(goalPlan.weeksLeft, 1)} weeks = ${formatWorkedNumber(goalPlan.neededWeeklyChangeKilograms, 3)} kg/week`,
+        ...(goalPlan.status === 'too-fast' ? [`Faster than about ${goalPlan.changeKilograms < 0 ? '1' : '0.5'}% of body weight a week, so ${formatWorkedNumber(goalPlan.weeklyChangeKilograms, 3)} kg/week is used`] : [])
+      ], 't = weeks from today until your target date.'));
+    }
+  }
   steps.push(buildCalculationStep('Daily calorie target', cite('hall', 'wishnofsky'), FORMULAS.target, [
-    `${formatNumber(maintenanceForTarget)} + (${formatWorkedNumber(profile.weeklyWeightChangeKilograms, 3)} × 7,700) ÷ 7 = ${formatNumber(metrics.targetCalories)} kcal/day`
-  ], 'Δ = your chosen weekly change in kg (negative to lose). A rough rule: weight loss usually slows over time as the body adapts.'));
+    `${formatNumber(maintenanceForTarget)} + (${formatWorkedNumber(metrics.weeklyChangeKilograms, 3)} × 7,700) ÷ 7 = ${formatNumber(metrics.targetCalories)} kcal/day`
+  ], `Δ = ${goalPlan.isTarget ? 'the weekly change for your target' : 'your chosen weekly change'} in kg (negative to lose). A rough rule: weight loss usually slows over time as the body adapts.`));
 
   steps.push(buildCalculationStep('Protein', cite('iom', 'morton'), FORMULAS.protein, [
     `Minimum (RDA): 0.8 × ${kilogramsText(weightKilograms)} = ${formatNumber(metrics.proteinMinimum)} g/day`,
@@ -4508,7 +4590,7 @@ function buildCalculatorResultsHtml(metrics, observedMaintenance) {
   const profile = appData.settings.profile;
   const bodyFatSourceText = { measured: 'your measured value', navy: 'tape measurements (US Navy method)', bmi: 'estimated from BMI and age' }[metrics.bodyFatSource];
   const goalLabel = metrics.dailyAdjustment === 0 ? 'to maintain'
-    : `to ${metrics.dailyAdjustment < 0 ? 'lose' : 'gain'} ${formatWeight(Math.abs(fromKilograms(profile.weeklyWeightChangeKilograms)), 2)}/week`;
+    : `to ${metrics.dailyAdjustment < 0 ? 'lose' : 'gain'} ${formatWeight(Math.abs(fromKilograms(metrics.weeklyChangeKilograms)), 2)}/week${metrics.goalPlan.isTarget && metrics.goalPlan.targetWeightKilograms ? ` toward ${formatWeight(fromKilograms(metrics.goalPlan.targetWeightKilograms), 1)}` : ''}`;
   const tiles = `
     <div class="stat-grid">
       <div class="stat-tile"><div class="stat-label">BMI</div><div class="stat-value">${formatNumber(metrics.bodyMassIndex, 1)}</div><div class="stat-detail"><span class="delta ${metrics.bodyMassIndexClass.tone}">${escapeHtml(metrics.bodyMassIndexClass.label)}</span></div></div>
@@ -4553,9 +4635,8 @@ function openBodyCalculatorSheet() {
   let weightOverride = null; // a value typed here for this calculation
   const unit = settings.weightUnit;
   const workoutDaysPerWeek = getWorkoutDaysPerWeek();
-  const weeklyOptions = getWeeklyChangeOptions();
-  const closestWeeklyOption = weeklyOptions.reduce((best, option) =>
-    (Math.abs(option.kilograms - profile.weeklyWeightChangeKilograms) < Math.abs(best.kilograms - profile.weeklyWeightChangeKilograms) ? option : best));
+  const sliderRange = getWeeklyChangeSliderRange();
+  const sliderValue = Math.max(sliderRange.minimum, Math.min(sliderRange.maximum, roundTo(Math.round(fromKilograms(profile.weeklyWeightChangeKilograms) / sliderRange.step) * sliderRange.step, 2)));
   const html = `
     <div class="sheet-form">
       ${buildSheetHeader('Body & calorie calculator')}
@@ -4589,8 +4670,23 @@ function openBodyCalculatorSheet() {
               <span class="toggle-check">${ICONS.check}</span>
             </button>`).join('')}</div>
         </div>
-        <div class="field"><span class="field-label">Goal (${escapeHtml(unit)} per week)</span>
-          ${buildSegmented('calculatorGoal', weeklyOptions.map(option => ({ value: String(option.kilograms), label: option.label })), String(closestWeeklyOption.kilograms))}</div>
+        <div class="field"><span class="field-label">Goal</span>
+          ${buildSegmented('calculatorGoalMode', [{ value: 'pace', label: 'Weekly pace' }, { value: 'target', label: 'Target & date' }], profile.goalMode)}
+          <div class="goal-panel" data-goal-pace ${profile.goalMode === 'target' ? 'hidden' : ''}>
+            <input class="goal-slider" type="range" name="weeklyChange" min="${sliderRange.minimum}" max="${sliderRange.maximum}" step="${sliderRange.step}" value="${sliderValue}" aria-label="Weekly change in ${escapeHtml(unit)}">
+            <div class="goal-slider-scale"><span>lose faster</span><span>keep</span><span>gain</span></div>
+            <div class="goal-summary" data-pace-summary></div>
+          </div>
+          <div class="goal-panel" data-goal-target ${profile.goalMode === 'target' ? '' : 'hidden'}>
+            ${buildSegmented('calculatorTargetType', [{ value: 'bodyFat', label: 'Body fat %' }, { value: 'weight', label: `Weight (${unit})` }], profile.goalTargetType)}
+            <div class="field-row" style="margin-top:10px">
+              <label class="field" data-target-body-fat-field ${profile.goalTargetType === 'weight' ? 'hidden' : ''}><span class="field-label">Target body fat</span><div class="input-with-suffix"><input class="input" name="targetBodyFatPercent" type="number" inputmode="decimal" min="3" max="60" step="0.5" placeholder="e.g. 15" value="${profile.targetBodyFatPercent ?? ''}"><span class="suffix">%</span></div></label>
+              <label class="field" data-target-weight-field ${profile.goalTargetType === 'weight' ? '' : 'hidden'}><span class="field-label">Target weight</span><div class="input-with-suffix"><input class="input" name="targetWeight" type="number" inputmode="decimal" min="0" step="0.1" placeholder="${escapeHtml(unit)}" value="${profile.targetWeightKilograms ? roundTo(fromKilograms(profile.targetWeightKilograms), 1) : ''}"><span class="suffix">${escapeHtml(unit)}</span></div></label>
+              <label class="field" style="flex:1.4"><span class="field-label">By</span><input class="input" name="targetDate" type="date" min="${addDays(getTodayKey(), 7)}" value="${profile.targetDate || ''}"></label>
+            </div>
+            <div class="goal-summary" data-target-summary></div>
+          </div>
+        </div>
         <details class="calculator-details">
           <summary>Body fat (optional, makes BMR more accurate)</summary>
           <div class="settings-group" style="margin-top:10px">
@@ -4639,10 +4735,51 @@ function openBodyCalculatorSheet() {
         workoutDaysPerWeek
       });
       resultsElement.innerHTML = buildCalculatorResultsHtml(currentMetrics, observedMaintenance);
+      updateGoalSummaries();
       // Show which activity level is in use when none is picked yet.
       if (!currentProfile.activityLevel && !currentMetrics.missing.length) {
         for (const row of sheetElement.querySelectorAll('[data-activity]')) row.classList.toggle('selected', row.dataset.activity === currentMetrics.activityLevel.value);
       }
+    };
+    /** The line under the pace slider and the plan under the target fields. */
+    const updateGoalSummaries = () => {
+      const currentProfile = appData.settings.profile;
+      const hasMetrics = currentMetrics && !currentMetrics.missing.length;
+      const weightKilograms = hasMetrics ? currentMetrics.inputs.weightKilograms : null;
+      const weeklyKilograms = currentProfile.weeklyWeightChangeKilograms;
+      const percentText = weightKilograms ? ` · ${formatNumber(Math.abs(weeklyKilograms) / weightKilograms * 100, 2)}% of your weight` : '';
+      sheetElement.querySelector('[data-pace-summary]').innerHTML = Math.abs(weeklyKilograms) < 0.001
+        ? '<strong>Keep my weight</strong>'
+        : `<strong>${escapeHtml(formatSigned(fromKilograms(weeklyKilograms), 2, ` ${unit}`))}/week</strong>${percentText} · ${escapeHtml(formatSigned(Math.round(weeklyKilograms * KILOCALORIES_PER_KILOGRAM / 7), 0))} kcal/day`;
+      const targetSummary = sheetElement.querySelector('[data-target-summary]');
+      if (!hasMetrics) { targetSummary.innerHTML = 'Fill in your details above first.'; return; }
+      const plan = currentMetrics.goalPlan;
+      const isBodyFatTarget = currentProfile.goalTargetType === 'bodyFat';
+      const lines = [];
+      if (plan.targetWeightKilograms) {
+        lines.push(isBodyFatTarget
+          ? `Target weight <strong>${escapeHtml(formatWeight(fromKilograms(plan.targetWeightKilograms), 1))}</strong> at ${formatNumber(currentProfile.targetBodyFatPercent, 1)}% body fat, keeping your ${escapeHtml(formatWeight(fromKilograms(currentMetrics.leanMassKilograms), 1))} of lean mass.`
+          : `Target weight <strong>${escapeHtml(formatWeight(fromKilograms(plan.targetWeightKilograms), 1))}</strong>.`);
+      }
+      if (plan.status === 'incomplete') {
+        lines.push(`Enter a target ${isBodyFatTarget ? 'body fat' : 'weight'} and a date, and the app works out the weekly pace you need.`);
+      } else if (plan.status === 'reached') {
+        lines.push('You\'re already there: your goal is to maintain.');
+      } else if (plan.status === 'date-too-soon') {
+        lines.push('Pick a date at least a week away.');
+      } else {
+        const direction = plan.changeKilograms < 0 ? 'lose' : 'gain';
+        lines.push(`${escapeHtml(formatWeight(Math.abs(fromKilograms(plan.changeKilograms)), 1))} to ${direction} in ${formatNumber(plan.weeksLeft, 1)} weeks → <strong>${escapeHtml(formatSigned(fromKilograms(plan.neededWeeklyChangeKilograms), 2, ` ${unit}`))}/week</strong> (${formatNumber(Math.abs(plan.neededWeeklyChangeKilograms) / weightKilograms * 100, 2)}% of your weight).`);
+        if (plan.status === 'too-fast') {
+          lines.push(`<span class="expense-text">That's faster than about ${direction === 'lose' ? '1' : '0.5'}% a week, so your target uses ${escapeHtml(formatSigned(fromKilograms(plan.weeklyChangeKilograms), 2, ` ${unit}`))}/week, which gets there around <strong>${escapeHtml(formatMediumDate(estimateDateForChange(plan.changeKilograms, plan.weeklyChangeKilograms)))}</strong>.</span>`);
+        }
+      }
+      if (plan.targetWeightKilograms && plan.status !== 'reached' && Math.abs(plan.changeKilograms || 0) >= 0.1) {
+        const [fasterShare, slowerShare] = plan.changeKilograms < 0 ? [MAXIMUM_WEEKLY_LOSS_SHARE, MAXIMUM_WEEKLY_LOSS_SHARE / 2] : [MAXIMUM_WEEKLY_GAIN_SHARE, MAXIMUM_WEEKLY_GAIN_SHARE / 2];
+        lines.push(`At a steady ${formatNumber(slowerShare * 100, 2)}–${formatNumber(fasterShare * 100, 2)}% a week you'd get there between ${escapeHtml(formatMediumDate(estimateDateForChange(plan.changeKilograms, fasterShare * weightKilograms)))} and ${escapeHtml(formatMediumDate(estimateDateForChange(plan.changeKilograms, slowerShare * weightKilograms)))}.`);
+      }
+      if (isBodyFatTarget && currentMetrics.bodyFatSource === 'bmi') lines.push('<span class="muted">Your body fat is estimated from BMI; a measured value or tape measurements (below) make this target more accurate.</span>');
+      targetSummary.innerHTML = lines.map(line => `<div>${line}</div>`).join('');
     };
     // Typing updates the numbers live; the profile is stored when you leave the field ("change"),
     // which doesn't redraw the results, so tapping a result button right after typing still works.
@@ -4672,7 +4809,26 @@ function openBodyCalculatorSheet() {
       saveData();
       renderActiveView();
     });
-    bindSegmented(sheetElement.querySelector('[data-segment-key="calculatorGoal"]'), value => updateProfile({ weeklyWeightChangeKilograms: Number(value) }));
+    bindSegmented(sheetElement.querySelector('[data-segment-key="calculatorGoalMode"]'), value => {
+      sheetElement.querySelector('[data-goal-pace]').hidden = value !== 'pace';
+      sheetElement.querySelector('[data-goal-target]').hidden = value !== 'target';
+      updateSegmentedIndicators(sheetElement); // the target-type switch was hidden, so its pill needs placing now
+      updateProfile({ goalMode: value });
+    });
+    bindSegmented(sheetElement.querySelector('[data-segment-key="calculatorTargetType"]'), value => {
+      sheetElement.querySelector('[data-target-body-fat-field]').hidden = value !== 'bodyFat';
+      sheetElement.querySelector('[data-target-weight-field]').hidden = value !== 'weight';
+      updateProfile({ goalTargetType: value });
+    });
+    // Dragging updates the numbers live; letting go stores the value.
+    const paceSlider = sheetElement.querySelector('[name="weeklyChange"]');
+    const readSliderKilograms = () => roundTo(unit === 'lb' ? Number(paceSlider.value) * POUNDS_TO_KILOGRAMS : Number(paceSlider.value), 3);
+    paceSlider.addEventListener('input', () => updateProfile({ weeklyWeightChangeKilograms: readSliderKilograms() }, { persist: false }));
+    paceSlider.addEventListener('change', () => saveData());
+    bindNumberField('targetBodyFatPercent', value => updateProfile({ targetBodyFatPercent: value }, { persist: false }));
+    bindNumberField('targetWeight', value => updateProfile({ targetWeightKilograms: value ? toKilograms(value) : null }, { persist: false }));
+    const targetDateInput = sheetElement.querySelector('[name="targetDate"]');
+    targetDateInput.addEventListener('change', () => updateProfile({ targetDate: targetDateInput.value || null }));
     sheetElement.querySelector('[data-activity-list]').addEventListener('click', event => {
       const row = event.target.closest('[data-activity]');
       if (!row) return;

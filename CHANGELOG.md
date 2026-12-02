@@ -2,6 +2,12 @@
 
 All notable changes to Daily Tracker. The version is also shown at the bottom of the app (tap it for "What's new").
 
+## 1.8.0 · 2026-12-02 · Goal by target & date
+- Calculator goal: a slider for any weekly pace, instead of a few fixed steps.
+- Or set a target body fat % (or weight) and a date: the app works out the target weight (keeping your lean mass), the weekly pace you need and your calories.
+- If a date would need losing more than about 1% of your weight a week (or gaining more than 0.5%), the target uses the safer pace and tells you when that gets you there.
+- Shows when you'd reach your target at a steady 0.5–1% a week, and warns about very low body-fat targets.
+
 ## 1.7.0 · 2026-12-01 · Energy balance
 - Energy balance on Today: calories out minus eaten, your deficit or surplus for the day and the last 7 days, and roughly what it means in body weight (7,700 kcal ≈ 1 kg).
 - A short tip under each page title says what the page is for; hide it with ×, bring them back in Settings.
