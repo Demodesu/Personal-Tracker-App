@@ -6,7 +6,7 @@ A personal food, workout, money and body-weight tracker that runs entirely in th
 - 🙈 **No data collection.** No accounts, no tracking, no analytics. Nothing you log is ever sent anywhere; it stays in your own browser on your own device.
 - ✈️ **Works offline.** After the first visit it opens without internet, and it can be added to the home screen like an app.
 - 📅 **Today** page with food and exercise together; the + button adds anything, with one-tap repeats and "your usual" foods.
-- ⚖️ **Energy balance** on Today: your calorie deficit or surplus for the day and the last 7 days, and roughly what it means in body weight.
+- ⚖️ **Energy balance** on Today: your calorie deficit or surplus for the day, the last 7 days and since you started, roughly what it means in body weight, and what your scale actually did.
 - 🏆 **PRs** tab: a table of every exercise's heaviest set, estimated 1-rep max and progress since you started, with rep maxes (1, 3, 5, 8, 10, 12 reps) and the full PR history per exercise.
 - 💾 Save / restore your data as a `.json` file, and export to Excel or CSV.
 - 🧮 Body & calorie calculator (BMI, body fat, BMR, daily calories, protein) based on published formulas, with references in the app. Set your goal as a weekly pace (slider) or a target body fat % / weight by a date.
@@ -83,7 +83,7 @@ $$\text{Target} = \text{Maintenance} + \frac{\text{weekly change (kg)} \times 77
 
 $$W_{\text{target}} = \frac{\text{LBM}}{1 - \text{BF}_{\text{target}}}, \qquad \Delta = \frac{W_{\text{target}} - W}{\text{weeks left}}$$
 
-**Energy balance** on Today (Wishnofsky, 1958; Hall, 2008): calories out are the calculator's maintenance, plus that day's logged exercise when exercise is added to the goal. The 7-day total counts only days with food logged, and not today
+**Energy balance** on Today (Wishnofsky, 1958; Hall, 2008): calories out are the calculator's maintenance, plus that day's logged exercise when exercise is added to the goal. The 7-day and since-you-started totals count only days with food logged, and not today. With an activity level (e.g. lightly active), your usual steps and exercise are already in the factor, so logged ones aren't added; with the "log it" setting the base is sedentary and each day's logged steps and exercise are added
 
 $$\text{Deficit} = \text{calories out} - \text{eaten}, \qquad \Delta\,\text{weight (kg)} \approx -\frac{\text{Deficit}}{7700}$$
 

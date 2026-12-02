@@ -140,6 +140,8 @@
   .balance-breakdown { margin-top: 4px; font-size: 13px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
   .balance-week { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--separator); font-size: 13px; color: var(--text-secondary); }
   .balance-week strong { font-weight: 700; color: var(--text); }
+  .balance-week + .balance-week { margin-top: 10px; }
+  .balance-scale { flex-basis: 100%; font-size: 12px; color: var(--text-tertiary); }
   .balance-week strong.income-text { color: var(--income); }
   .balance-week strong.expense-text { color: var(--expense); }
   .icon-button {
@@ -865,8 +867,17 @@
    ===================================================================== */
 
 // App version: bump this (and the cache name in sw.js) with every update, and add an entry to VERSION_HISTORY.
-const APP_VERSION = '1.8.0';
+const APP_VERSION = '1.9.0';
 const VERSION_HISTORY = [
+  {
+    version: '1.9.0', date: '2026-12-02', title: 'Energy balance since you started',
+    changes: [
+      'Energy balance adds a "Since you started" total: your deficit or surplus over every logged day since your first food log, what it adds up to in body weight, and what your scale actually did.',
+      'It says how many days you logged out of all days, since unlogged days are left out of the totals.',
+      'The note under Energy balance now says whether your steps and exercise are added (the "log it" setting) or already covered by your activity level.',
+      'Faster day-by-day totals for long histories.'
+    ]
+  },
   {
     version: '1.8.0', date: '2026-12-02', title: 'Goal by target & date',
     changes: [
@@ -2613,19 +2624,19 @@ function buildFoodSectionsHtml() {
  * plus that day's exercise in "log it" mode (the same amount that is added to the goal).
  * Null until the calculator knows sex, birth year, height and a body weight.
  */
-function computeCaloriesOutForDate(dateKey, workoutDaysPerWeek) {
+function computeCaloriesOutForDate(dateKey, workoutDaysPerWeek, dayLookup = null) {
   const profile = appData.settings.profile;
   const metrics = computeBodyMetrics({
     sex: profile.sex,
     age: profile.birthYear ? new Date().getFullYear() - profile.birthYear : null,
     heightCentimeters: appData.settings.heightCentimeters,
-    weightKilograms: getBodyWeightKilogramsOn(dateKey),
+    weightKilograms: dayLookup ? dayLookup.getWeightKilogramsOn(dateKey) : getBodyWeightKilogramsOn(dateKey),
     profile,
     workoutDaysPerWeek,
     exerciseCalorieMode: appData.settings.exerciseCalorieMode
   });
   if (metrics.missing.length) return null;
-  const exerciseCredit = getExerciseCreditForDate(dateKey);
+  const exerciseCredit = getExerciseCreditForDate(dateKey, dayLookup);
   return { maintenanceCalories: metrics.maintenanceCalories, exerciseCredit, total: metrics.maintenanceCalories + exerciseCredit, activityLevel: metrics.activityLevel, weeklyChangeKilograms: metrics.weeklyChangeKilograms };
 }
 
@@ -2638,6 +2649,35 @@ function convertCalorieBalanceToWeight(calorieBalance) {
 function describeCalorieBalanceTone(calorieBalance, weeklyGoal) {
   if (weeklyGoal === 0 || Math.round(calorieBalance) === 0) return '';
   return (calorieBalance > 0) === (weeklyGoal < 0) ? 'income-text' : 'expense-text';
+}
+
+/**
+ * Deficit (positive) or surplus (negative) added up over the days with food logged between two dates.
+ * Today is left out because it isn't over; days without food logged are skipped rather than counted as zero.
+ */
+function sumCalorieBalance(startDateKey, endDateKey, workoutDaysPerWeek, dayLookup = buildDayLookup()) {
+  const todayKey = getTodayKey();
+  const caloriesEatenByDate = new Map();
+  for (const entry of appData.food) {
+    if (entry.date < startDateKey || entry.date > endDateKey || entry.date >= todayKey) continue;
+    caloriesEatenByDate.set(entry.date, (caloriesEatenByDate.get(entry.date) || 0) + entry.calories);
+  }
+  let calorieBalance = 0;
+  let dayCount = 0;
+  for (const [dateKey, caloriesEaten] of caloriesEatenByDate) {
+    const caloriesOut = computeCaloriesOutForDate(dateKey, workoutDaysPerWeek, dayLookup);
+    if (!caloriesOut) continue;
+    calorieBalance += caloriesOut.total - caloriesEaten;
+    dayCount += 1;
+  }
+  return { calorieBalance, dayCount };
+}
+
+/** First and last weigh-in between two dates, to set the estimate beside what the scale says. */
+function findWeightChangeBetween(startDateKey, endDateKey) {
+  const weighIns = sortChronologically(appData.bodyWeights.filter(entry => entry.date >= startDateKey && entry.date <= endDateKey));
+  if (weighIns.length < 2 || weighIns[0].date === weighIns[weighIns.length - 1].date) return null;
+  return { firstEntry: weighIns[0], lastEntry: weighIns[weighIns.length - 1], change: weighIns[weighIns.length - 1].weight - weighIns[0].weight };
 }
 
 function buildEnergyBalanceHtml() {
@@ -2654,21 +2694,35 @@ function buildEnergyBalanceHtml() {
   const dayBalance = caloriesOut.total - caloriesEaten;
   const dayTone = describeCalorieBalanceTone(dayBalance, caloriesOut.weeklyChangeKilograms);
 
-  // Last 7 days up to the selected day: only days with food logged, and not today (it isn't over yet).
-  let weekBalance = 0;
-  let weekDayCount = 0;
-  for (let dayOffset = 0; dayOffset < 7; dayOffset += 1) {
-    const dateKey = addDays(selectedDayKey, -dayOffset);
-    if (dateKey >= todayKey) continue;
-    const foodEntries = getEntriesForDate('food', dateKey);
-    if (!foodEntries.length) continue;
-    const dayCaloriesOut = dateKey === selectedDayKey ? caloriesOut : computeCaloriesOutForDate(dateKey, workoutDaysPerWeek);
-    if (!dayCaloriesOut) continue;
-    weekBalance += dayCaloriesOut.total - sumValues(foodEntries.map(entry => entry.calories));
-    weekDayCount += 1;
-  }
+  // Last 7 days up to the selected day, and everything since the first food log (logged days only, not today).
+  const dayLookup = buildDayLookup();
+  const { calorieBalance: weekBalance, dayCount: weekDayCount } = sumCalorieBalance(addDays(selectedDayKey, -6), selectedDayKey, workoutDaysPerWeek, dayLookup);
+  const firstFoodDateKey = appData.food.reduce((earliest, entry) => (!earliest || entry.date < earliest ? entry.date : earliest), null);
+  const allTime = firstFoodDateKey && firstFoodDateKey < addDays(selectedDayKey, -6)
+    ? sumCalorieBalance(firstFoodDateKey, selectedDayKey, workoutDaysPerWeek, dayLookup)
+    : null;
   const describeBalance = calorieBalance => (Math.round(calorieBalance) >= 0 ? 'deficit' : 'surplus');
-  const weekTone = describeCalorieBalanceTone(weekBalance, caloriesOut.weeklyChangeKilograms);
+  const buildTotalRow = (labelHtml, calorieBalance, extraHtml = '') => {
+    const tone = describeCalorieBalanceTone(calorieBalance, caloriesOut.weeklyChangeKilograms);
+    return `
+      <div class="balance-week">
+        <span>${labelHtml}</span>
+        <strong class="${tone}">${formatNumber(Math.abs(calorieBalance))} kcal ${describeBalance(calorieBalance)} ≈ ${escapeHtml(formatSigned(convertCalorieBalanceToWeight(calorieBalance), 2, ` ${unit}`))}</strong>
+        ${extraHtml}
+      </div>`;
+  };
+  let allTimeHtml = '';
+  if (allTime && allTime.dayCount) {
+    const allTimeEndKey = isToday ? addDays(todayKey, -1) : selectedDayKey;
+    const scaleChange = findWeightChangeBetween(firstFoodDateKey, isToday ? todayKey : selectedDayKey);
+    const scaleHtml = scaleChange
+      ? `<span class="balance-scale">Your scale: ${escapeHtml(formatWeight(scaleChange.firstEntry.weight, 1))} → ${escapeHtml(formatWeight(scaleChange.lastEntry.weight, 1))} (${escapeHtml(formatSigned(scaleChange.change, 1, ` ${unit}`))}) from ${escapeHtml(formatShortDate(scaleChange.firstEntry.date))} to ${escapeHtml(formatShortDate(scaleChange.lastEntry.date))}</span>`
+      : '';
+    const loggedShare = allTime.dayCount / countDaysInclusive(firstFoodDateKey, allTimeEndKey);
+    allTimeHtml = buildTotalRow(
+      `Since you started (${escapeHtml(formatShortDate(firstFoodDateKey))}) · ${pluralize(allTime.dayCount, 'logged day')}${loggedShare < 0.95 ? ` of ${formatNumber(countDaysInclusive(firstFoodDateKey, allTimeEndKey))}` : ''}`,
+      allTime.calorieBalance, scaleHtml);
+  }
   const balanceLabel = calorieBalance => `${describeBalance(calorieBalance) === 'deficit' ? 'Deficit' : 'Surplus'}${isToday ? ' so far' : ''}`;
   const exerciseNote = caloriesOut.exerciseCredit ? ` (incl. ${formatNumber(caloriesOut.exerciseCredit)} exercise)` : '';
   const headlineHtml = dayFoodEntries.length
@@ -2686,12 +2740,11 @@ function buildEnergyBalanceHtml() {
 
   const body = `
     ${headlineHtml}
-    ${weekDayCount ? `
-      <div class="balance-week">
-        <span>${isToday ? 'Last 7 days' : `7 days to ${escapeHtml(formatShortDate(selectedDayKey))}`} · ${pluralize(weekDayCount, 'logged day')}</span>
-        <strong class="${weekTone}">${formatNumber(Math.abs(weekBalance))} kcal ${describeBalance(weekBalance)} ≈ ${escapeHtml(formatSigned(convertCalorieBalanceToWeight(weekBalance), 2, ` ${unit}`))}</strong>
-      </div>` : ''}
-    <p class="hint" style="margin:10px 0 0">Out = maintenance ${formatNumber(caloriesOut.maintenanceCalories)} kcal (BMR × ${caloriesOut.activityLevel.factor}, from the calculator)${caloriesOut.exerciseCredit ? ' + logged exercise' : ''}. About 7,700 kcal ≈ 1 kg ${cite('wishnofsky', 'hall')}; day-to-day scale changes are mostly water.</p>`;
+    ${weekDayCount ? buildTotalRow(`${isToday ? 'Last 7 days' : `7 days to ${escapeHtml(formatShortDate(selectedDayKey))}`} · ${pluralize(weekDayCount, 'logged day')}`, weekBalance) : ''}
+    ${allTimeHtml}
+    <p class="hint" style="margin:10px 0 0">Out = maintenance ${formatNumber(caloriesOut.maintenanceCalories)} kcal (BMR × ${caloriesOut.activityLevel.factor}, from the calculator)${appData.settings.exerciseCalorieMode === 'log'
+      ? ', sedentary base + the steps and exercise you log each day'
+      : `. Your activity level (${escapeHtml(caloriesOut.activityLevel.label.toLowerCase())}) already includes your usual steps and exercise, so logged ones aren't added on top`}. Totals count only days with food logged. About 7,700 kcal ≈ 1 kg ${cite('wishnofsky', 'hall')}; day-to-day scale changes are mostly water.</p>`;
   return buildCard('⚖️ Energy balance', body, 'energy-balance', isToday ? 'today so far' : escapeHtml(formatMediumDate(selectedDayKey)));
 }
 
@@ -4915,9 +4968,8 @@ function getStepsEntry(dateKey) {
 }
 
 /** Net calories from walking: steps × stride → km, × 0.5 kcal per kg per km (ACSM, 2021). Stride ≈ 0.415 × height (men) or 0.413 (women). */
-function estimateStepCalories(stepCount, dateKey) {
+function estimateStepCalories(stepCount, dateKey, weightKilograms = getBodyWeightKilogramsOn(dateKey)) {
   const heightCentimeters = appData.settings.heightCentimeters;
-  const weightKilograms = getBodyWeightKilogramsOn(dateKey);
   if (!stepCount || !heightCentimeters || !weightKilograms) return null;
   const sex = appData.settings.profile.sex;
   const strideFactor = sex === 'male' ? 0.415 : sex === 'female' ? 0.413 : 0.414;
@@ -4926,18 +4978,46 @@ function estimateStepCalories(stepCount, dateKey) {
   return { calories: WALKING_KILOCALORIES_PER_KILOGRAM_PER_KILOMETER * weightKilograms * kilometers, strideMeters, strideFactor, kilometers, weightKilograms };
 }
 
-function getBurnedCaloriesForDate(dateKey) {
-  const workoutCalories = sumValues(getEntriesForDate('workouts', dateKey).map(entry => entry.caloriesBurned || 0));
-  const stepsEntry = getStepsEntry(dateKey);
-  const stepEstimate = stepsEntry ? estimateStepCalories(stepsEntry.steps, dateKey) : null;
+/**
+ * One pass over workouts, steps and weigh-ins, so totals over many days don't rescan every log for each day.
+ * Gives the same answers as getEntriesForDate / getStepsEntry / getBodyWeightKilogramsOn.
+ */
+function buildDayLookup() {
+  const workoutCaloriesByDate = new Map();
+  for (const entry of appData.workouts) workoutCaloriesByDate.set(entry.date, (workoutCaloriesByDate.get(entry.date) || 0) + (entry.caloriesBurned || 0));
+  const stepsEntryByDate = new Map();
+  for (const entry of sortChronologically(appData.steps)) stepsEntryByDate.set(entry.date, entry); // later = most recent wins
+  const sortedWeighIns = sortChronologically(appData.bodyWeights);
+  const getWeightKilogramsOn = dateKey => {
+    // Binary search for the last weigh-in on or before the date; else the latest one; else the calculator's weight.
+    let low = 0;
+    let high = sortedWeighIns.length - 1;
+    let foundIndex = -1;
+    while (low <= high) {
+      const middle = (low + high) >> 1;
+      if (sortedWeighIns[middle].date <= dateKey) { foundIndex = middle; low = middle + 1; } else high = middle - 1;
+    }
+    const weighIn = foundIndex >= 0 ? sortedWeighIns[foundIndex] : sortedWeighIns[sortedWeighIns.length - 1];
+    const weight = weighIn ? weighIn.weight : appData.settings.profile.calculatorWeight;
+    return weight ? toKilograms(weight) : null;
+  };
+  return { workoutCaloriesByDate, stepsEntryByDate, getWeightKilogramsOn };
+}
+
+function getBurnedCaloriesForDate(dateKey, dayLookup = null) {
+  const workoutCalories = dayLookup
+    ? dayLookup.workoutCaloriesByDate.get(dateKey) || 0
+    : sumValues(getEntriesForDate('workouts', dateKey).map(entry => entry.caloriesBurned || 0));
+  const stepsEntry = dayLookup ? dayLookup.stepsEntryByDate.get(dateKey) || null : getStepsEntry(dateKey);
+  const stepEstimate = stepsEntry ? estimateStepCalories(stepsEntry.steps, dateKey, dayLookup ? dayLookup.getWeightKilogramsOn(dateKey) : undefined) : null;
   const stepCalories = stepEstimate ? stepEstimate.calories : 0;
   return { workoutCalories, stepCalories, steps: stepsEntry ? stepsEntry.steps : 0, stepsWithoutEstimate: Boolean(stepsEntry && !stepEstimate), total: workoutCalories + stepCalories };
 }
 
 /** Calories added to a day's goal: only in "log exercise" mode, at 100% or 50%. */
-function getExerciseCreditForDate(dateKey) {
+function getExerciseCreditForDate(dateKey, dayLookup = null) {
   if (appData.settings.exerciseCalorieMode !== 'log') return 0;
-  return Math.round(getBurnedCaloriesForDate(dateKey).total * appData.settings.exerciseCalorieShare);
+  return Math.round(getBurnedCaloriesForDate(dateKey, dayLookup).total * appData.settings.exerciseCalorieShare);
 }
 
 /* ---------- Steps ---------- */

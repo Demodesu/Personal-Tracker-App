@@ -2,6 +2,12 @@
 
 All notable changes to Daily Tracker. The version is also shown at the bottom of the app (tap it for "What's new").
 
+## 1.9.0 · 2026-12-02 · Energy balance since you started
+- Energy balance adds a "Since you started" total: your deficit or surplus over every logged day since your first food log, what it adds up to in body weight, and what your scale actually did.
+- It says how many days you logged out of all days, since unlogged days are left out of the totals.
+- The note under Energy balance now says whether your steps and exercise are added (the "log it" setting) or already covered by your activity level.
+- Faster day-by-day totals for long histories.
+
 ## 1.8.0 · 2026-12-02 · Goal by target & date
 - Calculator goal: a slider for any weekly pace, instead of a few fixed steps.
 - Or set a target body fat % (or weight) and a date: the app works out the target weight (keeping your lean mass), the weekly pace you need and your calories.
