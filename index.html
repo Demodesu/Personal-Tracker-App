@@ -130,6 +130,17 @@
   .goal-slider-scale { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; color: var(--text-tertiary); }
   .goal-summary { margin-top: 8px; font-size: 13px; line-height: 1.45; color: var(--text-secondary); display: flex; flex-direction: column; gap: 4px; }
   .goal-summary strong { color: var(--text); }
+  .suggest-wrap { position: relative; }
+  .suggest-list { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 20; max-height: 300px; overflow-y: auto; padding: 6px;
+    border-radius: 16px; background: var(--surface); border: 1px solid var(--separator); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18); }
+  .suggest-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border: 0; border-radius: 12px; background: transparent; color: var(--text); text-align: left; cursor: pointer; }
+  .suggest-item:active, .suggest-item.highlighted { background: var(--surface-muted); }
+  .suggest-icon { font-size: 18px; flex: none; }
+  .suggest-text { display: flex; flex-direction: column; min-width: 0; }
+  .suggest-text strong { font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .suggest-text small { font-size: 12px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rename-link { align-self: flex-start; margin-top: 2px; font-size: 13px; }
+  .records-sheet-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: -8px; font-size: 13px; }
   .page-tip { display: flex; gap: 8px; align-items: flex-start; margin: -6px 0 14px; padding: 10px 6px 10px 14px; border-radius: 16px; background: color-mix(in srgb, var(--view-accent) 10%, var(--surface)); }
   .page-tip p { margin: 0; flex: 1; font-size: 13px; line-height: 1.45; color: var(--text-secondary); }
   .page-tip-close { flex: none; width: 28px; height: 28px; border: 0; border-radius: 50%; background: transparent; color: var(--text-tertiary); font-size: 20px; line-height: 1; cursor: pointer; }
@@ -867,8 +878,17 @@
    ===================================================================== */
 
 // App version: bump this (and the cache name in sw.js) with every update, and add an entry to VERSION_HISTORY.
-const APP_VERSION = '1.9.0';
+const APP_VERSION = '1.10.0';
 const VERSION_HISTORY = [
+  {
+    version: '1.10.0', date: '2026-12-04', title: 'Exercise dropdown & rename',
+    changes: [
+      'Typing an exercise name shows a dropdown: your own exercises first (with your last session), then common exercises. Picking one fills in your last sets, reps and weight.',
+      'Rename an exercise everywhere (from its PR page, or "Rename everywhere" when editing an entry). Renaming to a name you already use merges the two, and Undo puts it back.',
+      'PRs stay PRs: a lighter session (deload, injury) is no longer shown as a drop. Progress is your best compared with your first, and Today only calls out going up.',
+      'Better muscle-group guesses for common exercises (e.g. rear delt fly is Shoulders).'
+    ]
+  },
   {
     version: '1.9.0', date: '2026-12-02', title: 'Energy balance since you started',
     changes: [
@@ -1018,6 +1038,18 @@ const MUSCLE_GROUP_KEYWORDS = [
   ['Arms', ['curl', 'tricep', 'bicep', 'skull', 'hammer', 'pushdown', 'extension', 'forearm']],
   ['Back', ['row', 'pull-up', 'pullup', 'pull up', 'chin', 'lat ', 'lats', 'pulldown', 'deadlift', 'back', 'shrug']]
 ];
+/** Suggested in the exercise dropdown until you've logged them yourself; the muscle group here beats the keyword guess. */
+const COMMON_EXERCISES = [
+  ['Bench press', 'Chest'], ['Incline bench press', 'Chest'], ['Dumbbell bench press', 'Chest'], ['Chest fly', 'Chest'], ['Push-up', 'Chest'], ['Dips', 'Chest'],
+  ['Squat', 'Legs'], ['Front squat', 'Legs'], ['Leg press', 'Legs'], ['Romanian deadlift', 'Legs'], ['Lunge', 'Legs'], ['Bulgarian split squat', 'Legs'],
+  ['Leg extension', 'Legs'], ['Leg curl', 'Legs'], ['Calf raise', 'Legs'], ['Hip thrust', 'Legs'],
+  ['Deadlift', 'Back'], ['Pull-up', 'Back'], ['Chin-up', 'Back'], ['Lat pulldown', 'Back'], ['Barbell row', 'Back'], ['Dumbbell row', 'Back'],
+  ['Seated cable row', 'Back'], ['Shrug', 'Back'],
+  ['Overhead press', 'Shoulders'], ['Dumbbell shoulder press', 'Shoulders'], ['Lateral raise', 'Shoulders'], ['Rear delt fly', 'Shoulders'], ['Face pull', 'Shoulders'],
+  ['Bicep curl', 'Arms'], ['Hammer curl', 'Arms'], ['Tricep pushdown', 'Arms'], ['Skull crusher', 'Arms'], ['Overhead tricep extension', 'Arms'],
+  ['Plank', 'Core'], ['Crunch', 'Core'], ['Hanging leg raise', 'Core'], ['Russian twist', 'Core'], ['Ab wheel rollout', 'Core'],
+  ['Running', 'Cardio'], ['Walking', 'Cardio'], ['Cycling', 'Cardio'], ['Swimming', 'Cardio'], ['Rowing machine', 'Cardio'], ['Elliptical', 'Cardio'], ['Jump rope', 'Cardio'], ['Stair climber', 'Cardio']
+].map(([exerciseName, muscleGroup]) => ({ exerciseName, muscleGroup }));
 const ACCOUNTS = [{ name: 'Cash', icon: '💵' }, { name: 'Card', icon: '💳' }, { name: 'Bank', icon: '🏦' }];
 const DEFAULT_CATEGORY_ICON = '🏷️';
 const SAVE_METHODS = ['file', 'download', 'share', 'copy'];
@@ -1758,6 +1790,8 @@ function findCategoryIcon(categoryName, moneyType) {
 }
 
 function guessMuscleGroup(exerciseName) {
+  const commonExercise = COMMON_EXERCISES.find(exercise => exercise.exerciseName.toLowerCase() === String(exerciseName).trim().toLowerCase());
+  if (commonExercise) return commonExercise.muscleGroup;
   const lowercaseName = ` ${String(exerciseName).toLowerCase()} `;
   for (const [groupName, keywords] of MUSCLE_GROUP_KEYWORDS) {
     if (keywords.some(keyword => lowercaseName.includes(keyword))) return groupName;
@@ -3171,7 +3205,8 @@ function buildExerciseSectionHtml() {
     const previousEntry = historyIndex.previousEntryById.get(entry.id);
     const isPersonalRecord = historyIndex.personalRecordIds.has(entry.id);
     let comparisonText = '';
-    if (previousEntry && previousEntry.weight !== null && entry.weight !== null && previousEntry.weight !== entry.weight) {
+    // Only progress is called out; a lighter day (deload, injury) isn't flagged as a drop.
+    if (previousEntry && previousEntry.weight !== null && entry.weight !== null && entry.weight > previousEntry.weight) {
       comparisonText = `${formatSigned(entry.weight - previousEntry.weight, 2, ` ${appData.settings.weightUnit}`)} vs last`;
     }
     const detailParts = [entry.muscleGroup, describeWorkoutVolume(entry), entry.caloriesBurned ? `${formatNumber(entry.caloriesBurned)} kcal` : '', comparisonText, entry.notes].filter(Boolean);
@@ -3308,6 +3343,112 @@ function openQuickAddSheet() {
   });
 }
 
+/**
+ * Exercise names for the dropdown: your own exercises first, then common ones you haven't logged yet.
+ * Every typed word must appear in the name; names that start with what you typed come first.
+ * With nothing typed: your most recent exercises (or common ones if you have none).
+ */
+function findExerciseSuggestions(typedText, excludedEntryId = null, limit = 8) {
+  const ownExercises = [...buildWorkoutHistoryIndex().entriesByExercise.values()]
+    .map(exerciseEntries => exerciseEntries.filter(entry => entry.id !== excludedEntryId))
+    .filter(exerciseEntries => exerciseEntries.length)
+    .map(exerciseEntries => {
+      const lastEntry = exerciseEntries[exerciseEntries.length - 1];
+      return { exerciseName: lastEntry.exerciseName, muscleGroup: lastEntry.muscleGroup, sessionCount: exerciseEntries.length, lastEntry };
+    });
+  const ownKeys = new Set(ownExercises.map(suggestion => normalizeExerciseKey(suggestion.exerciseName)));
+  const commonExercises = COMMON_EXERCISES
+    .filter(exercise => !ownKeys.has(normalizeExerciseKey(exercise.exerciseName)))
+    .map(exercise => ({ ...exercise, sessionCount: 0, lastEntry: null }));
+  const terms = normalizeSearchText(typedText.trim()).split(/\s+/).filter(Boolean);
+  if (!terms.length) {
+    const recentOwn = ownExercises.sort((first, second) => compareByDateThenCreated(second.lastEntry, first.lastEntry));
+    return (recentOwn.length ? recentOwn : commonExercises).slice(0, 6);
+  }
+  const startsWithTyped = suggestion => normalizeSearchText(suggestion.exerciseName).startsWith(terms[0]);
+  const matches = suggestion => terms.every(term => normalizeSearchText(suggestion.exerciseName).includes(term));
+  const rank = (first, second) => Number(startsWithTyped(second)) - Number(startsWithTyped(first))
+    || second.sessionCount - first.sessionCount
+    || first.exerciseName.localeCompare(second.exerciseName);
+  return [...ownExercises.filter(matches).sort(rank), ...commonExercises.filter(matches).sort(rank)].slice(0, limit);
+}
+
+/** Renames every entry of an exercise (and its saved routines). Merges into an exercise that already has the new name. Returns an undo function. */
+function renameExercise(exerciseKey, newName) {
+  const changedEntries = [];
+  for (const entry of appData.workouts) {
+    if (normalizeExerciseKey(entry.exerciseName) !== exerciseKey) continue;
+    changedEntries.push({ item: entry, previousName: entry.exerciseName });
+    entry.exerciseName = newName;
+  }
+  for (const routine of appData.settings.savedRoutines) {
+    for (const exercise of routine.exercises) {
+      if (normalizeExerciseKey(exercise.exerciseName) !== exerciseKey) continue;
+      changedEntries.push({ item: exercise, previousName: exercise.exerciseName });
+      exercise.exerciseName = newName;
+    }
+  }
+  if (statsSelectedExercise === exerciseKey) statsSelectedExercise = normalizeExerciseKey(newName);
+  saveData();
+  return () => {
+    for (const { item, previousName } of changedEntries) item.exerciseName = previousName;
+    if (statsSelectedExercise === normalizeExerciseKey(newName)) statsSelectedExercise = exerciseKey;
+    saveData();
+  };
+}
+
+function openRenameExerciseSheet(exerciseKey) {
+  const exerciseEntries = appData.workouts.filter(entry => normalizeExerciseKey(entry.exerciseName) === exerciseKey);
+  if (!exerciseEntries.length) return;
+  const currentName = findMostRecent(exerciseEntries, () => true).exerciseName;
+  const routineCount = appData.settings.savedRoutines.filter(routine => routine.exercises.some(exercise => normalizeExerciseKey(exercise.exerciseName) === exerciseKey)).length;
+  const html = `
+    <form class="sheet-form" novalidate>
+      ${buildSheetHeader('Rename exercise')}
+      <div class="sheet-body">
+        <div class="field">
+          <label class="field-label" for="renameExerciseInput">New name for “${escapeHtml(currentName)}”</label>
+          <input class="input" id="renameExerciseInput" name="newName" maxlength="80" autocomplete="off" value="${escapeHtml(currentName)}">
+        </div>
+        <p class="hint">Renames all ${pluralize(exerciseEntries.length, 'entry', 'entries')}${routineCount ? ` and ${pluralize(routineCount, 'saved routine')}` : ''}. Your PRs and history stay with the exercise.</p>
+        <div class="history-panel" data-merge-note hidden></div>
+      </div>
+      <div class="sheet-footer"><button type="submit" class="primary-button" data-rename-submit>Rename</button></div>
+    </form>`;
+  openSheet(html, sheetElement => {
+    sheet.style.setProperty('--sheet-accent', 'var(--workout)');
+    sheet.style.setProperty('--view-accent', 'var(--workout)');
+    const form = sheetElement.querySelector('form');
+    const nameInput = form.elements.newName;
+    const mergeNote = form.querySelector('[data-merge-note]');
+    const submitButton = form.querySelector('[data-rename-submit]');
+    const updateMergeNote = () => {
+      const newKey = normalizeExerciseKey(nameInput.value);
+      const otherEntries = newKey && newKey !== exerciseKey ? appData.workouts.filter(entry => normalizeExerciseKey(entry.exerciseName) === newKey) : [];
+      mergeNote.hidden = !otherEntries.length;
+      if (otherEntries.length) {
+        const otherName = findMostRecent(otherEntries, () => true).exerciseName;
+        mergeNote.innerHTML = `<strong>“${escapeHtml(otherName)}”</strong> already has ${pluralize(otherEntries.length, 'entry', 'entries')}. They'll become one exercise, and PRs are worked out across both.`;
+      }
+      submitButton.textContent = otherEntries.length ? 'Merge' : 'Rename';
+      submitButton.disabled = !newKey;
+    };
+    nameInput.addEventListener('input', updateMergeNote);
+    updateMergeNote();
+    requestAnimationFrame(() => { nameInput.focus(); nameInput.select(); });
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const newName = nameInput.value.trim().replace(/\s+/g, ' ');
+      if (!newName) { nameInput.classList.add('invalid'); return; }
+      if (newName === currentName) { openExerciseRecordsSheet(exerciseKey); return; }
+      const undoRename = renameExercise(exerciseKey, newName);
+      renderActiveView();
+      openExerciseRecordsSheet(normalizeExerciseKey(newName));
+      showToast(`Renamed to ${newName}`, { label: 'Undo', onClick: () => { undoRename(); closeSheet(); renderActiveView(); } });
+    });
+  });
+}
+
 function openWorkoutSheet(entryId = null, presetExerciseName = '') {
   const existingEntry = entryId ? findEntry('workouts', entryId) : null;
   const isEditing = Boolean(existingEntry);
@@ -3318,10 +3459,15 @@ function openWorkoutSheet(entryId = null, presetExerciseName = '') {
     <form class="sheet-form" novalidate>
       ${buildSheetHeader(isEditing ? 'Edit exercise' : 'Add exercise')}
       <div class="sheet-body">
-        <label class="field">
-          <span class="field-label">Workout / exercise name</span>
-          <input class="input" name="exerciseName" maxlength="80" placeholder="e.g. Bench press, Squat, Running" autocomplete="off" value="${escapeHtml(existingEntry ? existingEntry.exerciseName : presetExerciseName)}">
-        </label>
+        <div class="field">
+          <label class="field-label" for="exerciseNameInput">Workout / exercise name</label>
+          <div class="suggest-wrap">
+            <input class="input" id="exerciseNameInput" name="exerciseName" maxlength="80" placeholder="e.g. Bench press, Squat, Running" autocomplete="off" autocorrect="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="exerciseSuggestions" value="${escapeHtml(existingEntry ? existingEntry.exerciseName : presetExerciseName)}">
+            <div class="suggest-list" id="exerciseSuggestions" role="listbox" data-exercise-suggestions hidden></div>
+          </div>
+          ${isEditing && appData.workouts.filter(entry => normalizeExerciseKey(entry.exerciseName) === normalizeExerciseKey(existingEntry.exerciseName)).length > 1
+            ? `<button type="button" class="link-button rename-link" data-rename-everywhere>✏️ Rename “${escapeHtml(existingEntry.exerciseName)}” everywhere</button>` : ''}
+        </div>
         ${recentExercises.length && !isEditing ? `<div class="chip-row scroll-row">${recentExercises.map(exerciseName =>
           `<button type="button" class="chip" data-exercise-name="${escapeHtml(exerciseName)}">${escapeHtml(exerciseName)}</button>`).join('')}</div>` : ''}
         <div class="history-panel" data-history-panel hidden></div>
@@ -3530,16 +3676,89 @@ function openWorkoutSheet(entryId = null, presetExerciseName = '') {
     };
     formElements.exerciseName.addEventListener('change', () => updateHistoryPanel(true));
     formElements.exerciseName.addEventListener('input', () => updateHistoryPanel(false));
-    for (const chip of form.querySelectorAll('[data-exercise-name]')) {
-      chip.addEventListener('click', () => {
-        formElements.exerciseName.value = chip.dataset.exerciseName;
+    /** Picking a name (chip or dropdown): when adding, clear the numbers so your last session for it fills them in. */
+    const pickExerciseName = exerciseName => {
+      formElements.exerciseName.value = exerciseName;
+      if (!isEditing) {
         formElements.sets.value = '';
         formElements.reps.value = '';
         formElements.weight.value = '';
-        for (const otherChip of form.querySelectorAll('[data-exercise-name]')) otherChip.classList.toggle('selected', otherChip === chip);
-        updateHistoryPanel(true);
-      });
+      }
+      for (const chip of form.querySelectorAll('[data-exercise-name]')) chip.classList.toggle('selected', chip.dataset.exerciseName === exerciseName);
+      updateHistoryPanel(true);
+    };
+    for (const chip of form.querySelectorAll('[data-exercise-name]')) {
+      chip.addEventListener('click', () => pickExerciseName(chip.dataset.exerciseName));
     }
+
+    // Dropdown of matching exercises while typing.
+    const suggestionList = form.querySelector('[data-exercise-suggestions]');
+    let shownSuggestions = [];
+    let highlightedIndex = -1;
+    const hideSuggestions = () => {
+      suggestionList.hidden = true;
+      formElements.exerciseName.setAttribute('aria-expanded', 'false');
+      highlightedIndex = -1;
+    };
+    const showSuggestions = () => {
+      const typedText = formElements.exerciseName.value;
+      shownSuggestions = findExerciseSuggestions(typedText, existingEntry ? existingEntry.id : null);
+      // Nothing to offer, or exactly the one name already typed: keep it out of the way.
+      if (!shownSuggestions.length || (shownSuggestions.length === 1 && normalizeExerciseKey(shownSuggestions[0].exerciseName) === normalizeExerciseKey(typedText))) {
+        hideSuggestions();
+        return;
+      }
+      highlightedIndex = -1;
+      suggestionList.innerHTML = shownSuggestions.map((suggestion, suggestionIndex) => {
+        const detail = suggestion.lastEntry
+          ? [pluralize(suggestion.sessionCount, 'time'), `last ${formatShortDate(suggestion.lastEntry.date)}`, [describeWorkoutVolume(suggestion.lastEntry), suggestion.lastEntry.weight !== null ? `@ ${formatWeight(suggestion.lastEntry.weight, 2)}` : ''].filter(Boolean).join(' ')].filter(Boolean).join(' · ')
+          : `${suggestion.muscleGroup} · common exercise`;
+        return `
+          <button type="button" class="suggest-item" role="option" id="exerciseSuggestion${suggestionIndex}" data-suggestion-index="${suggestionIndex}">
+            <span class="suggest-icon">${findMuscleGroupIcon(suggestion.muscleGroup)}</span>
+            <span class="suggest-text"><strong>${escapeHtml(suggestion.exerciseName)}</strong><small>${escapeHtml(detail)}</small></span>
+          </button>`;
+      }).join('');
+      suggestionList.hidden = false;
+      formElements.exerciseName.setAttribute('aria-expanded', 'true');
+    };
+    const highlightSuggestion = suggestionIndex => {
+      highlightedIndex = suggestionIndex;
+      for (const item of suggestionList.querySelectorAll('.suggest-item')) item.classList.toggle('highlighted', Number(item.dataset.suggestionIndex) === suggestionIndex);
+      formElements.exerciseName.setAttribute('aria-activedescendant', suggestionIndex >= 0 ? `exerciseSuggestion${suggestionIndex}` : '');
+    };
+    // Keep the keyboard's focus on the name box while tapping a suggestion, then pick it.
+    suggestionList.addEventListener('pointerdown', event => event.preventDefault());
+    suggestionList.addEventListener('mousedown', event => event.preventDefault());
+    suggestionList.addEventListener('click', event => {
+      const item = event.target.closest('[data-suggestion-index]');
+      if (!item) return;
+      const suggestion = shownSuggestions[Number(item.dataset.suggestionIndex)];
+      hideSuggestions();
+      pickExerciseName(suggestion.exerciseName);
+      formElements.exerciseName.blur(); // closes the phone keyboard so the filled-in sets and weight are visible
+    });
+    formElements.exerciseName.addEventListener('input', showSuggestions);
+    formElements.exerciseName.addEventListener('focus', showSuggestions);
+    formElements.exerciseName.addEventListener('blur', () => setTimeout(hideSuggestions, 120));
+    formElements.exerciseName.addEventListener('keydown', event => {
+      if (suggestionList.hidden) return;
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        const step = event.key === 'ArrowDown' ? 1 : -1;
+        highlightSuggestion((highlightedIndex + step + shownSuggestions.length) % shownSuggestions.length);
+      } else if (event.key === 'Enter' && highlightedIndex >= 0) {
+        event.preventDefault();
+        const suggestion = shownSuggestions[highlightedIndex];
+        hideSuggestions();
+        pickExerciseName(suggestion.exerciseName);
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        hideSuggestions();
+      }
+    });
+    const renameEverywhereButton = form.querySelector('[data-rename-everywhere]');
+    if (renameEverywhereButton) renameEverywhereButton.addEventListener('click', () => openRenameExerciseSheet(normalizeExerciseKey(existingEntry.exerciseName)));
     updateHistoryPanel(Boolean(presetExerciseName && !isEditing));
     autoPickStrengthActivity();
     updateBurnEstimate();
@@ -5955,13 +6174,12 @@ function computeExerciseRecords(exerciseEntries) {
     firstDate: exerciseEntries[0].date,
     lastDate: latestEntry.date,
     bestWeight: null, bestOneRepMax: null, bestVolume: null, bestBodyweightReps: null,
-    repMaxes: new Map(), timeline: [], firstWeight: null, latestWeight: null
+    repMaxes: new Map(), timeline: [], firstWeight: null
   };
   for (const entry of exerciseEntries) {
     const hasWeight = entry.weight !== null && entry.weight > 0;
     if (hasWeight) {
       if (records.firstWeight === null) records.firstWeight = entry.weight;
-      records.latestWeight = entry.weight;
       if (!records.bestWeight || entry.weight > records.bestWeight.value) {
         records.timeline.push({ date: entry.date, weight: entry.weight, reps: entry.reps, improvement: records.bestWeight ? entry.weight - records.bestWeight.value : null, entryId: entry.id });
         records.bestWeight = { value: entry.weight, date: entry.date, reps: entry.reps };
@@ -6006,11 +6224,12 @@ function sortAndFilterRecords(allRecords) {
   return filtered;
 }
 
-function describeChangeSinceStart(records) {
-  if (records.firstWeight === null || records.latestWeight === null || records.sessionCount < 2) return { text: '—', tone: '' };
-  const change = records.latestWeight - records.firstWeight;
-  if (Math.abs(change) < 0.001) return { text: '±0', tone: '' };
-  return { text: `${formatSigned(change, 2)} (${formatSigned((change / records.firstWeight) * 100, 0, '%')})`, tone: change > 0 ? 'income-text' : 'expense-text' };
+/** How much your heaviest set has gone up since your first set. A lighter session never lowers it. */
+function describePrGain(records) {
+  if (records.firstWeight === null || !records.bestWeight || records.sessionCount < 2) return null;
+  const gain = records.bestWeight.value - records.firstWeight;
+  if (gain < 0.001) return null;
+  return `${formatSigned(gain, 2, ` ${appData.settings.weightUnit}`)} (${formatSigned((gain / records.firstWeight) * 100, 0, '%')}) since your first set`;
 }
 
 function buildRecordsTableHtml(records) {
@@ -6021,21 +6240,21 @@ function buildRecordsTableHtml(records) {
       <table class="table records-table">
         <thead><tr><th>Exercise</th><th>Heaviest</th><th>Est. 1RM</th></tr></thead>
         <tbody>${records.map(exerciseRecords => {
-          const change = describeChangeSinceStart(exerciseRecords);
+          const prGain = describePrGain(exerciseRecords);
           const isRecentPr = exerciseRecords.lastPrDate && exerciseRecords.lastPrDate >= addDays(getTodayKey(), -13) && exerciseRecords.timeline.length > 1;
           const bestCell = exerciseRecords.isBodyweightOnly
             ? `<strong>${formatNumber(exerciseRecords.bestBodyweightReps.value)} reps</strong><small>${escapeHtml(formatShortDate(exerciseRecords.bestBodyweightReps.date))}</small>`
             : `<strong>${escapeHtml(formatNumber(exerciseRecords.bestWeight.value, 2))}${exerciseRecords.bestWeight.reps ? ` × ${formatNumber(exerciseRecords.bestWeight.reps)}` : ''}</strong><small>${escapeHtml(formatShortDate(exerciseRecords.bestWeight.date))}</small>`;
           return `
             <tr class="records-row" data-action="open-exercise-records" data-value="${escapeHtml(exerciseRecords.exerciseKey)}">
-              <td><span class="records-name">${findMuscleGroupIcon(exerciseRecords.muscleGroup)} ${escapeHtml(exerciseRecords.exerciseName)}${isRecentPr ? ' <span class="badge">🏆 new</span>' : ''}</span><small>${pluralize(exerciseRecords.sessionCount, 'session')} · last ${escapeHtml(formatShortDate(exerciseRecords.lastDate))}</small>${change.text === '—' ? '' : `<small class="${change.tone}">${escapeHtml(change.text)} since start</small>`}</td>
+              <td><span class="records-name">${findMuscleGroupIcon(exerciseRecords.muscleGroup)} ${escapeHtml(exerciseRecords.exerciseName)}${isRecentPr ? ' <span class="badge">🏆 new</span>' : ''}</span><small>${pluralize(exerciseRecords.sessionCount, 'session')} · last ${escapeHtml(formatShortDate(exerciseRecords.lastDate))}</small>${prGain ? `<small class="income-text">${escapeHtml(prGain)}</small>` : ''}</td>
               <td>${bestCell}</td>
               <td>${exerciseRecords.bestOneRepMax ? `<strong>${escapeHtml(formatNumber(exerciseRecords.bestOneRepMax.value, 1))}</strong><small>${escapeHtml(formatShortDate(exerciseRecords.bestOneRepMax.date))}</small>` : '—'}</td>
             </tr>`;
         }).join('')}</tbody>
       </table>
     </div>
-    <p class="hint" style="margin-top:8px">Weights in ${escapeHtml(unit)}. Heaviest = weight × reps of your heaviest set. Since start = your latest weight compared with your first. Est. 1RM = estimated one-rep max for sets of up to 12 reps ${cite('epley')}. Tap an exercise for rep maxes and its PR history.</p>`;
+    <p class="hint" style="margin-top:8px">Weights in ${escapeHtml(unit)}. Heaviest = weight × reps of your heaviest set; a lighter day never lowers it. The green line is how far your heaviest set is above your first. Est. 1RM = estimated one-rep max for sets of up to 12 reps ${cite('epley')}. Tap an exercise for rep maxes and its PR history.</p>`;
 }
 
 function renderRecordsView() {
@@ -6125,7 +6344,7 @@ function openExerciseRecordsSheet(exerciseKey) {
     <div class="sheet-form">
       ${buildSheetHeader(records.exerciseName)}
       <div class="sheet-body">
-        <div class="muted" style="font-size:13px; margin-top:-8px">${findMuscleGroupIcon(records.muscleGroup)} ${escapeHtml(records.muscleGroup)}</div>
+        <div class="records-sheet-meta"><span class="muted">${findMuscleGroupIcon(records.muscleGroup)} ${escapeHtml(records.muscleGroup)}</span><button type="button" class="link-button" data-rename-exercise>✏️ Rename</button></div>
         ${buildStatTiles(tiles)}
         ${repMaxRows ? `
           <div class="field">
@@ -6167,6 +6386,7 @@ function openExerciseRecordsSheet(exerciseKey) {
     sheet.style.setProperty('--view-accent', 'var(--workout)');
     hydrateLineCharts(sheetElement);
     sheetElement.querySelector('[data-log-exercise]').addEventListener('click', () => openWorkoutSheet(null, records.exerciseName));
+    sheetElement.querySelector('[data-rename-exercise]').addEventListener('click', () => openRenameExerciseSheet(exerciseKey));
   });
 }
 
@@ -6602,14 +6822,14 @@ function buildWorkoutAnalysis(period) {
   for (const entry of sortChronologically(entries)) {
     const exerciseKey = normalizeExerciseKey(entry.exerciseName);
     const summary = exerciseSummaries.get(exerciseKey) || {
-      exerciseName: entry.exerciseName, sessions: 0, sets: 0, volume: 0, bestWeight: null, bestOneRepMax: null, firstWeight: null, lastWeight: null,
-      firstStrength: null, lastStrength: null, strengthIsEstimate: true
+      exerciseName: entry.exerciseName, sessions: 0, sets: 0, volume: 0, bestWeight: null, bestOneRepMax: null, firstWeight: null,
+      firstStrength: null, bestStrength: null, strengthIsEstimate: true
     };
     // Estimated 1RM accounts for reps changing too (5 × 60 kg → 8 × 60 kg is progress); fall back to the weight itself.
     const strength = estimateOneRepMax(entry.weight, entry.reps) ?? entry.weight;
     if (strength !== null) {
       if (summary.firstStrength === null) summary.firstStrength = strength;
-      summary.lastStrength = strength;
+      summary.bestStrength = summary.bestStrength === null ? strength : Math.max(summary.bestStrength, strength);
       if (estimateOneRepMax(entry.weight, entry.reps) === null) summary.strengthIsEstimate = false;
     }
     summary.sessions += 1;
@@ -6618,7 +6838,6 @@ function buildWorkoutAnalysis(period) {
     if (entry.weight !== null) {
       summary.bestWeight = summary.bestWeight === null ? entry.weight : Math.max(summary.bestWeight, entry.weight);
       if (summary.firstWeight === null) summary.firstWeight = entry.weight;
-      summary.lastWeight = entry.weight;
     }
     const oneRepMax = estimateOneRepMax(entry.weight, entry.reps);
     if (oneRepMax !== null) summary.bestOneRepMax = summary.bestOneRepMax === null ? oneRepMax : Math.max(summary.bestOneRepMax, oneRepMax);
@@ -6627,19 +6846,20 @@ function buildWorkoutAnalysis(period) {
   const sortedSummaries = [...exerciseSummaries.values()].sort((firstSummary, secondSummary) => secondSummary.sessions - firstSummary.sessions || secondSummary.volume - firstSummary.volume);
   const exerciseTable = `
     <div class="table-scroll"><table class="table">
-      <thead><tr><th>Exercise</th><th>Times</th><th>Best</th><th>1RM*</th><th>Change</th></tr></thead>
+      <thead><tr><th>Exercise</th><th>Times</th><th>Best</th><th>1RM*</th><th>PR gain</th></tr></thead>
       <tbody>${sortedSummaries.map(summary => {
-        const change = summary.firstWeight !== null && summary.lastWeight !== null && summary.sessions > 1 ? summary.lastWeight - summary.firstWeight : null;
+        // Heaviest minus first set in this period: a lighter session (deload, injury) doesn't count against you.
+        const prGain = summary.firstWeight !== null && summary.bestWeight !== null && summary.sessions > 1 ? summary.bestWeight - summary.firstWeight : null;
         return `<tr>
           <td>${escapeHtml(summary.exerciseName)}</td>
           <td>${summary.sessions}</td>
           <td>${summary.bestWeight !== null ? escapeHtml(formatNumber(summary.bestWeight, 2)) : '—'}</td>
           <td>${summary.bestOneRepMax !== null ? escapeHtml(formatNumber(summary.bestOneRepMax, 1)) : '—'}</td>
-          <td class="${change > 0 ? 'income-text' : change < 0 ? 'expense-text' : ''}">${change === null ? '—' : escapeHtml(formatSigned(change, 2))}</td>
+          <td class="${prGain > 0 ? 'income-text' : ''}">${prGain > 0 ? escapeHtml(formatSigned(prGain, 2)) : '—'}</td>
         </tr>`;
       }).join('')}</tbody>
     </table></div>
-    <p class="hint" style="margin-top:8px">Weights in ${escapeHtml(unit)}. *1RM = estimated one-rep max for sets of up to 12 reps ${cite('epley')}:</p>
+    <p class="hint" style="margin-top:8px">Weights in ${escapeHtml(unit)}. PR gain = heaviest set minus your first set in this period. *1RM = estimated one-rep max for sets of up to 12 reps ${cite('epley')}:</p>
     <div class="formula">${FORMULAS.epley}</div>
     <p class="hint">W = weight lifted; reps = repetitions in the set.</p>`;
 
@@ -6669,21 +6889,21 @@ function buildWorkoutAnalysis(period) {
     const useOneRepMax = oneRepMaxPoints.length >= Math.max(1, weightPoints.length * 0.6);
     const progressPoints = useOneRepMax ? oneRepMaxPoints : weightPoints;
     const firstWeight = progressPoints[0].value;
-    const latestWeight = progressPoints[progressPoints.length - 1].value;
+    const bestProgressPoint = progressPoints.reduce((best, point) => (point.value > best.value ? point : best));
     const bestWeight = Math.max(...weightPoints.map(point => point.value));
-    const progressSlopePerDay = progressPoints.length >= 4 ? computeTrendSlopePerDay(progressPoints) : null;
+    const selectedRecords = computeExerciseRecords(selectedEntries);
+    const prCount = Math.max(0, selectedRecords.timeline.length - 1);
+    const progressGain = bestProgressPoint.value - firstWeight;
     const chips = exercisesWithWeight.slice(0, 20).map(([exerciseKey, exerciseEntries]) =>
       `<button type="button" class="chip ${exerciseKey === statsSelectedExercise ? 'selected' : ''}" data-action="stats-exercise" data-value="${escapeHtml(exerciseKey)}">${escapeHtml(exerciseEntries[exerciseEntries.length - 1].exerciseName)}</button>`).join('');
     progressCard = buildCard('Strength progress', `
       <div class="chip-row scroll-row" style="margin-bottom:12px">${chips}</div>
       ${buildStatTiles([
         { label: useOneRepMax ? 'Est. 1RM at start' : 'Started at', value: formatWeight(firstWeight, 1), detailHtml: escapeHtml(formatMediumDate(progressPoints[0].dateKey)) },
-        { label: useOneRepMax ? 'Est. 1RM now' : 'Latest', value: formatWeight(latestWeight, 1), detailHtml: `<span class="delta ${latestWeight > firstWeight ? 'good' : latestWeight < firstWeight ? 'bad' : 'neutral'}">${escapeHtml(formatSigned(latestWeight - firstWeight, 1, ` ${unit}`))} (${escapeHtml(formatSigned(((latestWeight - firstWeight) / firstWeight) * 100, 0, '%'))})</span>` },
+        { label: useOneRepMax ? 'Best est. 1RM' : 'Best', value: formatWeight(bestProgressPoint.value, 1), detailHtml: progressGain > 0.001 ? `<span class="delta good">${escapeHtml(formatSigned(progressGain, 1, ` ${unit}`))} (${escapeHtml(formatSigned((progressGain / firstWeight) * 100, 0, '%'))})</span>` : escapeHtml(formatMediumDate(bestProgressPoint.dateKey)) },
         { label: 'Heaviest set', value: formatWeight(bestWeight, 2) },
-        progressSlopePerDay !== null
-          ? { label: 'Trend', value: `${formatSigned(progressSlopePerDay * 30.44, 1, ` ${unit}`)}/mo`, detailHtml: escapeHtml(progressSlopePerDay > 0.005 ? 'getting stronger' : progressSlopePerDay < -0.005 ? 'going down' : 'holding steady') }
-          : null
-      ].filter(Boolean))}
+        { label: 'PRs set', value: formatNumber(prCount), detailHtml: escapeHtml(prCount && selectedRecords.lastPrDate ? `last on ${formatMediumDate(selectedRecords.lastPrDate)}` : 'heavier than every earlier set') }
+      ])}
       <div style="margin-top:14px">${buildLineChartPlaceholder({
         points: progressPoints,
         secondaryPoints: useOneRepMax ? weightPoints : [],
@@ -6698,13 +6918,13 @@ function buildWorkoutAnalysis(period) {
   const insights = [];
   if (sortedSummaries.length) insights.push({ icon: '⭐', text: `Most trained: ${sortedSummaries[0].exerciseName} (${pluralize(sortedSummaries[0].sessions, 'session')}).` });
   const improvements = sortedSummaries
-    .filter(summary => summary.firstStrength && summary.lastStrength !== null && summary.sessions > 1)
-    .map(summary => ({ summary, changeRatio: (summary.lastStrength - summary.firstStrength) / summary.firstStrength }))
+    .filter(summary => summary.firstStrength && summary.bestStrength !== null && summary.sessions > 1)
+    .map(summary => ({ summary, changeRatio: (summary.bestStrength - summary.firstStrength) / summary.firstStrength }))
     .sort((firstItem, secondItem) => secondItem.changeRatio - firstItem.changeRatio);
   if (improvements.length && improvements[0].changeRatio > 0.005) {
     const bestImprovement = improvements[0];
     const measureName = bestImprovement.summary.strengthIsEstimate ? 'estimated 1RM' : 'weight';
-    insights.push({ icon: '🚀', text: `Biggest improvement: ${bestImprovement.summary.exerciseName}, ${measureName} up ${formatPercent(bestImprovement.changeRatio)} (${formatWeight(bestImprovement.summary.firstStrength, 1)} → ${formatWeight(bestImprovement.summary.lastStrength, 1)}).` });
+    insights.push({ icon: '🚀', text: `Biggest improvement: ${bestImprovement.summary.exerciseName}, ${measureName} up ${formatPercent(bestImprovement.changeRatio)} (${formatWeight(bestImprovement.summary.firstStrength, 1)} → best ${formatWeight(bestImprovement.summary.bestStrength, 1)}).` });
   }
   const stalledExercises = improvements.filter(item => item.changeRatio <= 0 && item.summary.sessions >= 3);
   if (stalledExercises.length) insights.push({ icon: '🧱', text: `No progress on ${stalledExercises.map(item => item.summary.exerciseName).slice(0, 3).join(', ')} in this period. Try adding a little weight or one more rep.` });

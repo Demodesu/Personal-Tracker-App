@@ -2,6 +2,12 @@
 
 All notable changes to Daily Tracker. The version is also shown at the bottom of the app (tap it for "What's new").
 
+## 1.10.0 · 2026-12-04 · Exercise dropdown & rename
+- Typing an exercise name shows a dropdown: your own exercises first (with your last session), then common exercises. Picking one fills in your last sets, reps and weight.
+- Rename an exercise everywhere (from its PR page, or "Rename everywhere" when editing an entry). Renaming to a name you already use merges the two, and Undo puts it back.
+- PRs stay PRs: a lighter session (deload, injury) is no longer shown as a drop. Progress is your best compared with your first, and Today only calls out going up.
+- Better muscle-group guesses for common exercises (e.g. rear delt fly is Shoulders).
+
 ## 1.9.0 · 2026-12-02 · Energy balance since you started
 - Energy balance adds a "Since you started" total: your deficit or surplus over every logged day since your first food log, what it adds up to in body weight, and what your scale actually did.
 - It says how many days you logged out of all days, since unlogged days are left out of the totals.

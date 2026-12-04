@@ -7,7 +7,8 @@ A personal food, workout, money and body-weight tracker that runs entirely in th
 - ✈️ **Works offline.** After the first visit it opens without internet, and it can be added to the home screen like an app.
 - 📅 **Today** page with food and exercise together; the + button adds anything, with one-tap repeats and "your usual" foods.
 - ⚖️ **Energy balance** on Today: your calorie deficit or surplus for the day, the last 7 days and since you started, roughly what it means in body weight, and what your scale actually did.
-- 🏆 **PRs** tab: a table of every exercise's heaviest set, estimated 1-rep max and progress since you started, with rep maxes (1, 3, 5, 8, 10, 12 reps) and the full PR history per exercise.
+- 💪 Exercise name dropdown (your exercises with your last session, plus common ones), and rename or merge an exercise everywhere.
+- 🏆 **PRs** tab: a table of every exercise's heaviest set, estimated 1-rep max and progress since you started, with rep maxes (1, 3, 5, 8, 10, 12 reps) and the full PR history per exercise. A lighter session never counts against you: progress is your best compared with your first.
 - 💾 Save / restore your data as a `.json` file, and export to Excel or CSV.
 - 🧮 Body & calorie calculator (BMI, body fat, BMR, daily calories, protein) based on published formulas, with references in the app. Set your goal as a weekly pace (slider) or a target body fat % / weight by a date.
 - 🔥 Calories burned from steps and workouts (all 1,111 activities of the 2024 Compendium, searchable, plus automatic weight-training estimates), optionally added to your daily food goal.
