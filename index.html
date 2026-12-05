@@ -878,8 +878,16 @@
    ===================================================================== */
 
 // App version: bump this (and the cache name in sw.js) with every update, and add an entry to VERSION_HISTORY.
-const APP_VERSION = '1.10.0';
+const APP_VERSION = '1.11.0';
 const VERSION_HISTORY = [
+  {
+    version: '1.11.0', date: '2026-12-05', title: 'Food dropdown',
+    changes: [
+      'Typing a food name shows a dropdown of matching foods: My foods first, then foods you\'ve logged before (one per name, with how often you\'ve had it and your last calories and protein). Picking one fills them in.',
+      'Words can be in any order and match anywhere in the name ("rice chick" finds Chicken rice).',
+      'Fixed: pressing Escape to close a dropdown also closed the whole sheet.'
+    ]
+  },
   {
     version: '1.10.0', date: '2026-12-04', title: 'Exercise dropdown & rename',
     changes: [
@@ -2978,10 +2986,13 @@ function openFoodSheet(entryId = null, presetMeal = null) {
             <div class="chip-row scroll-row">${recentFoods.map((food, foodIndex) =>
               `<button type="button" class="chip" data-recent-index="${foodIndex}">${escapeHtml(food.name)}<span>${formatNumber(food.calories)}</span></button>`).join('')}</div>
           </div>` : ''}
-        <label class="field">
-          <span class="field-label">Food</span>
-          <input class="input" name="name" maxlength="80" placeholder="e.g. Chicken rice" autocomplete="off" value="${escapeHtml(existingEntry ? existingEntry.name : '')}">
-        </label>
+        <div class="field">
+          <label class="field-label" for="foodNameInput">Food</label>
+          <div class="suggest-wrap">
+            <input class="input" id="foodNameInput" name="name" maxlength="80" placeholder="e.g. Chicken rice" autocomplete="off" autocorrect="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="foodSuggestions" value="${escapeHtml(existingEntry ? existingEntry.name : '')}">
+            <div class="suggest-list" id="foodSuggestions" role="listbox" data-food-suggestions hidden></div>
+          </div>
+        </div>
         <div class="servings-row" data-servings-row hidden>
           <div class="field"><span class="field-label">Servings</span>${buildStepper('servings', existingEntry && existingEntry.servings ? existingEntry.servings : 1, 0.5)}</div>
           <span class="servings-label" data-servings-label></span>
@@ -3066,16 +3077,33 @@ function openFoodSheet(entryId = null, presetMeal = null) {
       formElements.calories.value = Math.round(selectedSavedFood.caloriesPerServing * validServings);
       formElements.protein.value = selectedSavedFood.proteinPerServing === null ? '' : roundTo(selectedSavedFood.proteinPerServing * validServings, 1);
     };
+    /** A food from My foods: log it by servings (calories = per serving × servings). */
+    const pickSavedFood = food => {
+      selectedSavedFood = food;
+      nutritionEditedByHand = false;
+      usdaSelection = null;
+      if (usdaPicker) usdaPicker.clear();
+      formElements.name.value = food.name;
+      formElements.servings.value = 1;
+      for (const otherChip of form.querySelectorAll('[data-recent-index]')) otherChip.classList.remove('selected');
+      applySavedFood();
+    };
+    /** A food you logged before: same name, calories and protein as last time. */
+    const pickPreviousFood = food => {
+      selectedSavedFood = null;
+      nutritionEditedByHand = false;
+      usdaSelection = null;
+      if (usdaPicker) usdaPicker.clear();
+      formElements.name.value = food.name;
+      formElements.calories.value = food.calories;
+      formElements.protein.value = food.protein ?? '';
+      for (const chip of form.querySelectorAll('[data-recent-index]')) chip.classList.toggle('selected', recentFoods[Number(chip.dataset.recentIndex)].name === food.name);
+      applySavedFood();
+    };
     for (const chip of form.querySelectorAll('[data-saved-food]')) {
       chip.addEventListener('click', () => {
-        selectedSavedFood = savedFoods.find(food => food.id === chip.dataset.savedFood) || null;
-        nutritionEditedByHand = false;
-        usdaSelection = null;
-        if (usdaPicker) usdaPicker.clear();
-        formElements.name.value = selectedSavedFood.name;
-        formElements.servings.value = 1;
-        for (const otherChip of form.querySelectorAll('[data-recent-index]')) otherChip.classList.remove('selected');
-        applySavedFood();
+        const food = savedFoods.find(savedFood => savedFood.id === chip.dataset.savedFood);
+        if (food) pickSavedFood(food);
       });
     }
     formElements.servings.addEventListener('input', () => { nutritionEditedByHand = false; applySavedFood(); });
@@ -3083,18 +3111,30 @@ function openFoodSheet(entryId = null, presetMeal = null) {
     formElements.saveToMyFoods.addEventListener('change', () => { servingLabelField.hidden = !formElements.saveToMyFoods.checked; });
 
     for (const chip of form.querySelectorAll('[data-recent-index]')) {
-      chip.addEventListener('click', () => {
-        const food = recentFoods[Number(chip.dataset.recentIndex)];
-        selectedSavedFood = null;
-        usdaSelection = null;
-        if (usdaPicker) usdaPicker.clear();
-        formElements.name.value = food.name;
-        formElements.calories.value = food.calories;
-        formElements.protein.value = food.protein ?? '';
-        for (const otherChip of form.querySelectorAll('[data-recent-index]')) otherChip.classList.toggle('selected', otherChip === chip);
-        applySavedFood();
-      });
+      chip.addEventListener('click', () => pickPreviousFood(recentFoods[Number(chip.dataset.recentIndex)]));
     }
+
+    // Dropdown of My foods and foods you've logged before, while typing the name.
+    bindSuggestionDropdown(formElements.name, form.querySelector('[data-food-suggestions]'), {
+      idPrefix: 'foodSuggestion',
+      getSuggestions: typedText => findFoodSuggestions(typedText, existingEntry ? existingEntry.id : null).map(suggestion => {
+        if (suggestion.kind === 'saved') {
+          return { title: suggestion.name, icon: suggestion.food.ingredients.length ? '🥘' : '📒', detail: `My food · ${describeSavedFood(suggestion.food)}`, value: suggestion };
+        }
+        const entry = suggestion.entry;
+        const portionText = entry.servings && entry.portionLabel ? `${formatNumber(entry.servings, 2)} × ${entry.portionLabel}` : '';
+        return {
+          title: suggestion.name,
+          icon: '🕘',
+          detail: [pluralize(suggestion.count, 'time'), `${formatNumber(entry.calories)} kcal`, entry.protein !== null ? `${formatNumber(entry.protein, 1)} g protein` : '', portionText].filter(Boolean).join(' · '),
+          value: suggestion
+        };
+      }),
+      onPick: ({ value: suggestion }) => {
+        if (suggestion.kind === 'saved') pickSavedFood(suggestion.food);
+        else pickPreviousFood({ name: suggestion.entry.name, calories: suggestion.entry.calories, protein: suggestion.entry.protein });
+      }
+    });
 
     formElements.name.addEventListener('input', () => {
       // Typing a different name means it's no longer the picked "My foods" item.
@@ -3341,6 +3381,107 @@ function openQuickAddSheet() {
       }
     });
   });
+}
+
+/**
+ * A dropdown of suggestions under a text box (a combobox), used for exercise and food names.
+ * getSuggestions(typedText) returns [{ title, detail, icon, value }]; onPick(suggestion) runs when one is
+ * tapped, or chosen with the arrow keys + Enter. Escape or leaving the box closes it.
+ */
+function bindSuggestionDropdown(input, listElement, { getSuggestions, onPick, idPrefix }) {
+  let shownSuggestions = [];
+  let highlightedIndex = -1;
+  const hide = () => {
+    listElement.hidden = true;
+    input.setAttribute('aria-expanded', 'false');
+    input.removeAttribute('aria-activedescendant');
+    highlightedIndex = -1;
+  };
+  const show = () => {
+    const typedText = input.value;
+    shownSuggestions = getSuggestions(typedText);
+    // Nothing to offer, or exactly the one name already typed: keep it out of the way.
+    const onlyRepeatsTypedText = shownSuggestions.length === 1 && shownSuggestions[0].title.trim().toLowerCase() === typedText.trim().toLowerCase();
+    if (!shownSuggestions.length || onlyRepeatsTypedText) { hide(); return; }
+    highlightedIndex = -1;
+    listElement.innerHTML = shownSuggestions.map((suggestion, suggestionIndex) => `
+      <button type="button" class="suggest-item" role="option" id="${idPrefix}${suggestionIndex}" data-suggestion-index="${suggestionIndex}">
+        <span class="suggest-icon">${suggestion.icon}</span>
+        <span class="suggest-text"><strong>${escapeHtml(suggestion.title)}</strong><small>${escapeHtml(suggestion.detail)}</small></span>
+      </button>`).join('');
+    listElement.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+  };
+  const highlight = suggestionIndex => {
+    highlightedIndex = suggestionIndex;
+    for (const item of listElement.querySelectorAll('.suggest-item')) item.classList.toggle('highlighted', Number(item.dataset.suggestionIndex) === suggestionIndex);
+    input.setAttribute('aria-activedescendant', `${idPrefix}${suggestionIndex}`);
+  };
+  const pick = suggestionIndex => {
+    const suggestion = shownSuggestions[suggestionIndex];
+    hide();
+    onPick(suggestion);
+  };
+  // Keep the keyboard's focus in the text box while tapping a suggestion, then pick it.
+  listElement.addEventListener('pointerdown', event => event.preventDefault());
+  listElement.addEventListener('mousedown', event => event.preventDefault());
+  listElement.addEventListener('click', event => {
+    const item = event.target.closest('[data-suggestion-index]');
+    if (!item) return;
+    pick(Number(item.dataset.suggestionIndex));
+    input.blur(); // closes the phone keyboard so the filled-in fields are visible
+  });
+  input.addEventListener('input', show);
+  input.addEventListener('focus', show);
+  input.addEventListener('blur', () => setTimeout(hide, 120));
+  input.addEventListener('keydown', event => {
+    if (listElement.hidden) return;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const step = event.key === 'ArrowDown' ? 1 : -1;
+      highlight((highlightedIndex + step + shownSuggestions.length) % shownSuggestions.length);
+    } else if (event.key === 'Enter' && highlightedIndex >= 0) {
+      event.preventDefault(); // pick, don't submit the form
+      pick(highlightedIndex);
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      hide();
+    }
+  });
+  return { hide };
+}
+
+/**
+ * Food names for the dropdown: My foods first, then foods you've logged before (one per name, as you last logged it).
+ * Every typed word must appear in the name; names that start with what you typed come first, then the ones you eat most.
+ */
+function findFoodSuggestions(typedText, excludedEntryId = null, limit = 8) {
+  const terms = normalizeSearchText(typedText.trim()).split(/\s+/).filter(Boolean);
+  if (!terms.length) return [];
+  const savedFoods = appData.settings.savedFoods;
+  const savedNames = new Set(savedFoods.map(food => food.name.trim().toLowerCase()));
+  const savedUseCounts = new Map();
+  const loggedByName = new Map();
+  for (const entry of appData.food) {
+    if (entry.id === excludedEntryId) continue;
+    if (entry.savedFoodId) savedUseCounts.set(entry.savedFoodId, (savedUseCounts.get(entry.savedFoodId) || 0) + 1);
+    const nameKey = entry.name.trim().toLowerCase();
+    if (!nameKey || savedNames.has(nameKey)) continue;
+    const group = loggedByName.get(nameKey) || { count: 0, latestEntry: null };
+    group.count += 1;
+    if (!group.latestEntry || compareByDateThenCreated(entry, group.latestEntry) > 0) group.latestEntry = entry;
+    loggedByName.set(nameKey, group);
+  }
+  const matches = name => terms.every(term => normalizeSearchText(name).includes(term));
+  const startsWithTyped = suggestion => normalizeSearchText(suggestion.name).startsWith(terms[0]);
+  const rank = (first, second) => Number(startsWithTyped(second)) - Number(startsWithTyped(first))
+    || second.count - first.count
+    || first.name.localeCompare(second.name);
+  const savedMatches = savedFoods.filter(food => matches(food.name))
+    .map(food => ({ kind: 'saved', name: food.name, food, count: savedUseCounts.get(food.id) || 0 }));
+  const loggedMatches = [...loggedByName.values()].filter(group => matches(group.latestEntry.name))
+    .map(group => ({ kind: 'logged', name: group.latestEntry.name, entry: group.latestEntry, count: group.count }));
+  return [...savedMatches.sort(rank), ...loggedMatches.sort(rank)].slice(0, limit);
 }
 
 /**
@@ -3692,70 +3833,16 @@ function openWorkoutSheet(entryId = null, presetExerciseName = '') {
     }
 
     // Dropdown of matching exercises while typing.
-    const suggestionList = form.querySelector('[data-exercise-suggestions]');
-    let shownSuggestions = [];
-    let highlightedIndex = -1;
-    const hideSuggestions = () => {
-      suggestionList.hidden = true;
-      formElements.exerciseName.setAttribute('aria-expanded', 'false');
-      highlightedIndex = -1;
-    };
-    const showSuggestions = () => {
-      const typedText = formElements.exerciseName.value;
-      shownSuggestions = findExerciseSuggestions(typedText, existingEntry ? existingEntry.id : null);
-      // Nothing to offer, or exactly the one name already typed: keep it out of the way.
-      if (!shownSuggestions.length || (shownSuggestions.length === 1 && normalizeExerciseKey(shownSuggestions[0].exerciseName) === normalizeExerciseKey(typedText))) {
-        hideSuggestions();
-        return;
-      }
-      highlightedIndex = -1;
-      suggestionList.innerHTML = shownSuggestions.map((suggestion, suggestionIndex) => {
-        const detail = suggestion.lastEntry
+    bindSuggestionDropdown(formElements.exerciseName, form.querySelector('[data-exercise-suggestions]'), {
+      idPrefix: 'exerciseSuggestion',
+      getSuggestions: typedText => findExerciseSuggestions(typedText, existingEntry ? existingEntry.id : null).map(suggestion => ({
+        title: suggestion.exerciseName,
+        icon: findMuscleGroupIcon(suggestion.muscleGroup),
+        detail: suggestion.lastEntry
           ? [pluralize(suggestion.sessionCount, 'time'), `last ${formatShortDate(suggestion.lastEntry.date)}`, [describeWorkoutVolume(suggestion.lastEntry), suggestion.lastEntry.weight !== null ? `@ ${formatWeight(suggestion.lastEntry.weight, 2)}` : ''].filter(Boolean).join(' ')].filter(Boolean).join(' · ')
-          : `${suggestion.muscleGroup} · common exercise`;
-        return `
-          <button type="button" class="suggest-item" role="option" id="exerciseSuggestion${suggestionIndex}" data-suggestion-index="${suggestionIndex}">
-            <span class="suggest-icon">${findMuscleGroupIcon(suggestion.muscleGroup)}</span>
-            <span class="suggest-text"><strong>${escapeHtml(suggestion.exerciseName)}</strong><small>${escapeHtml(detail)}</small></span>
-          </button>`;
-      }).join('');
-      suggestionList.hidden = false;
-      formElements.exerciseName.setAttribute('aria-expanded', 'true');
-    };
-    const highlightSuggestion = suggestionIndex => {
-      highlightedIndex = suggestionIndex;
-      for (const item of suggestionList.querySelectorAll('.suggest-item')) item.classList.toggle('highlighted', Number(item.dataset.suggestionIndex) === suggestionIndex);
-      formElements.exerciseName.setAttribute('aria-activedescendant', suggestionIndex >= 0 ? `exerciseSuggestion${suggestionIndex}` : '');
-    };
-    // Keep the keyboard's focus on the name box while tapping a suggestion, then pick it.
-    suggestionList.addEventListener('pointerdown', event => event.preventDefault());
-    suggestionList.addEventListener('mousedown', event => event.preventDefault());
-    suggestionList.addEventListener('click', event => {
-      const item = event.target.closest('[data-suggestion-index]');
-      if (!item) return;
-      const suggestion = shownSuggestions[Number(item.dataset.suggestionIndex)];
-      hideSuggestions();
-      pickExerciseName(suggestion.exerciseName);
-      formElements.exerciseName.blur(); // closes the phone keyboard so the filled-in sets and weight are visible
-    });
-    formElements.exerciseName.addEventListener('input', showSuggestions);
-    formElements.exerciseName.addEventListener('focus', showSuggestions);
-    formElements.exerciseName.addEventListener('blur', () => setTimeout(hideSuggestions, 120));
-    formElements.exerciseName.addEventListener('keydown', event => {
-      if (suggestionList.hidden) return;
-      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-        event.preventDefault();
-        const step = event.key === 'ArrowDown' ? 1 : -1;
-        highlightSuggestion((highlightedIndex + step + shownSuggestions.length) % shownSuggestions.length);
-      } else if (event.key === 'Enter' && highlightedIndex >= 0) {
-        event.preventDefault();
-        const suggestion = shownSuggestions[highlightedIndex];
-        hideSuggestions();
-        pickExerciseName(suggestion.exerciseName);
-      } else if (event.key === 'Escape') {
-        event.preventDefault();
-        hideSuggestions();
-      }
+          : `${suggestion.muscleGroup} · common exercise`
+      })),
+      onPick: suggestion => pickExerciseName(suggestion.title)
     });
     const renameEverywhereButton = form.querySelector('[data-rename-everywhere]');
     if (renameEverywhereButton) renameEverywhereButton.addEventListener('click', () => openRenameExerciseSheet(normalizeExerciseKey(existingEntry.exerciseName)));
@@ -8468,7 +8555,8 @@ document.addEventListener('pointerdown', event => {
 window.addEventListener('scroll', () => hideTooltip(), { passive: true });
 
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && sheetIsOpen) closeSheet();
+  // A dropdown that closed itself on Escape has already used the key; keep the sheet open.
+  if (event.key === 'Escape' && sheetIsOpen && !event.defaultPrevented) closeSheet();
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
     event.preventDefault();
     saveToFile({ chooseNewFile: event.shiftKey });

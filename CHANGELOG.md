@@ -2,6 +2,11 @@
 
 All notable changes to Daily Tracker. The version is also shown at the bottom of the app (tap it for "What's new").
 
+## 1.11.0 · 2026-12-05 · Food dropdown
+- Typing a food name shows a dropdown of matching foods: My foods first, then foods you've logged before (one per name, with how often you've had it and your last calories and protein). Picking one fills them in.
+- Words can be in any order and match anywhere in the name ("rice chick" finds Chicken rice).
+- Fixed: pressing Escape to close a dropdown also closed the whole sheet.
+
 ## 1.10.0 · 2026-12-04 · Exercise dropdown & rename
 - Typing an exercise name shows a dropdown: your own exercises first (with your last session), then common exercises. Picking one fills in your last sets, reps and weight.
 - Rename an exercise everywhere (from its PR page, or "Rename everywhere" when editing an entry). Renaming to a name you already use merges the two, and Undo puts it back.
