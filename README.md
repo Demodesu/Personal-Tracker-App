@@ -15,7 +15,7 @@ A personal food, workout, money and body-weight tracker that runs entirely in th
 - 🔥 Calories burned from steps and workouts (all 1,111 activities of the 2024 Compendium, searchable, plus automatic weight-training estimates), optionally added to your daily food goal.
 - 🔎 Search 9,728 foods (5,287 from USDA FoodData Central, 2,854 from the UK's CoFID and 1,587 from the Australian Food Composition Database) and log them by portion.
 - 🍽️ Recommended eats: with calories left, healthy ideas that fit (e.g. 1 Cavendish banana, roughly 100–120 g, for 95–114 kcal), protein-rich first when you still need protein.
-- 📋 Exercise list for today: the exercises you've rested longest, mixed across body parts, topped up with common exercises you haven't tried.
+- 📋 Exercise list for today: the exercises you've rested longest, mixed across body parts, topped up with common exercises you haven't tried. Tap 🚫 to ignore one you don't want (the next one takes its place); manage the ignore list any time.
 - 📒 My foods & recipes (log by servings), saved meals, workout routines, and copying any previous day.
 
 ## Install on iPhone

@@ -2,6 +2,10 @@
 
 All notable changes to Daily Tracker. The version is also shown at the bottom of the app (tap it for "What's new").
 
+## 1.14.0 · 2026-12-15 · Ignore list
+- Exercise list: tap 🚫 next to an exercise to ignore it. It leaves the list right away and the next most-rested exercise takes its place (Undo if it was a mistake).
+- Ignore list (link under the exercise list): see everything you have ignored, take exercises off with Remove, or add any exercise, your own or a common one, with the same dropdown as when logging. Ignored exercises keep their logs and PRs, can still be logged any time, and stay ignored when you rename them.
+
 ## 1.13.0 · 2026-12-15 · Rep PRs
 - More reps is a PR too: a set counts as a personal record if it is heavier than ever, or has more reps than any earlier set at that weight or heavier (e.g. 80 kg × 7 after 80 kg × 5 and 85 kg × 3). For bodyweight exercises like pull-ups, more reps than ever.
 - Rep PRs get a 🏆 Rep PR badge on Today, a "New rep PR: 7 reps at 80 kg (+2 reps)!" message when you save, and show up in Recent PRs, PR history ("more reps", "+2 reps"), PR counts and stats.

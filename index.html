@@ -674,8 +674,17 @@
   .sort-header { border: 0; background: none; padding: 0; font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; cursor: pointer; white-space: nowrap; }
   .sort-header.active { color: var(--view-accent, var(--text)); }
   .records-sort-row { align-items: center; }
+  .exercise-list-row { display: flex; align-items: center; gap: 4px; }
+  .exercise-list-row .exercise-list-main { flex: 1; min-width: 0; width: auto; margin-right: 0; }
   .exercise-list-row.done .entry-name { text-decoration: line-through; color: var(--text-secondary); }
-  .exercise-list-row .entry-detail { white-space: normal; }
+  .exercise-list-row .entry-name, .exercise-list-row .entry-detail { white-space: normal; }
+  .exercise-list-ignore { flex: none; width: 36px; height: 36px; border: 0; border-radius: 12px; background: transparent; font-size: 16px; opacity: 0.55; cursor: pointer; }
+  .exercise-list-ignore:active { background: var(--surface-muted); opacity: 1; }
+  .exercise-list-footer { display: flex; justify-content: flex-end; margin-top: 6px; }
+  .ignore-add-row { display: flex; gap: 8px; align-items: flex-start; }
+  .ignore-add-row .suggest-wrap { flex: 1; min-width: 0; }
+  .ignore-add-row .secondary-button { flex: none; width: auto; padding-left: 16px; padding-right: 16px; }
+  .ignored-exercise-row { cursor: default; }
   .records-sort-label { flex: none; font-size: 12px; font-weight: 700; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.04em; }
   .records-row:active { background: var(--surface-muted); }
   .records-table td { vertical-align: top; }
@@ -895,8 +904,15 @@
    ===================================================================== */
 
 // App version: bump this (and the cache name in sw.js) with every update, and add an entry to VERSION_HISTORY.
-const APP_VERSION = '1.13.0';
+const APP_VERSION = '1.14.0';
 const VERSION_HISTORY = [
+  {
+    version: '1.14.0', date: '2026-12-15', title: 'Ignore list',
+    changes: [
+      'Exercise list: tap 🚫 next to an exercise to ignore it. It leaves the list right away and the next most-rested exercise takes its place (Undo if it was a mistake).',
+      'Ignore list (link under the exercise list): see everything you have ignored, take exercises off with Remove, or add any exercise, your own or a common one, with the same dropdown as when logging. Ignored exercises keep their logs and PRs, can still be logged any time, and stay ignored when you rename them.'
+    ]
+  },
   {
     version: '1.13.0', date: '2026-12-15', title: 'Rep PRs',
     changes: [
@@ -1425,6 +1441,7 @@ function createDefaultSettings() {
     gettingStartedDismissed: false,
     recommendedEatsHidden: false,
     hiddenPageTips: [],
+    ignoredExercises: [],
     autoEstimateStrengthCalories: true,
     strengthRestSeconds: 90,
     profile: createDefaultProfile()
@@ -1554,6 +1571,22 @@ function sanitizeSavedFood(item) {
   };
 }
 
+/** Exercise names left out of the exercise list: trimmed, one per exercise (case doesn't matter), at most 200. */
+function sanitizeIgnoredExercises(ignoredExercises) {
+  if (!Array.isArray(ignoredExercises)) return [];
+  const seenKeys = new Set();
+  const names = [];
+  for (const value of ignoredExercises) {
+    if (typeof value !== 'string') continue;
+    const name = value.trim().replace(/\s+/g, ' ').slice(0, 80);
+    const exerciseKey = name.toLowerCase();
+    if (!name || seenKeys.has(exerciseKey)) continue;
+    seenKeys.add(exerciseKey);
+    names.push(name);
+  }
+  return names.slice(0, 200);
+}
+
 function sanitizeSettings(settings) {
   const defaults = createDefaultSettings();
   return {
@@ -1584,6 +1617,7 @@ function sanitizeSettings(settings) {
     autoEstimateStrengthCalories: settings.autoEstimateStrengthCalories !== false,
     gettingStartedDismissed: settings.gettingStartedDismissed === true,
     recommendedEatsHidden: settings.recommendedEatsHidden === true,
+    ignoredExercises: sanitizeIgnoredExercises(settings.ignoredExercises),
     hiddenPageTips: Array.isArray(settings.hiddenPageTips) ? [...new Set(settings.hiddenPageTips.filter(viewName => typeof viewName === 'string' && Object.hasOwn(PAGE_TIPS, viewName)))] : [],
     strengthRestSeconds: Math.max(0, Math.min(600, Math.round(toNonNegativeNumber(settings.strengthRestSeconds, 90)))),
     profile: sanitizeProfile(settings.profile)
@@ -3761,9 +3795,12 @@ function renameExercise(exerciseKey, newName) {
     }
   }
   if (statsSelectedExercise === exerciseKey) statsSelectedExercise = normalizeExerciseKey(newName);
+  const previousIgnoredExercises = [...appData.settings.ignoredExercises];
+  appData.settings.ignoredExercises = sanitizeIgnoredExercises(previousIgnoredExercises.map(name => (normalizeExerciseKey(name) === exerciseKey ? newName : name)));
   saveData();
   return () => {
     for (const { item, previousName } of changedEntries) item.exerciseName = previousName;
+    appData.settings.ignoredExercises = previousIgnoredExercises;
     if (statsSelectedExercise === normalizeExerciseKey(newName)) statsSelectedExercise = exerciseKey;
     saveData();
   };
@@ -6685,8 +6722,10 @@ const EXERCISE_LIST_SIZE = 5;
  * list is a mix. With fewer than EXERCISE_LIST_SIZE exercises of your own, it adds common exercises you haven't
  * done yet, for the body parts you've rested longest (or never trained).
  * Worked out from entries before today, so the list stays the same while you tick things off today.
+ * Exercises on your ignore list never show up; the next one moves up instead.
  */
 function buildExerciseList(todayKey = getTodayKey(), size = EXERCISE_LIST_SIZE) {
+  const ignoredKeys = new Set(appData.settings.ignoredExercises.map(normalizeExerciseKey));
   const ownExercises = [];
   const exerciseKeysDoneToday = new Set();
   const knownExerciseKeys = new Set();
@@ -6697,7 +6736,7 @@ function buildExerciseList(todayKey = getTodayKey(), size = EXERCISE_LIST_SIZE) 
     const latestEntry = exerciseEntries[exerciseEntries.length - 1];
     const isLifting = latestEntry.muscleGroup !== 'Cardio' && exerciseEntries.some(entry => (entry.weight !== null && entry.weight > 0) || (entry.reps !== null && entry.reps > 0));
     const earlierEntries = exerciseEntries.filter(entry => entry.date < todayKey);
-    if (!isLifting || !earlierEntries.length) continue;
+    if (!isLifting || !earlierEntries.length || ignoredKeys.has(exerciseKey)) continue;
     const lastEntry = earlierEntries[earlierEntries.length - 1];
     const muscleGroup = latestEntry.muscleGroup;
     if (!muscleGroupLastTrained.has(muscleGroup) || lastEntry.date > muscleGroupLastTrained.get(muscleGroup)) muscleGroupLastTrained.set(muscleGroup, lastEntry.date);
@@ -6728,7 +6767,7 @@ function buildExerciseList(todayKey = getTodayKey(), size = EXERCISE_LIST_SIZE) 
       const secondDate = muscleGroupLastTrained.get(second) || '';
       return firstDate < secondDate ? -1 : firstDate > secondDate ? 1 : 0;
     });
-    const unusedCommonExercises = COMMON_EXERCISES.filter(exercise => exercise.muscleGroup !== 'Cardio' && !knownExerciseKeys.has(normalizeExerciseKey(exercise.exerciseName)));
+    const unusedCommonExercises = COMMON_EXERCISES.filter(exercise => exercise.muscleGroup !== 'Cardio' && !knownExerciseKeys.has(normalizeExerciseKey(exercise.exerciseName)) && !ignoredKeys.has(normalizeExerciseKey(exercise.exerciseName)));
     const newExercise = exercise => ({ exerciseKey: normalizeExerciseKey(exercise.exerciseName), exerciseName: exercise.exerciseName, muscleGroup: exercise.muscleGroup, lastEntry: null, daysRested: null, isNew: true });
     for (let round = 0; picks.length < size && round < 4; round += 1) {
       for (const muscleGroup of muscleGroupsByRest) {
@@ -6751,7 +6790,14 @@ function describeDaysRested(daysRested) {
 function buildExerciseListHtml() {
   const todayKey = getTodayKey();
   const exerciseList = buildExerciseList(todayKey);
-  if (!exerciseList.length) return '';
+  const ignoredCount = appData.settings.ignoredExercises.length;
+  const ignoreListButton = `<button type="button" class="link-button" data-action="open-ignored-exercises">🚫 Ignore list${ignoredCount ? ` (${formatNumber(ignoredCount)})` : ''}</button>`;
+  if (!exerciseList.length) {
+    if (!ignoredCount) return '';
+    return buildCard('📋 Exercise list for today', `
+      <p class="hint" style="margin:0 0 6px">Every exercise that could go here is on your ignore list.</p>
+      <div class="exercise-list-footer">${ignoreListButton}</div>`);
+  }
   const doneCount = exerciseList.filter(item => item.isDoneToday).length;
   const rows = exerciseList.map((item, itemIndex) => {
     const detail = item.isNew
@@ -6759,15 +6805,115 @@ function buildExerciseListHtml() {
       : [describeDaysRested(item.daysRested), `last ${formatShortDate(item.lastEntry.date)}`,
          [describeWorkoutVolume(item.lastEntry), item.lastEntry.weight !== null ? `@ ${formatWeight(item.lastEntry.weight, 2)}` : ''].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
     return `
-      <button type="button" class="entry-row exercise-list-row animate-in ${item.isDoneToday ? 'done' : ''}" style="--order: ${itemIndex}" data-action="log-listed-exercise" data-value="${escapeHtml(item.exerciseName)}">
-        <span class="entry-icon">${item.isDoneToday ? '✅' : findMuscleGroupIcon(item.muscleGroup)}</span>
-        <span class="entry-text"><span class="entry-name">${escapeHtml(item.exerciseName)}${item.isNew ? ' <span class="badge">new</span>' : ''}</span><span class="entry-detail">${escapeHtml(item.isDoneToday ? `Done today · ${item.muscleGroup}` : detail)}</span></span>
-        <span class="entry-amount">${item.isDoneToday ? '✓' : item.isNew ? '' : `${formatNumber(item.daysRested)}<small>${item.daysRested === 1 ? 'day' : 'days'}</small>`}</span>
-      </button>`;
+      <div class="exercise-list-row animate-in ${item.isDoneToday ? 'done' : ''}" style="--order: ${itemIndex}">
+        <button type="button" class="entry-row exercise-list-main" data-action="log-listed-exercise" data-value="${escapeHtml(item.exerciseName)}">
+          <span class="entry-icon">${item.isDoneToday ? '✅' : findMuscleGroupIcon(item.muscleGroup)}</span>
+          <span class="entry-text"><span class="entry-name">${escapeHtml(item.exerciseName)}${item.isNew ? ' <span class="badge">new</span>' : ''}</span><span class="entry-detail">${escapeHtml(item.isDoneToday ? `Done today · ${item.muscleGroup}` : detail)}</span></span>
+          <span class="entry-amount">${item.isDoneToday ? '✓' : item.isNew ? '' : `${formatNumber(item.daysRested)}<small>${item.daysRested === 1 ? 'day' : 'days'}</small>`}</span>
+        </button>
+        <button type="button" class="exercise-list-ignore" data-action="ignore-exercise" data-value="${escapeHtml(item.exerciseName)}" aria-label="Ignore ${escapeHtml(item.exerciseName)}" title="Ignore: don't suggest this exercise">🚫</button>
+      </div>`;
   }).join('');
   return buildCard('📋 Exercise list for today', `
-    <p class="hint" style="margin:0 0 6px">The exercises you've rested longest, mixed across body parts. Tap one to log it with your last sets, reps and weight.</p>
-    <div class="entry-list">${rows}</div>`, '', doneCount ? `${doneCount} of ${exerciseList.length} done` : 'most rested first');
+    <p class="hint" style="margin:0 0 6px">The exercises you've rested longest, mixed across body parts. Tap one to log it with your last sets, reps and weight; 🚫 ignores it and the next one takes its place.</p>
+    <div class="entry-list">${rows}</div>
+    <div class="exercise-list-footer">${ignoreListButton}</div>`, '', doneCount ? `${doneCount} of ${exerciseList.length} done` : 'most rested first');
+}
+
+/** Adds an exercise to the ignore list (it leaves the exercise list and the next one moves up). Returns false if already there. */
+function ignoreExercise(exerciseName) {
+  const name = exerciseName.trim().replace(/\s+/g, ' ').slice(0, 80);
+  if (!name || appData.settings.ignoredExercises.some(ignoredName => normalizeExerciseKey(ignoredName) === normalizeExerciseKey(name))) return false;
+  appData.settings.ignoredExercises = [...appData.settings.ignoredExercises, name];
+  saveData();
+  return true;
+}
+
+function unignoreExercise(exerciseName) {
+  const exerciseKey = normalizeExerciseKey(exerciseName);
+  appData.settings.ignoredExercises = appData.settings.ignoredExercises.filter(ignoredName => normalizeExerciseKey(ignoredName) !== exerciseKey);
+  saveData();
+}
+
+/** Ignore from the exercise list, with Undo. */
+function ignoreListedExercise(exerciseName) {
+  if (!ignoreExercise(exerciseName)) return;
+  renderActiveView();
+  showToast(`${exerciseName} won't be suggested`, { label: 'Undo', onClick: () => { unignoreExercise(exerciseName); renderActiveView(); } });
+}
+
+/** The ignore list: see what's on it, take exercises off, or add any exercise (yours or a common one). */
+function openIgnoredExercisesSheet() {
+  const html = `
+    <form class="sheet-form" novalidate>
+      ${buildSheetHeader('Ignore list')}
+      <div class="sheet-body">
+        <p class="hint" style="margin-top:0">Exercises here are never suggested in your exercise list. Your logs and PRs for them are kept, and you can still log them any time.</p>
+        <div class="field">
+          <label class="field-label" for="ignoreExerciseInput">Add an exercise</label>
+          <div class="ignore-add-row">
+            <div class="suggest-wrap">
+              <input class="input" id="ignoreExerciseInput" name="exerciseName" maxlength="80" placeholder="e.g. Deadlift" autocomplete="off" autocorrect="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ignoreSuggestions">
+              <div class="suggest-list" id="ignoreSuggestions" role="listbox" data-ignore-suggestions hidden></div>
+            </div>
+            <button type="submit" class="secondary-button" data-ignore-add>Add</button>
+          </div>
+        </div>
+        <div class="entry-list" data-ignored-list></div>
+      </div>
+    </form>`;
+  openSheet(html, sheetElement => {
+    sheet.style.setProperty('--sheet-accent', 'var(--workout)');
+    sheet.style.setProperty('--view-accent', 'var(--workout)');
+    const form = sheetElement.querySelector('form');
+    const nameInput = form.elements.exerciseName;
+    const listElement = form.querySelector('[data-ignored-list]');
+    const isIgnored = name => appData.settings.ignoredExercises.some(ignoredName => normalizeExerciseKey(ignoredName) === normalizeExerciseKey(name));
+    const renderIgnoredList = () => {
+      const names = [...appData.settings.ignoredExercises].sort((first, second) => first.localeCompare(second));
+      listElement.innerHTML = names.length
+        ? names.map(name => `
+          <div class="entry-row ignored-exercise-row">
+            <span class="entry-icon">${findMuscleGroupIcon(guessMuscleGroup(name))}</span>
+            <span class="entry-text"><span class="entry-name">${escapeHtml(name)}</span></span>
+            <button type="button" class="chip" data-unignore="${escapeHtml(name)}" aria-label="Take ${escapeHtml(name)} off the ignore list">Remove</button>
+          </div>`).join('')
+        : '<div class="empty-line">Nothing ignored. Tap 🚫 on an exercise in the list, or add one above.</div>';
+    };
+    const addTypedExercise = name => {
+      const trimmedName = name.trim().replace(/\s+/g, ' ');
+      if (!trimmedName) { nameInput.classList.add('invalid'); nameInput.focus(); return; }
+      // Use the spelling you already log, if it's one of your exercises.
+      const ownEntry = findMostRecent(appData.workouts, entry => normalizeExerciseKey(entry.exerciseName) === normalizeExerciseKey(trimmedName));
+      const added = ignoreExercise(ownEntry ? ownEntry.exerciseName : trimmedName);
+      nameInput.value = '';
+      nameInput.classList.remove('invalid');
+      renderIgnoredList();
+      renderActiveView();
+      showToast(added ? `${ownEntry ? ownEntry.exerciseName : trimmedName} ignored` : 'Already on the ignore list');
+    };
+    bindSuggestionDropdown(nameInput, form.querySelector('[data-ignore-suggestions]'), {
+      idPrefix: 'ignoreSuggestion',
+      getSuggestions: typedText => findExerciseSuggestions(typedText, null).filter(suggestion => !isIgnored(suggestion.exerciseName)).map(suggestion => ({
+        title: suggestion.exerciseName,
+        icon: findMuscleGroupIcon(suggestion.muscleGroup),
+        detail: suggestion.lastEntry ? `${pluralize(suggestion.sessionCount, 'time')} · last ${formatShortDate(suggestion.lastEntry.date)}` : `${suggestion.muscleGroup} · common exercise`
+      })),
+      onPick: suggestion => addTypedExercise(suggestion.title)
+    });
+    nameInput.addEventListener('input', () => nameInput.classList.remove('invalid'));
+    form.addEventListener('submit', event => { event.preventDefault(); addTypedExercise(nameInput.value); });
+    listElement.addEventListener('click', event => {
+      const removeButton = event.target.closest('[data-unignore]');
+      if (!removeButton) return;
+      const name = removeButton.dataset.unignore;
+      unignoreExercise(name);
+      renderIgnoredList();
+      renderActiveView();
+      showToast(`${name} can be suggested again`, { label: 'Undo', onClick: () => { ignoreExercise(name); renderIgnoredList(); renderActiveView(); } });
+    });
+    renderIgnoredList();
+  });
 }
 
 function renderRecordsView() {
@@ -8890,6 +9036,8 @@ const clickActions = {
   'open-exercise-records': value => openExerciseRecordsSheet(value),
   'records-sort': value => changeRecordsSort(value),
   'log-listed-exercise': exerciseName => openWorkoutSheet(null, exerciseName),
+  'ignore-exercise': exerciseName => ignoreListedExercise(exerciseName),
+  'open-ignored-exercises': () => openIgnoredExercisesSheet(),
   'edit-steps': () => openStepsSheet(selectedDayKey),
   'scroll-to-exercise': () => scrollToExerciseSection(),
   'add-usual-food': value => addUsualFood(value),
