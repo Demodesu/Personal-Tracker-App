@@ -2,6 +2,16 @@
 
 All notable changes to Daily Tracker. The version is also shown at the bottom of the app (tap it for "What's new").
 
+## 1.13.0 · 2026-12-15 · Rep PRs
+- More reps is a PR too: a set counts as a personal record if it is heavier than ever, or has more reps than any earlier set at that weight or heavier (e.g. 80 kg × 7 after 80 kg × 5 and 85 kg × 3). For bodyweight exercises like pull-ups, more reps than ever.
+- Rep PRs get a 🏆 Rep PR badge on Today, a "New rep PR: 7 reps at 80 kg (+2 reps)!" message when you save, and show up in Recent PRs, PR history ("more reps", "+2 reps"), PR counts and stats.
+
+## 1.12.0 · 2026-12-15 · Exercise list, recommended eats & more foods
+- PR table: tap a column title (Exercise, Heaviest, Est. 1RM, Gain) to sort by it, tap again to flip the order. Or use the Sort chips, which add Last done and Sessions. A new Gain column shows how far your heaviest set is above your first.
+- Exercise list for today (PRs tab): the 5 exercises you have rested longest, one per body part first. If you have fewer than 5 exercises, it adds common ones you have not done yet for the body parts you have rested longest. Tap one to log it with your last sets, reps and weight; today's done ones get a tick.
+- Recommended eats (Today): with calories left, healthy ideas that fit, e.g. "123 kcal are available. If you're hungry, have 1 Cavendish banana (roughly 100–120 g peeled) for 95–114 calories!" Protein-rich ideas come first when you still need protein. "+ Log" adds it as a snack; "Other ideas" shows more; Hide it if you don't want it.
+- More foods: the food search now also covers 2,854 UK foods (McCance and Widdowson's CoFID 2021) and 1,587 Australian foods (FSANZ Australian Food Composition Database, Release 3), next to the 5,287 USDA foods: 9,728 in all. Each result shows its source (🇺🇸 USDA, 🇬🇧 UK, 🇦🇺 AUS), and entries and exports remember it.
+
 ## 1.11.0 · 2026-12-05 · Food dropdown
 - Typing a food name shows a dropdown of matching foods: My foods first, then foods you've logged before (one per name, with how often you've had it and your last calories and protein). Picking one fills them in.
 - Words can be in any order and match anywhere in the name ("rice chick" finds Chicken rice).

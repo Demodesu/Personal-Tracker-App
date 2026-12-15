@@ -9,11 +9,13 @@ A personal food, workout, money and body-weight tracker that runs entirely in th
 - ⚖️ **Energy balance** on Today: your calorie deficit or surplus for the day, the last 7 days and since you started, roughly what it means in body weight, and what your scale actually did.
 - 🍽️ Food name dropdown: My foods and foods you've logged before, with your last calories and protein.
 - 💪 Exercise name dropdown (your exercises with your last session, plus common ones), and rename or merge an exercise everywhere.
-- 🏆 **PRs** tab: a table of every exercise's heaviest set, estimated 1-rep max and progress since you started, with rep maxes (1, 3, 5, 8, 10, 12 reps) and the full PR history per exercise. A lighter session never counts against you: progress is your best compared with your first.
+- 🏆 **PRs** tab: a sortable table (tap any column) of every exercise's heaviest set, estimated 1-rep max and progress since you started, with rep maxes (1, 3, 5, 8, 10, 12 reps) and the full PR history per exercise. A PR is a set heavier than ever, or more reps than ever at that weight or heavier (for bodyweight exercises, more reps than ever). A lighter session never counts against you: progress is your best compared with your first.
 - 💾 Save / restore your data as a `.json` file, and export to Excel or CSV.
 - 🧮 Body & calorie calculator (BMI, body fat, BMR, daily calories, protein) based on published formulas, with references in the app. Set your goal as a weekly pace (slider) or a target body fat % / weight by a date.
 - 🔥 Calories burned from steps and workouts (all 1,111 activities of the 2024 Compendium, searchable, plus automatic weight-training estimates), optionally added to your daily food goal.
-- 🔎 Search 5,287 common foods from USDA FoodData Central and log them by portion.
+- 🔎 Search 9,728 foods (5,287 from USDA FoodData Central, 2,854 from the UK's CoFID and 1,587 from the Australian Food Composition Database) and log them by portion.
+- 🍽️ Recommended eats: with calories left, healthy ideas that fit (e.g. 1 Cavendish banana, roughly 100–120 g, for 95–114 kcal), protein-rich first when you still need protein.
+- 📋 Exercise list for today: the exercises you've rested longest, mixed across body parts, topped up with common exercises you haven't tried.
 - 📒 My foods & recipes (log by servings), saved meals, workout routines, and copying any previous day.
 
 ## Install on iPhone
@@ -109,7 +111,7 @@ $$\text{kcal} = (\text{MET} - 1) \times W \times \frac{t}{60}$$
 
 $$t = \frac{n \times (45 + r)}{60}$$
 
-**USDA foods** (U.S. Department of Agriculture, 2024): calories and protein from the USDA value per 100 g and the portion you pick
+**Database foods** (U.S. Department of Agriculture, 2024; Public Health England, 2021; Food Standards Australia New Zealand, 2025): calories and protein from the value per 100 g and the portion you pick
 
 $$\text{kcal} = \frac{\text{kcal per 100 g} \times \text{portion (g)} \times \text{how many}}{100}$$
 
@@ -150,11 +152,15 @@ Institute of Medicine. (2005). *Dietary reference intakes for energy, carbohydra
 
 McArdle, W. D., Katch, F. I., & Katch, V. L. (2015). *Exercise physiology: Nutrition, energy, and human performance* (8th ed.). Wolters Kluwer Health.
 
+Food Standards Australia New Zealand. (2025). *Australian Food Composition Database – Release 3* [Data set]. FSANZ. https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd
+
 Mifflin, M. D., St Jeor, S. T., Hill, L. A., Scott, B. J., Daugherty, S. A., & Koh, Y. O. (1990). A new predictive equation for resting energy expenditure in healthy individuals. *The American Journal of Clinical Nutrition, 51*(2), 241–247. https://doi.org/10.1093/ajcn/51.2.241
 
 Morton, R. W., Murphy, K. T., McKellar, S. R., Schoenfeld, B. J., Henselmans, M., Helms, E., Aragon, A. A., Devries, M. C., Banfield, L., Krieger, J. W., & Phillips, S. M. (2018). A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults. *British Journal of Sports Medicine, 52*(6), 376–384. https://doi.org/10.1136/bjsports-2017-097608
 
 National Heart, Lung, and Blood Institute. (1998). *Clinical guidelines on the identification, evaluation, and treatment of overweight and obesity in adults: The evidence report* (NIH Publication No. 98-4083). National Institutes of Health.
+
+Public Health England. (2021). *McCance and Widdowson's composition of foods integrated dataset (CoFID) 2021* [Data set]. GOV.UK. https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid
 
 Shcherbina, A., Mattsson, C. M., Waggott, D., Salisbury, H., Christle, J. W., Hastie, T., Wheeler, M. T., & Ashley, E. A. (2017). Accuracy in wrist-worn, sensor-based measurements of heart rate and energy expenditure in a diverse cohort. *Journal of Personalized Medicine, 7*(2), 3. https://doi.org/10.3390/jpm7020003
 
@@ -181,7 +187,14 @@ This app is a personal logging tool, provided as is, without any warranty. Use i
 The 1,111 activities and MET values in the app are from the **2024 Adult Compendium of Physical Activities** (Herrmann et al., 2024), taken from the official PDF (February 2025 release, ages 19–59). Each activity keeps its Compendium code and description so it can be checked against the source. The published paper reports 1,114 activities; the PDF lists 1,111, and the app matches the PDF.
 
 ## Food data
-The 5,287 foods in the food search are the USDA FoodData Central **survey foods** (FNDDS 2021–2023, published 31 October 2024), which describe foods as commonly eaten in the US, from the national NHANES dietary survey. Baby foods and infant formula are left out. Each food keeps its FDC ID and USDA portions so values can be checked at fdc.nal.usda.gov. USDA FoodData Central data is in the public domain (CC0). Foods that aren't in it (for example many regional dishes) can be added under My foods.
+The 5,287 foods in the food search are the USDA FoodData Central **survey foods** (FNDDS 2021–2023, published 31 October 2024), which describe foods as commonly eaten in the US, from the national NHANES dietary survey. Baby foods and infant formula are left out. Each food keeps its FDC ID and USDA portions so values can be checked at fdc.nal.usda.gov. USDA FoodData Central data is in the public domain (CC0). Two more open databases are included:
+
+- **UK:** 2,854 foods from McCance and Widdowson's *Composition of Foods Integrated Dataset* (CoFID 2021, Public Health England), per 100 g (alcoholic drinks per 100 mL). Spices with no energy value are left out. Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). CoFID gives code 13-669 to two foods, so raw watercress is stored as 13-669-2.
+- **Australia:** 1,587 foods from the *Australian Food Composition Database – Release 3* (Food Standards Australia New Zealand, 2025), © Food Standards Australia New Zealand, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). kcal = energy with dietary fibre (kJ) ÷ 4.184. Infant formula is left out.
+
+These two have no household portions, so you pick 100 g or type the grams. Foods that aren't in any of them (for example many regional dishes) can be added under My foods. The Canadian Nutrient File was considered, but its download site could not be reached when the data was gathered.
+
+**Recommended eats** use 35 curated healthy foods from these databases. Calories are the database value per 100 g × the usual weight of the portion, given as a range because sizes vary.
 
 ## How it was made
 The ideas, features and design direction are my own: what to track, how logging should feel (quick "+" sheets, dated entries,
