@@ -2,6 +2,17 @@
 
 All notable changes to Daily Tracker. The version is also shown at the bottom of the app (tap it for "What's new").
 
+## 2.1.0 · 2026-12-20 · Build your meal
+- Meal draft, new style: build each meal one pick at a time (protein, vegetable, carb, then a sauce or seasoning). Healthier ingredients earn 0 to 2 coins each (breakfast, lunch and dinner, up to 15 a day); each round also offers a junk card that costs coins, and you can take fast food instead. "Surprise me" fills in the rest.
+- Daily missions: three small ones a day (log 3 meals, 6,000 steps, a workout...), +2 coins each and +3 for all three. Monthly missions stay the big ones and now show their coins (+25 each, +50 for the level).
+- Boss mission: one optional, harder challenge each run for +60 coins. It never counts against you.
+- Monthly events in January, April, July and October: +3 coins on each day that matches the theme.
+- More diets: halal, kosher and low sodium, plus no pork, no beef, no red meat, no fish, no shellfish, dairy-, egg- and gluten-free and no soy. Food search can hide foods that may not fit.
+- Protein by age: teens get at least the recommended amount for their age and sex; from 65, at least 1.0–1.2 g per kg (PROT-AGE). From 65 the calculator also keeps weight loss within 750 kcal a day below maintenance.
+- From 65: chair-stand and 6-minute-walk medals against the Senior Fitness Test norms.
+- Treats can repeat monthly; save a trophy picture of your character to share; your backup file can update itself (Chrome and Edge on a computer).
+- Clearer saving: everything is saved on your phone straight away, and the bar only reminds you to make a backup file. Tidier Level tab and treat shop.
+
 ## 2.0.0 · 2026-12-20 · Game mode
 - New first-run setup: what to call you, birth year, sex, height, weight, main goal, diet and allergies, and whether you want to Play or Just track. It asks again (at most once a day) only while details are missing, and Settings > My details changes any answer.
 - Game mode (Settings, on or off at any time; off is the classic tracker and nothing is ever deleted): Quests (Calories, PRs, Money), Weight, Stats and a new Level tab.

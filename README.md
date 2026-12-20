@@ -20,6 +20,10 @@ A personal food, workout, money and body-weight tracker that runs entirely in th
 - 🧑 **First-run setup**: what to call you, age, weight, goals, diet and allergies, and whether you want to just track or play. Change any of it later in Settings → My details.
 - 🎮 **Game mode** (optional, switch it on or off any time; nothing is deleted): Quests (Calories, PRs, Money), Weight, Stats and a **Level** tab with a character sheet of six stats from your own logs, three missions a month toward Level 25, a trophy cabinet of 26 permanent milestones, coins you earn from healthy habits and spend on treats you choose, cardio fitness medals compared with published research, and a daily meal draft of three healthy meals (plus one treat card) built from USDA ingredients with full nutrient stats.
 - 🩺 **Health profile**: diet, allergies, ingredients to avoid and injuries shape the suggestions (Recommended eats, food search flags with an option to hide them, the exercise list with lower-load ideas, and the meal draft). Age-aware rules for under-18s and over-65s, and a weekly card that compares your logged activity with the WHO guidelines for your age. Information only, never blocking.
+- 🃏 **Build your meal** (Game mode): pick a protein, vegetable, carb and finish from dealt cards. Healthier picks earn coins, junk cards cost coins.
+- 🎯 **Daily missions** (small coins), monthly missions (+25 each, +50 per level), an optional boss mission (+60) and monthly events.
+- 🏅 From 65: chair-stand and 6-minute-walk medals. Save a trophy picture to share; treats can repeat monthly.
+- 💾 Everything is saved on your phone straight away; the Save button makes a backup file, and Chrome or Edge on a computer can keep that file updated by itself.
 - 🏃 Distance and pace for cardio: fill any two of distance, time and pace; running and walking calories follow your speed.
 
 ## Install on iPhone
@@ -134,15 +138,21 @@ American College of Sports Medicine. (2021). *ACSM's guidelines for exercise tes
 
 Ashwell, M., Gunn, P., & Gibson, S. (2012). Waist-to-height ratio is a better screening tool than waist circumference and BMI for adult cardiometabolic risk factors: Systematic review and meta-analysis. *Obesity Reviews, 13*(3), 275–286. https://doi.org/10.1111/j.1467-789X.2011.00952.x
 
+Bauer, J., Biolo, G., Cederholm, T., Cesari, M., Cruz-Jentoft, A. J., Morley, J. E., et al. (2013). Evidence-based recommendations for optimal dietary protein intake in older people: A position paper from the PROT-AGE Study Group. *Journal of the American Medical Directors Association, 14*(8), 542–559. https://pubmed.ncbi.nlm.nih.gov/23867520/
+
 Bull, F. C., Al-Ansari, S. S., Biddle, S., Borodulin, K., Buman, M. P., Cardon, G., Carty, C., Chaput, J.-P., Chastin, S., Chou, R., Dempsey, P. C., DiPietro, L., Ekelund, U., Firth, J., Friedenreich, C. M., Garcia, L., Gichu, M., Jago, R., Katzmarzyk, P. T., … Willumsen, J. F. (2020). World Health Organization 2020 guidelines on physical activity and sedentary behaviour. *British Journal of Sports Medicine, 54*(24), 1451–1462. https://doi.org/10.1136/bjsports-2020-102955
 
 Compendium of Physical Activities. (2024). *2024 Adult Compendium of Physical Activities* [Data set]. Arizona State University. https://pacompendium.com/adult-compendium/
+
+Cossio-Bolaños, M., Vidal-Espinoza, R., Villar-Cifuentes, I., de Campos, L. F. C. C., de Lázari, M. S. R., Urra-Albornoz, C., Sulla-Torres, J., & Gomez-Campos, R. (2024). Functional fitness benchmark values for older adults: A systematic review. *Frontiers in Public Health, 12*, 1335311. https://doi.org/10.3389/fpubh.2024.1335311
 
 Deurenberg, P., Weststrate, J. A., & Seidell, J. C. (1991). Body mass index as a measure of body fatness: Age- and sex-specific prediction formulas. *British Journal of Nutrition, 65*(2), 105–114. https://doi.org/10.1079/BJN19910073
 
 Epley, B. (1985). Poundage chart. In *Boyd Epley workout*. Body Enterprises.
 
 Food and Agriculture Organization of the United Nations. (2004). *Human energy requirements: Report of a joint FAO/WHO/UNU expert consultation* (Food and Nutrition Technical Report Series No. 1). FAO. https://www.fao.org/3/y5686e/y5686e00.htm
+
+Food Standards Australia New Zealand. (2025). *Australian Food Composition Database – Release 3* [Data set]. FSANZ. https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd
 
 Frankenfield, D., Roth-Yousey, L., & Compher, C. (2005). Comparison of predictive equations for resting metabolic rate in healthy nonobese and obese adults: A systematic review. *Journal of the American Dietetic Association, 105*(5), 775–789. https://doi.org/10.1016/j.jada.2005.02.005
 
@@ -160,8 +170,6 @@ Kaminsky, L. A., Arena, R., & Myers, J. (2015). Reference standards for cardiore
 
 McArdle, W. D., Katch, F. I., & Katch, V. L. (2015). *Exercise physiology: Nutrition, energy, and human performance* (8th ed.). Wolters Kluwer Health.
 
-Food Standards Australia New Zealand. (2025). *Australian Food Composition Database – Release 3* [Data set]. FSANZ. https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd
-
 Mifflin, M. D., St Jeor, S. T., Hill, L. A., Scott, B. J., Daugherty, S. A., & Koh, Y. O. (1990). A new predictive equation for resting energy expenditure in healthy individuals. *The American Journal of Clinical Nutrition, 51*(2), 241–247. https://doi.org/10.1093/ajcn/51.2.241
 
 Morton, R. W., Murphy, K. T., McKellar, S. R., Schoenfeld, B. J., Henselmans, M., Helms, E., Aragon, A. A., Devries, M. C., Banfield, L., Krieger, J. W., & Phillips, S. M. (2018). A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults. *British Journal of Sports Medicine, 52*(6), 376–384. https://doi.org/10.1136/bjsports-2017-097608
@@ -172,11 +180,13 @@ Public Health England. (2021). *McCance and Widdowson's composition of foods int
 
 Shcherbina, A., Mattsson, C. M., Waggott, D., Salisbury, H., Christle, J. W., Hastie, T., Wheeler, M. T., & Ashley, E. A. (2017). Accuracy in wrist-worn, sensor-based measurements of heart rate and energy expenditure in a diverse cohort. *Journal of Personalized Medicine, 7*(2), 3. https://doi.org/10.3390/jpm7020003
 
-WHO Expert Consultation. (2004). Appropriate body-mass index for Asian populations and its implications for policy and intervention strategies. *The Lancet, 363*(9403), 157–163. https://doi.org/10.1016/S0140-6736(03)15268-3
-
 U.S. Department of Agriculture & U.S. Department of Health and Human Services. (2020). *Dietary guidelines for Americans, 2020–2025* (9th ed.). https://www.dietaryguidelines.gov/ (Appendix 1, Table A1-2: daily nutritional goals by age-sex group.)
 
 U.S. Department of Agriculture, Agricultural Research Service. (2024). *FoodData Central: Survey foods (Food and Nutrient Database for Dietary Studies 2021–2023)* [Data set]. https://fdc.nal.usda.gov/
+
+Waters, D. L., Ward, A. L., & Villareal, D. T. (2013). Weight loss in obese adults 65 years and older: A review of the controversy. *Experimental Gerontology, 48*(10), 1054–1061. https://doi.org/10.1016/j.exger.2013.02.005
+
+WHO Expert Consultation. (2004). Appropriate body-mass index for Asian populations and its implications for policy and intervention strategies. *The Lancet, 363*(9403), 157–163. https://doi.org/10.1016/S0140-6736(03)15268-3
 
 Wishnofsky, M. (1958). Caloric equivalents of gained or lost weight. *The American Journal of Clinical Nutrition, 6*(5), 542–546. https://doi.org/10.1093/ajcn/6.5.542
 
@@ -207,10 +217,15 @@ These two have no household portions, so you pick 100 g or type the grams. Foods
 **Recommended eats** use 35 curated healthy foods from these databases. Calories are the database value per 100 g × the usual weight of the portion, given as a range because sizes vary.
 
 ## Game data and its sources
-- **Meal draft:** 76 ingredients and 22 treat cards are USDA FoodData Central survey foods (FNDDS, public domain), with 25 nutrients each per 100 g. These survey foods describe foods as usually prepared, salt included, so a main meal counts as healthy (free) under half of the daily sodium limit and with saturated fat under 10% of its calories. Diet and allergy tags describe typical recipes; always check labels.
+- **Meal draft:** 76 ingredients and 22 junk cards are USDA FoodData Central survey foods (FNDDS, public domain), with 25 nutrients each per 100 g. You build each meal in four rounds (protein, vegetable, carb, finish). Within each round the healthiest third of the ingredients earn 2 coins, the middle third 1 and the rest 0; "healthiest" adds up how much of the day's fibre, vitamins and minerals one usual portion gives, minus its share of the daily sodium limit and of 22 g saturated fat. Junk cards cost coins (more for more calories and fewer nutrients). Survey foods describe foods as usually prepared, salt included. Teriyaki is treated as containing alcohol (it is usually made with mirin or sake), so halal leaves it out.
 - **Daily nutrient goals:** the age-sex goals of the *Dietary Guidelines for Americans 2020–2025*, Appendix 1, Table A1-2 (based on the Dietary Reference Intakes). Vitamin D is not shown because the table uses IU and the food data micrograms.
 - **Cardio medals:** FRIEND treadmill VO2max percentiles (Kaminsky et al., 2015, Table 3), 7,783 US adults aged 20–79 without known cardiovascular disease. Tiers: Bronze 25th, Silver 50th, Gold 75th, Platinum 90th, Diamond 95th percentile of your sex and age decade. A watch's VO2max is an estimate, so a medal from it is too. Strength and push-up medals are not included because their research tables could not be read in full, and medals are never built on guessed numbers.
 - **Activity guidance by age:** WHO 2020 guidelines (Bull et al., 2020).
+- **Protein by age:** under 18, at least the RDA in grams for your age and sex (Dietary Guidelines Table A1-2); from 65, at least 1.0–1.2 g per kg body weight a day, 1.2 or more if active (PROT-AGE, Bauer et al., 2013). People with severe kidney disease may need less and should ask their doctor.
+- **Weight loss from 65:** the plan stays within 750 kcal a day below maintenance, the largest deficit used in the weight-loss trials in adults 65 and over reviewed by Waters, Ward & Villareal (2013), who also found some muscle and bone were lost. The app pairs this with strength work and protein advice.
+- **Chair-stand and walk medals (65 and over):** the Senior Fitness Test norms of Rikli and Jones (US women and men, by sex and 5-year age group) as reported in the systematic review by Cossio-Bolaños et al. (2024, CC BY), which gives the 10th, 50th and 90th percentiles; so there are three tiers (Bronze, Silver, Gold).
+- **Not included:** lifting and push-up medals for adults. Their full percentile tables could not be read (the powerlifting norms of van den Hoek et al., 2024 are not open access; the push-up norms page refused access), and medals are never built on guessed numbers.
+- **Halal and kosher:** the app hides pork, alcohol, shellfish and (kosher) meat with dairy or fish in one meal, but it cannot check how food was slaughtered, prepared or certified.
 - **Level 25 standards** (bench press 1× body weight, squat 1.25×, deadlift 1.5×, 40 push-ups, 5 km in 30 minutes) are game goals set by this app, not research norms.
 
 ## How it was made
