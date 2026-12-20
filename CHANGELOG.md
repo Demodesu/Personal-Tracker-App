@@ -2,6 +2,20 @@
 
 All notable changes to Daily Tracker. The version is also shown at the bottom of the app (tap it for "What's new").
 
+## 2.0.0 · 2026-12-20 · Game mode
+- New first-run setup: what to call you, birth year, sex, height, weight, main goal, diet and allergies, and whether you want to Play or Just track. It asks again (at most once a day) only while details are missing, and Settings > My details changes any answer.
+- Game mode (Settings, on or off at any time; off is the classic tracker and nothing is ever deleted): Quests (Calories, PRs, Money), Weight, Stats and a new Level tab.
+- Level tab: a character sheet with six stats worked out from your last 30 days (Strength, Endurance, Nutrition, Consistency, Physique, Finance; tap one to see the formula), three missions a month written for you from a baseline test, a 25-level journey (24 months by default, or 12 or 18), one swap a month, carry-over, injury mode and a level-up celebration. Levels never go down.
+- Trophy cabinet: 26 milestones from your own logs (PRs, workout days, streaks, kilograms lifted, first 5 km, body-weight lifts...). They are permanent, and up to 3 can be shown beside your name.
+- Coins and a treat shop: coins for workouts, PRs, steps, logging food, staying within your calorie goal (never for eating less: food coins need at least 1,200 or 1,500 kcal), protein, no-spend days and streaks, capped at 40 a day. Spend them on treats (with optional calorie or expense logging and Undo).
+- Cardio medals from research: enter a VO2max (lab or watch) and see where it sits against US adults of your age and sex in the FRIEND study (Kaminsky et al., 2015). Only reached tiers are shown, never a below-average message.
+- Daily meal draft: 3 meals built from 76 USDA ingredients in 7 cuisine styles, sized to your calories and protein left, plus 1 wildcard treat. Each card shows 25 nutrients against the goals for your age and sex (Dietary Guidelines 2020–2025). Healthy meals are free; salty or fatty ones and wildcards cost coins.
+- Nutrient bars and an adaptive deal: your draft meals show how much of 12 key vitamins and minerals you got, and nutrients you are low on make rich ingredients more likely. Level 25 ends with the Healthiest Self capstone.
+- Health profile (Settings): diet (vegetarian, pescatarian, vegan), 9 allergies, ingredients to avoid, and injuries (Avoid or Take it easy, checked again after 4 weeks). Recommended eats skip what doesn't fit, food search flags names that may contain them (with an option to hide those), and the exercise list leaves out exercises that load an injured area, says which ones it skipped and suggests lower-load ones. A PRs card shows your last 7 days against the WHO activity guidelines for your age. Information only, never blocking.
+- Age-aware: activity guidance for your age group (WHO 2020); under 18 the calculator sets no weight-loss or body-fat targets and the game has no max-lift missions or adult medals; at 65 and over, missions use chair stands, balance and walking tests.
+- Cardio distance: an optional distance with a pace calculator (fill any two of distance, time and pace), calories by running or walking speed, km or miles, and a Distance column in exports.
+- New item art: hand-drawn coins, chest, trophy, medals and level badge.
+
 ## 1.14.0 · 2026-12-15 · Ignore list
 - Exercise list: tap 🚫 next to an exercise to ignore it. It leaves the list right away and the next most-rested exercise takes its place (Undo if it was a mistake).
 - Ignore list (link under the exercise list): see everything you have ignored, take exercises off with Remove, or add any exercise, your own or a common one, with the same dropdown as when logging. Ignored exercises keep their logs and PRs, can still be logged any time, and stay ignored when you rename them.

@@ -17,6 +17,10 @@ A personal food, workout, money and body-weight tracker that runs entirely in th
 - 🍽️ Recommended eats: with calories left, healthy ideas that fit (e.g. 1 Cavendish banana, roughly 100–120 g, for 95–114 kcal), protein-rich first when you still need protein.
 - 📋 Exercise list for today: the exercises you've rested longest, mixed across body parts, topped up with common exercises you haven't tried. Tap 🚫 to ignore one you don't want (the next one takes its place); manage the ignore list any time.
 - 📒 My foods & recipes (log by servings), saved meals, workout routines, and copying any previous day.
+- 🧑 **First-run setup**: what to call you, age, weight, goals, diet and allergies, and whether you want to just track or play. Change any of it later in Settings → My details.
+- 🎮 **Game mode** (optional, switch it on or off any time; nothing is deleted): Quests (Calories, PRs, Money), Weight, Stats and a **Level** tab with a character sheet of six stats from your own logs, three missions a month toward Level 25, a trophy cabinet of 26 permanent milestones, coins you earn from healthy habits and spend on treats you choose, cardio fitness medals compared with published research, and a daily meal draft of three healthy meals (plus one treat card) built from USDA ingredients with full nutrient stats.
+- 🩺 **Health profile**: diet, allergies, ingredients to avoid and injuries shape the suggestions (Recommended eats, food search flags with an option to hide them, the exercise list with lower-load ideas, and the meal draft). Age-aware rules for under-18s and over-65s, and a weekly card that compares your logged activity with the WHO guidelines for your age. Information only, never blocking.
+- 🏃 Distance and pace for cardio: fill any two of distance, time and pace; running and walking calories follow your speed.
 
 ## Install on iPhone
 1. Open the GitHub Pages link in **Safari**.
@@ -130,6 +134,8 @@ American College of Sports Medicine. (2021). *ACSM's guidelines for exercise tes
 
 Ashwell, M., Gunn, P., & Gibson, S. (2012). Waist-to-height ratio is a better screening tool than waist circumference and BMI for adult cardiometabolic risk factors: Systematic review and meta-analysis. *Obesity Reviews, 13*(3), 275–286. https://doi.org/10.1111/j.1467-789X.2011.00952.x
 
+Bull, F. C., Al-Ansari, S. S., Biddle, S., Borodulin, K., Buman, M. P., Cardon, G., Carty, C., Chaput, J.-P., Chastin, S., Chou, R., Dempsey, P. C., DiPietro, L., Ekelund, U., Firth, J., Friedenreich, C. M., Garcia, L., Gichu, M., Jago, R., Katzmarzyk, P. T., … Willumsen, J. F. (2020). World Health Organization 2020 guidelines on physical activity and sedentary behaviour. *British Journal of Sports Medicine, 54*(24), 1451–1462. https://doi.org/10.1136/bjsports-2020-102955
+
 Compendium of Physical Activities. (2024). *2024 Adult Compendium of Physical Activities* [Data set]. Arizona State University. https://pacompendium.com/adult-compendium/
 
 Deurenberg, P., Weststrate, J. A., & Seidell, J. C. (1991). Body mass index as a measure of body fatness: Age- and sex-specific prediction formulas. *British Journal of Nutrition, 65*(2), 105–114. https://doi.org/10.1079/BJN19910073
@@ -150,6 +156,8 @@ Hodgdon, J. A., & Beckett, M. B. (1984b). *Prediction of percent body fat for U.
 
 Institute of Medicine. (2005). *Dietary reference intakes for energy, carbohydrate, fiber, fat, fatty acids, cholesterol, protein, and amino acids*. The National Academies Press. https://doi.org/10.17226/10490
 
+Kaminsky, L. A., Arena, R., & Myers, J. (2015). Reference standards for cardiorespiratory fitness measured with cardiopulmonary exercise testing: Data from the Fitness Registry and the Importance of Exercise National Database. *Mayo Clinic Proceedings, 90*(11), 1515–1523. https://doi.org/10.1016/j.mayocp.2015.07.026
+
 McArdle, W. D., Katch, F. I., & Katch, V. L. (2015). *Exercise physiology: Nutrition, energy, and human performance* (8th ed.). Wolters Kluwer Health.
 
 Food Standards Australia New Zealand. (2025). *Australian Food Composition Database – Release 3* [Data set]. FSANZ. https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd
@@ -165,6 +173,8 @@ Public Health England. (2021). *McCance and Widdowson's composition of foods int
 Shcherbina, A., Mattsson, C. M., Waggott, D., Salisbury, H., Christle, J. W., Hastie, T., Wheeler, M. T., & Ashley, E. A. (2017). Accuracy in wrist-worn, sensor-based measurements of heart rate and energy expenditure in a diverse cohort. *Journal of Personalized Medicine, 7*(2), 3. https://doi.org/10.3390/jpm7020003
 
 WHO Expert Consultation. (2004). Appropriate body-mass index for Asian populations and its implications for policy and intervention strategies. *The Lancet, 363*(9403), 157–163. https://doi.org/10.1016/S0140-6736(03)15268-3
+
+U.S. Department of Agriculture & U.S. Department of Health and Human Services. (2020). *Dietary guidelines for Americans, 2020–2025* (9th ed.). https://www.dietaryguidelines.gov/ (Appendix 1, Table A1-2: daily nutritional goals by age-sex group.)
 
 U.S. Department of Agriculture, Agricultural Research Service. (2024). *FoodData Central: Survey foods (Food and Nutrient Database for Dietary Studies 2021–2023)* [Data set]. https://fdc.nal.usda.gov/
 
@@ -195,6 +205,13 @@ The 5,287 foods in the food search are the USDA FoodData Central **survey foods*
 These two have no household portions, so you pick 100 g or type the grams. Foods that aren't in any of them (for example many regional dishes) can be added under My foods. The Canadian Nutrient File was considered, but its download site could not be reached when the data was gathered.
 
 **Recommended eats** use 35 curated healthy foods from these databases. Calories are the database value per 100 g × the usual weight of the portion, given as a range because sizes vary.
+
+## Game data and its sources
+- **Meal draft:** 76 ingredients and 22 treat cards are USDA FoodData Central survey foods (FNDDS, public domain), with 25 nutrients each per 100 g. These survey foods describe foods as usually prepared, salt included, so a main meal counts as healthy (free) under half of the daily sodium limit and with saturated fat under 10% of its calories. Diet and allergy tags describe typical recipes; always check labels.
+- **Daily nutrient goals:** the age-sex goals of the *Dietary Guidelines for Americans 2020–2025*, Appendix 1, Table A1-2 (based on the Dietary Reference Intakes). Vitamin D is not shown because the table uses IU and the food data micrograms.
+- **Cardio medals:** FRIEND treadmill VO2max percentiles (Kaminsky et al., 2015, Table 3), 7,783 US adults aged 20–79 without known cardiovascular disease. Tiers: Bronze 25th, Silver 50th, Gold 75th, Platinum 90th, Diamond 95th percentile of your sex and age decade. A watch's VO2max is an estimate, so a medal from it is too. Strength and push-up medals are not included because their research tables could not be read in full, and medals are never built on guessed numbers.
+- **Activity guidance by age:** WHO 2020 guidelines (Bull et al., 2020).
+- **Level 25 standards** (bench press 1× body weight, squat 1.25×, deadlift 1.5×, 40 push-ups, 5 km in 30 minutes) are game goals set by this app, not research norms.
 
 ## How it was made
 The ideas, features and design direction are my own: what to track, how logging should feel (quick "+" sheets, dated entries,
