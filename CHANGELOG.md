@@ -2,6 +2,10 @@
 
 All notable changes to Daily Tracker. The version is also shown at the bottom of the app (tap it for "What's new").
 
+## 3.2.1 · 2026-12-21 · Support Daily Tracker
+- Support Daily Tracker: a ☕ button at the bottom of every page shows a QR code and a link to buymeacoffee.com/demodesu. It's optional, and the app sends nothing there.
+- The README has a Support section with the same link and QR code, and both start with a note from the developer.
+
 ## 3.2.0 · 2026-12-21 · Today's workout
 - Today's workout (PRs tab) has a schedule: Push and Pull days take turns, each with 4 exercises (always one for the legs) plus 1 stretch. In Game mode, rest days get two easy stretches.
 - Pick today's style: bodyweight (no equipment), free weights or compound. Your choice is kept for the next day.

@@ -26,6 +26,17 @@ Daily Tracker is a web app: you get it from a website, **not** from the App Stor
 - No **Add to Home Screen** on iPhone? Make sure you're in Safari, and scroll down the Share list (it's below the app icons).
 - After the first visit the app works offline. Your data stays on your phone and is never sent anywhere. Updates arrive by themselves when you open it with internet.
 
+## ☕ Support Daily Tracker
+> Hello everyone, I wanted to develop this app to help people keep track of their goals and achieve good health. If you enjoy the app, I would appreciate a donation to further provide you guys with better updates. I appreciate it a lot.
+
+Daily Tracker is free, with no ads, no accounts and no tracking, and every feature stays free either way. To donate:
+
+**[buymeacoffee.com/demodesu](https://buymeacoffee.com/demodesu)**
+
+<img src="buymeacoffee-qr.svg" alt="QR code for buymeacoffee.com/demodesu" width="200" height="200">
+
+Scan it with your phone's camera. In the app, tap **☕ Support Daily Tracker** at the bottom of any page for the same link and QR code. The app never sends anything to Buy Me a Coffee; the link only opens their website when you tap it.
+
 ## What it does
 
 - 🆓 **Completely free.** No ads, no subscriptions, no in-app purchases.
@@ -79,6 +90,7 @@ Open the link in **Chrome** → menu (⋮) → **Add to Home screen** / **Instal
 - `game-art.webp`: the 3D game art (one sprite sheet of 61 renders). Optional: without it the app falls back to its drawn icons
 - `exercise-moves.webp`: the 3D how-to animations (6 frames for each of the 43 exercises). Optional: without it the workout shows icons
 - `sw.js`: offline cache (does not contain your data)
+- `buymeacoffee-qr.svg`: the QR code for the support link shown above (the app draws its own copy, so it isn't needed to run the app)
 - `CHANGELOG.md`: version history (also in the app: tap the version at the bottom)
 - `LICENSE`: MIT license
 
