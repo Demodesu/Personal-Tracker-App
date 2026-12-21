@@ -24,6 +24,7 @@ Daily Tracker is a web app: you get it from a website, **not** from the App Stor
 **If it doesn't work**
 - Got the link in a chat app (LINE, Messenger, Instagram, WhatsApp…)? It may have opened inside that app's own browser, which can't install apps. Tap the **⋯** menu and choose **Open in Safari** (iPhone) or **Open in Chrome** (Android), then follow the steps above.
 - No **Add to Home Screen** on iPhone? Make sure you're in Safari, and scroll down the Share list (it's below the app icons).
+- Still seeing an old version after an update? Close the app completely (swipe it away), wait a minute, and open it again with internet. The version is at the bottom of every page; tap it for What's new.
 - After the first visit the app works offline. Your data stays on your phone and is never sent anywhere. Updates arrive by themselves when you open it with internet.
 
 ## ☕ Support Daily Tracker

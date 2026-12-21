@@ -2,6 +2,9 @@
 
 All notable changes to Daily Tracker. The version is also shown at the bottom of the app (tap it for "What's new").
 
+## 3.3.1 · 2026-12-21 · Faster updates
+- Updates arrive straight away: the app now always checks for the newest version when it opens online, instead of sometimes reusing a copy up to 10 minutes old, and it saves fresh files for offline use.
+
 ## 3.3.0 · 2026-12-21 · Your character and real fights
 - Tidier screens: the PRs tab is now Train (today's workout first, then your personal records), and the Level tab has three parts: Today (missions, dungeon, events, meal draft), Character and Collection. The part you pick is remembered.
 - Weekly review: on Mondays, Today shows last week at a glance (food, protein, weight trend, training, money, gold) with one suggestion for the week ahead. Earlier weeks are under Stats › Weekly review.

@@ -1168,8 +1168,14 @@
    ===================================================================== */
 
 // App version: bump this (and the cache name in sw.js) with every update, and add an entry to VERSION_HISTORY.
-const APP_VERSION = '3.3.0';
+const APP_VERSION = '3.3.1';
 const VERSION_HISTORY = [
+  {
+    version: '3.3.1', date: '2026-12-21', title: 'Faster updates',
+    changes: [
+      'Updates arrive straight away: the app now always checks for the newest version when it opens online, instead of sometimes reusing a copy up to 10 minutes old, and it saves fresh files for offline use.'
+    ]
+  },
   {
     version: '3.3.0', date: '2026-12-21', title: 'Your character and real fights',
     changes: [
