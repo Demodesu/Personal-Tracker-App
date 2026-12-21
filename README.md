@@ -2,6 +2,32 @@
 
 A personal food, workout, money and body-weight tracker that runs entirely in the browser.
 
+## 📲 Install it on your phone (about 2 minutes)
+Daily Tracker is a web app: you get it from a website, **not** from the App Store or Google Play. Open this link on your phone:
+
+### **https://demodesu.github.io/Personal-Tracker-App/**
+
+(If you type it in, use the browser's address bar, not a search box: `demodesu.github.io/Personal-Tracker-App`. The address ends in **github.io** because the app is hosted for free on GitHub Pages.)
+
+**iPhone or iPad (Safari)**
+1. Open the link in **Safari**.
+2. Tap the **Share** button (the square with an arrow pointing up) at the bottom of the screen.
+3. Scroll down and tap **Add to Home Screen**, then **Add**.
+4. From now on, open Daily Tracker from its new home-screen icon.
+
+**Android (Chrome)**
+1. Open the link in **Chrome**.
+2. Tap the **⋮** menu at the top right.
+3. Tap **Install app** (on some phones it says **Add to Home screen**), then **Install**.
+4. Open Daily Tracker from its new icon.
+
+**If it doesn't work**
+- Got the link in a chat app (LINE, Messenger, Instagram, WhatsApp…)? It may have opened inside that app's own browser, which can't install apps. Tap the **⋯** menu and choose **Open in Safari** (iPhone) or **Open in Chrome** (Android), then follow the steps above.
+- No **Add to Home Screen** on iPhone? Make sure you're in Safari, and scroll down the Share list (it's below the app icons).
+- After the first visit the app works offline. Your data stays on your phone and is never sent anywhere. Updates arrive by themselves when you open it with internet.
+
+## What it does
+
 - 🆓 **Completely free.** No ads, no subscriptions, no in-app purchases.
 - 🙈 **No data collection.** No accounts, no tracking, no analytics. Nothing you log is ever sent anywhere; it stays in your own browser on your own device.
 - ✈️ **Works offline.** After the first visit it opens without internet, and it can be added to the home screen like an app.
@@ -15,21 +41,21 @@ A personal food, workout, money and body-weight tracker that runs entirely in th
 - 🔥 Calories burned from steps and workouts (all 1,111 activities of the 2024 Compendium, searchable, plus automatic weight-training estimates), optionally added to your daily food goal.
 - 🔎 Search 9,728 foods (5,287 from USDA FoodData Central, 2,854 from the UK's CoFID and 1,587 from the Australian Food Composition Database) and log them by portion.
 - 🍽️ Recommended eats: with calories left, healthy ideas that fit (e.g. 1 Cavendish banana, roughly 100–120 g, for 95–114 kcal), protein-rich first when you still need protein.
-- 📋 Exercise list for today: the exercises you've rested longest, mixed across body parts, topped up with common exercises you haven't tried. Tap 🚫 to ignore one you don't want (the next one takes its place); manage the ignore list any time.
+- 📋 **Today's workout** (PRs tab): Push and Pull days take turns, with 4 exercises (always one for the legs) plus a stretch, chosen from a 43-exercise beginner library. Pick today's style: bodyweight, free weights or compound. Each exercise has a 3D how-to animation, step-by-step instructions and an easier version; beginner steps come first (wall push-ups before knee push-ups before push-ups). Tap 🚫 to swap one out; your injuries and age are respected.
 - 📒 My foods & recipes (log by servings), saved meals, workout routines, and copying any previous day.
 - 🧑 **First-run setup**: what to call you, age, weight, goals, diet and allergies, and whether you want to just track or play. Change any of it later in Settings → My details.
 - 🎮 **Game mode** (optional, switch it on or off any time; nothing is deleted): Quests (Calories, PRs, Money), Weight, Stats and a **Level** tab with a character sheet of six stats from your own logs, three missions a month toward Level 25, a trophy cabinet of 26 permanent milestones, gold you earn from missions and healthy meals and spend on equipment, a daily dungeon run, cardio fitness medals compared with published research, and a daily meal draft where you build each meal from USDA ingredients with full nutrient stats.
 - 🩺 **Health profile**: diet, allergies, ingredients to avoid and injuries shape the suggestions (Recommended eats, food search flags with an option to hide them, the exercise list with lower-load ideas, and the meal draft). Age-aware rules for under-18s and over-65s, and a weekly card that compares your logged activity with the WHO guidelines for your age. Information only, never blocking.
 - ⚔️ **RPG** (Game mode): real-life habits build six stats; gold from missions and healthy meals buys gear; one dungeon autobattle a day with bosses that each need a different strength. Losing never costs anything and tells you what to train.
 - 🗡️ **3D game art** (Game mode): every piece of gear in all six tiers, the potions, the gold coin, the dungeon bosses and monsters are toon-shaded 3D models made in Blender, in one small image file that works offline.
-- 🃏 **Build your meal** (Game mode): pick a protein, vegetable, carb and finish from dealt cards. Healthier meals earn 3–10 gold; junk is free but earns nothing.
-- 🎯 **Daily missions**: two small exercises (5 push-ups, 10 squats, a 1 km walk…, harder every 5 levels and weighted by age) and one habit, a new set each day seeded by the date, +5 gold each. 2–3 seeded rest days a week. Monthly missions (+40 each, +100 per level), an optional boss mission (+100) and monthly events.
+- 🃏 **Build your meal** (Game mode, optional): pick a protein, vegetable, carb and finish from dealt cards. Healthier meals earn 3–10 gold as a bonus; skipping it never costs you anything, and junk is free but earns nothing.
+- 🎯 **Daily missions**: today's workout (+10 gold for every exercise and the stretch), one small exercise (5 push-ups, a 1 km walk…, harder every 5 levels and weighted by age) and one habit, a new set each day seeded by the date, +5 gold each. 2–3 seeded rest days a week. Monthly missions (+40 each, +100 per level), an optional boss mission (+100) and monthly events.
 - 🏅 From 65: chair-stand and 6-minute-walk medals. Save a trophy picture to share.
 - 💾 Everything is saved on your phone straight away; the Save button makes a backup file, and Chrome or Edge on a computer can keep that file updated by itself.
 - 🏃 Distance and pace for cardio: fill any two of distance, time and pace; running and walking calories follow your speed.
 
-## Install on iPhone
-1. Open the GitHub Pages link in **Safari**.
+## More about installing on iPhone
+1. Open the link above in **Safari**.
 2. Tap **Share → Add to Home Screen**.
 3. Always open it from the home-screen icon (data saved there isn't cleared by Safari's cleanup of unused sites).
 
@@ -51,6 +77,7 @@ Open the link in **Chrome** → menu (⋮) → **Add to Home screen** / **Instal
 - `index.html`: the whole app
 - `manifest.webmanifest`, `icon.svg` and the PNG icons: home-screen name and icon (`icon.svg` is the editable artwork)
 - `game-art.webp`: the 3D game art (one sprite sheet of 61 renders). Optional: without it the app falls back to its drawn icons
+- `exercise-moves.webp`: the 3D how-to animations (6 frames for each of the 43 exercises). Optional: without it the workout shows icons
 - `sw.js`: offline cache (does not contain your data)
 - `CHANGELOG.md`: version history (also in the app: tap the version at the bottom)
 - `LICENSE`: MIT license
@@ -137,6 +164,8 @@ $$\text{1RM} = \text{weight} \times \left(1 + \frac{\text{reps}}{30}\right)$$
 ## References
 Ainsworth, B. E., Haskell, W. L., Herrmann, S. D., Meckes, N., Bassett, D. R., Jr., Tudor-Locke, C., Greer, J. L., Vezina, J., Whitt-Glover, M. C., & Leon, A. S. (2011). 2011 Compendium of Physical Activities: A second update of codes and MET values. *Medicine & Science in Sports & Exercise, 43*(8), 1575–1581. https://doi.org/10.1249/MSS.0b013e31821ece12
 
+American College of Sports Medicine. (2009). American College of Sports Medicine position stand. Progression models in resistance training for healthy adults. *Medicine & Science in Sports & Exercise, 41*(3), 687–708. https://doi.org/10.1249/MSS.0b013e3181915670
+
 American College of Sports Medicine. (2021). *ACSM's guidelines for exercise testing and prescription* (11th ed.). Wolters Kluwer.
 
 Ashwell, M., Gunn, P., & Gibson, S. (2012). Waist-to-height ratio is a better screening tool than waist circumference and BMI for adult cardiometabolic risk factors: Systematic review and meta-analysis. *Obesity Reviews, 13*(3), 275–286. https://doi.org/10.1111/j.1467-789X.2011.00952.x
@@ -158,6 +187,8 @@ Food and Agriculture Organization of the United Nations. (2004). *Human energy r
 Food Standards Australia New Zealand. (2025). *Australian Food Composition Database – Release 3* [Data set]. FSANZ. https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd
 
 Frankenfield, D., Roth-Yousey, L., & Compher, C. (2005). Comparison of predictive equations for resting metabolic rate in healthy nonobese and obese adults: A systematic review. *Journal of the American Dietetic Association, 105*(5), 775–789. https://doi.org/10.1016/j.jada.2005.02.005
+
+Garber, C. E., Blissmer, B., Deschenes, M. R., Franklin, B. A., Lamonte, M. J., Lee, I.-M., Nieman, D. C., & Swain, D. P. (2011). American College of Sports Medicine position stand. Quantity and quality of exercise for developing and maintaining cardiorespiratory, musculoskeletal, and neuromotor fitness in apparently healthy adults: Guidance for prescribing exercise. *Medicine & Science in Sports & Exercise, 43*(7), 1334–1359. https://doi.org/10.1249/MSS.0b013e318213fefb
 
 Hall, K. D. (2008). What is the required energy deficit per unit weight loss? *International Journal of Obesity, 32*(3), 573–576. https://doi.org/10.1038/sj.ijo.0803720
 
@@ -227,6 +258,7 @@ These two have no household portions, so you pick 100 g or type the grams. Foods
 - **Protein by age:** under 18, at least the RDA in grams for your age and sex (Dietary Guidelines Table A1-2); from 65, at least 1.0–1.2 g per kg body weight a day, 1.2 or more if active (PROT-AGE, Bauer et al., 2013). People with severe kidney disease may need less and should ask their doctor.
 - **Weight loss from 65:** the plan stays within 750 kcal a day below maintenance, the largest deficit used in the weight-loss trials in adults 65 and over reviewed by Waters, Ward & Villareal (2013), who also found some muscle and bone were lost. The app pairs this with strength work and protein advice.
 - **Chair-stand and walk medals (65 and over):** the Senior Fitness Test norms of Rikli and Jones (US women and men, by sex and 5-year age group) as reported in the systematic review by Cossio-Bolaños et al. (2024, CC BY), which gives the 10th, 50th and 90th percentiles; so there are three tiers (Bronze, Silver, Gold).
+- **Today's workout:** 8–12 reps for beginners comes from the American College of Sports Medicine (2009) and 60 seconds in total per stretch from Garber et al. (2011). The 2 sets, hold times, the Push/Pull schedule, the easier-first ladders (4 logged days to move up), the age rules (gentle moves from 65, no weights under 13, no barbell under 18) and the +10 gold are this app's choices. The instructions are general guidance, not medical advice.
 - **RPG numbers are game design, not research:** the stat targets (except the WHO activity minutes), the +8 a week growth limit, the 30% veteran floor, the age multipliers for daily missions, gold amounts, gear bonuses and the dungeon formulas are choices made for a fair, slow game. The balance is checked by simulation in the tests: a typical player clears most floors, a stronger one almost always, and neither gear nor stats alone can clear the last floor.
 - **Not included:** lifting and push-up medals for adults. Their full percentile tables could not be read (the powerlifting norms of van den Hoek et al., 2024 are not open access; the push-up norms page refused access), and medals are never built on guessed numbers.
 - **Halal and kosher:** the app hides pork, alcohol, shellfish and (kosher) meat with dairy or fish in one meal, but it cannot check how food was slaughtered, prepared or certified.

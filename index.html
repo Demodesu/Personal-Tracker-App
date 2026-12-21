@@ -684,6 +684,29 @@
   .exercise-list-ignore { flex: none; width: 36px; height: 36px; border: 0; border-radius: 12px; background: transparent; font-size: 16px; opacity: 0.55; cursor: pointer; }
   .exercise-list-ignore:active { background: var(--surface-muted); opacity: 1; }
   .exercise-list-footer { display: flex; justify-content: flex-end; margin-top: 6px; }
+  .workout-row { gap: 4px; }
+  .workout-row .exercise-list-main { gap: 10px; }
+  .workout-row .entry-name { overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+  .workout-actions { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .workout-actions .chip { flex: none; }
+  .workout-actions .exercise-list-ignore { width: 36px; height: 32px; }
+  .workout-done { width: 44px; text-align: center; font-size: 18px; line-height: 36px; }
+  .workout-style { margin-top: 2px; }
+  .workout-style button { font-size: 13px; padding-left: 4px; padding-right: 4px; }
+  @media (max-width: 360px) { .workout-row .move-small { width: 56px; } .workout-style button { font-size: 12px; } }
+  .injury-note { color: var(--warning, #b7791f); }
+  .move-animation, .move-fallback { display: block; flex: none; aspect-ratio: 5 / 4; border-radius: 12px; background-color: var(--surface-muted); }
+  .move-animation { background-image: url('exercise-moves.webp'); background-repeat: no-repeat; background-position-x: 0%; animation: exercise-move 2.6s steps(6, jump-none) infinite alternate; }
+  .move-fallback { display: grid; place-items: center; font-size: 26px; }
+  .move-small { width: 70px; }
+  .move-large { width: min(100%, 320px); margin: 0 auto; }
+  .move-animation.paused { animation-play-state: paused; }
+  .move-stage { position: relative; }
+  .move-stage .move-play { position: absolute; right: 6px; bottom: 6px; }
+  .how-to-steps { margin: 6px 0; padding-left: 22px; line-height: 1.45; }
+  .how-to-steps li { margin: 3px 0; }
+  @keyframes exercise-move { from { background-position-x: 0%; } to { background-position-x: 100%; } }
+  @media (prefers-reduced-motion: reduce) { .move-animation:not(.playing) { animation: none; background-position-x: 100%; } }
   .ignore-add-row { display: flex; gap: 8px; align-items: flex-start; }
   .ignore-add-row .suggest-wrap { flex: 1; min-width: 0; }
   .ignore-add-row .secondary-button { flex: none; width: auto; padding-left: 16px; padding-right: 16px; }
@@ -1072,8 +1095,19 @@
    ===================================================================== */
 
 // App version: bump this (and the cache name in sw.js) with every update, and add an entry to VERSION_HISTORY.
-const APP_VERSION = '3.1.0';
+const APP_VERSION = '3.2.0';
 const VERSION_HISTORY = [
+  {
+    version: '3.2.0', date: '2026-12-21', title: 'Today\'s workout',
+    changes: [
+      'Today\'s workout (PRs tab) has a schedule: Push and Pull days take turns, each with 4 exercises (always one for the legs) plus 1 stretch. In Game mode, rest days get two easy stretches.',
+      'Pick today\'s style: bodyweight (no equipment), free weights or compound. Your choice is kept for the next day.',
+      'A beginner library of 43 exercises, each with a 3D how-to animation made in Blender (pause or play), three simple steps, an easier version and a safety note. Easier steps come first: wall push-ups → incline → knee → full push-ups, chair stands before squats, and so on.',
+      'Beginner doses from published guidance: 8–12 reps (American College of Sports Medicine, 2009) and 60 seconds in total per stretch (Garber et al., 2011). Injuries set to Avoid, your ignore list and your age (gentle moves from 65, no weights under 13) are respected.',
+      'Game mode: today\'s workout is now one of the daily missions and earns +10 gold for every exercise and the stretch. The meal draft is a pure bonus: it is no longer a daily mission, so skipping it never costs you anything. Past days keep their old missions and gold.',
+      'The README starts with simple steps for installing the app on iPhone and Android.'
+    ]
+  },
   {
     version: '3.1.0', date: '2026-12-21', title: '3D game art',
     changes: [
@@ -1316,6 +1350,7 @@ const MUSCLE_GROUPS = [
 const STRENGTH_MUSCLE_GROUPS = ['Chest', 'Back', 'Legs', 'Shoulders', 'Arms'];
 // Checked in order: the first group whose keyword appears in the exercise name wins.
 const MUSCLE_GROUP_KEYWORDS = [
+  ['Other', ['stretch', 'child\'s pose', 'cat-cow']],
   ['Cardio', ['run', 'jog', 'walk', 'bike', 'cycl', 'swim', 'rowing', 'elliptical', 'treadmill', 'hiit', 'jump rope', 'skipping', 'stair', 'hike', 'cardio', 'sprint', 'spin']],
   ['Core', ['plank', 'crunch', 'sit-up', 'situp', 'sit up', 'leg raise', 'abs', 'ab wheel', 'core', 'russian twist', 'hollow', 'oblique']],
   ['Legs', ['squat', 'leg', 'lunge', 'calf', 'hamstring', 'quad', 'glute', 'hip thrust', 'romanian', 'rdl', 'step-up', 'step up']],
@@ -1411,6 +1446,139 @@ const EXERCISE_LOAD_KEYWORDS = [
   [['shrug'], ['neck', 'shoulder']],
   [['swim', 'row machine', 'rowing'], ['shoulder', 'lowerBack']]
 ];
+/* ---------- Today's workout (3.2): a push / pull schedule and a beginner exercise library with 3D how-to animations ---------- */
+/**
+ * Training days take turns: Push (push-ups, presses, squats, lunges) then Pull (rows, back raises, hip hinges), with
+ * WORKOUT_STRENGTH_PER_DAY exercises (at least one for the legs) and one stretch. In Game mode, rest days get two easy
+ * stretches instead. Doses: 8–12 reps for beginners (American College of Sports Medicine, 2009) and 60 seconds in total
+ * per stretch (Garber et al., 2011). Two sets, the hold times, the ladders and the schedule are this app's choices.
+ */
+const WORKOUT_SCHEDULE_START = '2026-01-05';   // a Monday; training days count from here so Push and Pull take turns
+const WORKOUT_STRENGTH_PER_DAY = 4;
+const WORKOUT_REST_DAY_STRETCHES = 2;
+const WORKOUT_MASTERED_DAYS = 4;               // log a ladder step on 4 days and the next, harder one comes up
+const WORKOUT_PLAN_DAYS_KEPT = 400;
+const WORKOUT_STYLES = [
+  { key: 'bodyweight', label: 'Bodyweight', icon: '🤸', hint: 'No equipment: a wall, a sturdy chair and a bit of floor.' },
+  { key: 'freeWeights', label: 'Free weights', icon: '🏋️', hint: 'Dumbbells, or a barbell when you are ready.' },
+  { key: 'compound', label: 'Compound', icon: '🧩', hint: 'Big moves that use several joints at once, with or without weights.' }
+];
+const WORKOUT_STYLE_KEYS = WORKOUT_STYLES.map(style => style.key);
+const WORKOUT_SPLITS = {
+  push: { label: 'Push', icon: '⬆️', describe: 'pushing moves: push-ups, presses, squats and lunges' },
+  pull: { label: 'Pull', icon: '⬇️', describe: 'pulling moves: rows, back raises and hip hinges' },
+  rest: { label: 'Rest', icon: '💤', describe: 'a rest day: two easy stretches if you like' }
+};
+const WORKOUT_DOSES = {
+  reps: { text: '2 sets of 8–12', log: { sets: 2, reps: 10, duration: null } },
+  repsEachSide: { text: '2 sets of 8–12 each side', log: { sets: 2, reps: 10, duration: null } },
+  hold: { text: '2 holds of 20–30 seconds', log: { sets: 2, reps: null, duration: 1 } },
+  stretch: { text: '60 seconds in total (2 × 30 s)', log: { sets: 2, reps: null, duration: 1 } },
+  stretchEachSide: { text: '60 seconds each side (2 × 30 s)', log: { sets: 2, reps: null, duration: 2 } }
+};
+/**
+ * The library, in the order of the rows in exercise-moves.webp. family: one exercise per family a day; within a family
+ * the list is a ladder (easiest first). unlocksAfter: offered once that exercise is mastered (WORKOUT_MASTERED_DAYS).
+ * equipment: none, dumbbells or barbell. isGentle: offered from 65.
+ */
+const EXERCISE_LIBRARY = [
+  // Push, upper body
+  { key: 'wallPushUp', name: 'Wall push-up', split: 'push', region: 'upper', family: 'pushUp', equipment: 'none', isCompound: true, isGentle: true, muscleGroup: 'Chest', dose: 'reps', loadAreas: ['shoulder', 'elbow', 'wrist'],
+    steps: ['Stand an arm\'s length from a wall and put your hands on it at shoulder height, a little wider than your shoulders.', 'Keep your body straight from head to heels and bend your elbows to bring your chest towards the wall.', 'Push back until your arms are straight.'], easier: 'Stand a little closer to the wall.' },
+  { key: 'inclinePushUp', name: 'Incline push-up', split: 'push', region: 'upper', family: 'pushUp', equipment: 'none', isCompound: true, isGentle: true, muscleGroup: 'Chest', dose: 'reps', loadAreas: ['shoulder', 'elbow', 'wrist'],
+    steps: ['Put your hands on a sturdy table, bench or kitchen counter, a little wider than your shoulders.', 'Walk your feet back until your body is one straight line.', 'Lower your chest to the edge, then push back up.'], easier: 'Use a higher surface, like a counter.' },
+  { key: 'kneePushUp', name: 'Knee push-up', split: 'push', region: 'upper', family: 'pushUp', equipment: 'none', isCompound: true, isGentle: false, muscleGroup: 'Chest', dose: 'reps', loadAreas: ['shoulder', 'elbow', 'wrist', 'knee'],
+    steps: ['Kneel on a mat with your hands under your shoulders.', 'Keep a straight line from your knees to your head (no sagging hips).', 'Lower your chest towards the floor, then push back up.'], easier: 'Go back to incline push-ups on a table.' },
+  { key: 'pushUp', name: 'Push-up', split: 'push', region: 'upper', family: 'pushUp', equipment: 'none', isCompound: true, isGentle: false, muscleGroup: 'Chest', dose: 'reps', loadAreas: ['shoulder', 'elbow', 'wrist'],
+    steps: ['Start in a plank: hands under your shoulders, body straight from head to heels.', 'Bend your elbows (about 45° from your body) and lower your chest to just above the floor.', 'Push the floor away until your arms are straight.'], easier: 'Drop to your knees, or put your hands on a bench.' },
+  { key: 'pikePushUp', name: 'Pike push-up', split: 'push', region: 'upper', family: 'pikePushUp', unlocksAfter: 'kneePushUp', equipment: 'none', isCompound: true, isGentle: false, muscleGroup: 'Shoulders', dose: 'reps', loadAreas: ['shoulder', 'elbow', 'wrist', 'neck'],
+    steps: ['From a push-up, walk your feet in and lift your hips high, like an upside-down V.', 'Bend your elbows to bring the top of your head towards the floor between your hands.', 'Press back up to the V.'], easier: 'Bend your knees and keep the move small.' },
+  { key: 'chairDip', name: 'Chair dip', split: 'push', region: 'upper', family: 'chairDip', unlocksAfter: 'inclinePushUp', equipment: 'none', isCompound: true, isGentle: false, muscleGroup: 'Arms', dose: 'reps', loadAreas: ['shoulder', 'elbow', 'wrist'],
+    steps: ['Sit on the edge of a sturdy chair (against a wall so it can\'t slide), hands on the edge beside your hips.', 'Slide your hips off and bend your elbows straight back to lower yourself a little.', 'Push back up until your arms are straight.'], easier: 'Keep your feet closer and lower only a little way.' },
+  { key: 'dumbbellShoulderPress', name: 'Dumbbell shoulder press', split: 'push', region: 'upper', family: 'shoulderPress', equipment: 'dumbbells', isCompound: true, isGentle: true, muscleGroup: 'Shoulders', dose: 'reps', loadAreas: ['shoulder', 'elbow'],
+    steps: ['Stand (or sit tall) with a dumbbell in each hand at shoulder height.', 'Brace your stomach and press the weights straight up until your arms are straight.', 'Lower them back to your shoulders with control.'], easier: 'Sit on a chair and use lighter weights.' },
+  { key: 'dumbbellFloorPress', name: 'Dumbbell floor press', split: 'push', region: 'upper', family: 'chestPress', equipment: 'dumbbells', isCompound: true, isGentle: false, muscleGroup: 'Chest', dose: 'reps', loadAreas: ['shoulder', 'elbow', 'wrist'],
+    steps: ['Lie on your back with your knees bent and a dumbbell in each hand above your chest.', 'Lower the weights until your upper arms touch the floor, elbows about 45° from your body.', 'Press them back up.'], easier: 'Use lighter weights and pause when your arms touch the floor.' },
+  { key: 'overheadTricepExtension', name: 'Overhead tricep extension', split: 'push', region: 'upper', family: 'tricepExtension', equipment: 'dumbbells', isCompound: false, isGentle: false, muscleGroup: 'Arms', dose: 'reps', loadAreas: ['elbow', 'shoulder'],
+    steps: ['Hold one dumbbell with both hands above your head.', 'Keep your elbows pointing forward and lower the weight behind your head.', 'Straighten your arms to lift it back up.'], easier: 'Sit down and use a lighter weight.' },
+  { key: 'lateralRaise', name: 'Lateral raise', split: 'push', region: 'upper', family: 'lateralRaise', equipment: 'dumbbells', isCompound: false, isGentle: true, muscleGroup: 'Shoulders', dose: 'reps', loadAreas: ['shoulder'],
+    steps: ['Stand with a light dumbbell in each hand by your sides.', 'With a slight bend in your elbows, raise your arms out to the sides to shoulder height.', 'Lower them slowly.'], easier: 'Use lighter weights, or none at all.' },
+  { key: 'benchPress', name: 'Bench press', split: 'push', region: 'upper', family: 'chestPress', equipment: 'barbell', isCompound: true, isGentle: false, muscleGroup: 'Chest', dose: 'reps', loadAreas: ['shoulder', 'elbow', 'wrist'],
+    steps: ['Lie on the bench with your eyes under the bar and your feet flat on the floor.', 'Lower the bar to the middle of your chest with your elbows about 45° from your body.', 'Press it back up. Use a spotter or safety bars.'], easier: 'Start with the empty bar, or go back to dumbbells.' },
+  { key: 'overheadPress', name: 'Overhead press', split: 'push', region: 'upper', family: 'shoulderPress', equipment: 'barbell', isCompound: true, isGentle: false, muscleGroup: 'Shoulders', dose: 'reps', loadAreas: ['shoulder', 'elbow', 'wrist', 'lowerBack'],
+    steps: ['Hold the bar on the front of your shoulders, hands just wider than shoulder width.', 'Squeeze your glutes and stomach and press the bar straight up, moving your head back out of the way.', 'Lower it back to your shoulders.'], easier: 'Use the empty bar, or dumbbells.' },
+  // Push, lower body (knee-led)
+  { key: 'bodyweightSquat', name: 'Bodyweight squat', split: 'push', region: 'lower', family: 'squat', equipment: 'none', isCompound: true, isGentle: false, muscleGroup: 'Legs', dose: 'reps', loadAreas: ['knee', 'hip', 'ankle'],
+    steps: ['Stand with your feet shoulder-width apart, toes turned out a little.', 'Sit your hips back and down as if onto a chair, knees following your toes, arms forward for balance.', 'Stand back up by pushing through your whole foot.'], easier: 'Squat down onto a chair and stand back up.' },
+  { key: 'chairStand', name: 'Chair stand', split: 'push', region: 'lower', family: 'squat', equipment: 'none', isCompound: true, isGentle: true, muscleGroup: 'Legs', dose: 'reps', loadAreas: ['knee', 'hip'],
+    steps: ['Sit near the front of a sturdy chair (against a wall), feet flat, arms crossed over your chest.', 'Lean forward a little and stand all the way up.', 'Sit back down slowly.'], easier: 'Use your hands on your thighs or the chair to help.' },
+  { key: 'reverseLunge', name: 'Reverse lunge', split: 'push', region: 'lower', family: 'lunge', equipment: 'none', isCompound: true, isGentle: false, muscleGroup: 'Legs', dose: 'repsEachSide', loadAreas: ['knee', 'hip', 'ankle'],
+    steps: ['Stand tall, then take a big step back with one foot.', 'Bend both knees until the back knee nearly touches the floor; keep your front knee over your ankle.', 'Push through your front foot to step back up. Switch sides.'], easier: 'Hold a chair or wall for balance and go down only part way.' },
+  { key: 'stepUp', name: 'Step-up', split: 'push', region: 'lower', family: 'stepUp', equipment: 'none', isCompound: true, isGentle: false, muscleGroup: 'Legs', dose: 'repsEachSide', loadAreas: ['knee', 'hip', 'ankle'],
+    steps: ['Stand in front of a sturdy step or the bottom stair.', 'Put one whole foot on the step and push through it to stand up on the step.', 'Step back down with control. Switch legs.'], easier: 'Use a lower step and hold a rail.' },
+  { key: 'wallSit', name: 'Wall sit', split: 'push', region: 'lower', family: 'wallSit', equipment: 'none', isCompound: false, isGentle: false, muscleGroup: 'Legs', dose: 'hold', loadAreas: ['knee'],
+    steps: ['Stand with your back against a wall and your feet about two foot-lengths in front of you.', 'Slide down until your knees are bent (up to a right angle).', 'Hold, breathing normally, then slide back up.'], easier: 'Slide only part of the way down.' },
+  { key: 'calfRaise', name: 'Calf raise', split: 'push', region: 'lower', family: 'calfRaise', equipment: 'none', isCompound: false, isGentle: true, muscleGroup: 'Legs', dose: 'reps', loadAreas: ['ankle'],
+    steps: ['Stand tall holding the back of a chair or a wall.', 'Rise up onto the balls of your feet as high as you can.', 'Lower your heels slowly.'], easier: 'Make the move smaller and hold on with both hands.' },
+  { key: 'gobletSquat', name: 'Goblet squat', split: 'push', region: 'lower', family: 'squat', equipment: 'dumbbells', isCompound: true, isGentle: false, muscleGroup: 'Legs', dose: 'reps', loadAreas: ['knee', 'hip', 'ankle'],
+    steps: ['Hold one dumbbell upright against your chest with both hands.', 'Squat down between your knees, chest up and elbows inside your knees.', 'Stand back up through your whole foot.'], easier: 'Use a lighter weight or squat onto a chair.' },
+  { key: 'squat', name: 'Squat', split: 'push', region: 'lower', family: 'squat', equipment: 'barbell', isCompound: true, isGentle: false, muscleGroup: 'Legs', dose: 'reps', loadAreas: ['knee', 'hip', 'lowerBack', 'ankle'],
+    steps: ['Rest the bar on your upper back (not your neck), hands just outside your shoulders.', 'Brace, then sit down and back with your chest up and knees following your toes.', 'Drive back up. Use a rack with safety bars.'], easier: 'Start with the empty bar, or do goblet squats.' },
+  // Pull, upper body
+  { key: 'superman', name: 'Superman', split: 'pull', region: 'upper', family: 'superman', equipment: 'none', isCompound: false, isGentle: false, muscleGroup: 'Back', dose: 'reps', loadAreas: ['lowerBack'],
+    steps: ['Lie face down on a mat with your arms stretched out in front.', 'Keep looking at the floor and lift your arms, chest and legs a little way off the floor.', 'Hold for a breath, then lower.'], easier: 'Lift only your arms, or only your legs.' },
+  { key: 'proneYRaise', name: 'Prone Y raise', split: 'pull', region: 'upper', family: 'proneYRaise', equipment: 'none', isCompound: false, isGentle: false, muscleGroup: 'Back', dose: 'reps', loadAreas: ['shoulder', 'upperBack'],
+    steps: ['Lie face down with your arms overhead in a Y shape, thumbs up.', 'Squeeze your shoulder blades down and lift your arms off the floor.', 'Lower slowly.'], easier: 'Bend your elbows a little.' },
+  { key: 'shoulderBladeSqueeze', name: 'Shoulder blade squeeze', split: 'pull', region: 'upper', family: 'bladeSqueeze', equipment: 'none', isCompound: false, isGentle: true, muscleGroup: 'Back', dose: 'reps', loadAreas: ['upperBack'],
+    steps: ['Stand or sit tall with your elbows bent at your sides.', 'Pull your elbows back and squeeze your shoulder blades together.', 'Hold for 2 seconds and relax.'], easier: 'Do it seated, with a smaller squeeze.' },
+  { key: 'birdDog', name: 'Bird dog', split: 'pull', region: 'upper', family: 'birdDog', equipment: 'none', isCompound: false, isGentle: false, muscleGroup: 'Core', dose: 'repsEachSide', loadAreas: ['lowerBack', 'knee', 'wrist'],
+    steps: ['Start on hands and knees: hands under shoulders, knees under hips.', 'Reach one arm forward and the opposite leg back until both are level with your body.', 'Hold for a breath, come back and switch sides.'], easier: 'Move only the arm, or only the leg.' },
+  { key: 'invertedRow', name: 'Inverted row', split: 'pull', region: 'upper', family: 'invertedRow', equipment: 'none', isCompound: true, isGentle: false, muscleGroup: 'Back', dose: 'reps', loadAreas: ['shoulder', 'elbow', 'upperBack'],
+    steps: ['Lie under a sturdy low bar or a solid table and hold the edge with both hands.', 'Keep your body straight from head to heels and pull your chest up to it.', 'Lower yourself until your arms are straight.'], easier: 'Bend your knees and put your feet flat on the floor.' },
+  { key: 'dumbbellRow', name: 'Dumbbell row', split: 'pull', region: 'upper', family: 'row', equipment: 'dumbbells', isCompound: true, isGentle: true, muscleGroup: 'Back', dose: 'repsEachSide', loadAreas: ['shoulder', 'elbow', 'upperBack'],
+    steps: ['Put one hand on a bench or sturdy chair and step back, back flat, a dumbbell in the other hand.', 'Pull the weight up towards your hip, elbow close to your body.', 'Lower it until your arm is straight. Switch sides.'], easier: 'Use a lighter weight and keep the support hand on something high.' },
+  { key: 'bentOverRow', name: 'Bent-over dumbbell row', split: 'pull', region: 'upper', family: 'row', equipment: 'dumbbells', isCompound: true, isGentle: false, muscleGroup: 'Back', dose: 'reps', loadAreas: ['lowerBack', 'shoulder', 'elbow', 'upperBack'],
+    steps: ['Hold a dumbbell in each hand, bend your knees a little and lean forward from your hips with a flat back.', 'Pull both weights up towards your lower ribs.', 'Lower them until your arms are straight.'], easier: 'Do one arm at a time with a hand on a bench.' },
+  { key: 'reverseFly', name: 'Rear delt fly', split: 'pull', region: 'upper', family: 'reverseFly', equipment: 'dumbbells', isCompound: false, isGentle: false, muscleGroup: 'Shoulders', dose: 'reps', loadAreas: ['shoulder', 'upperBack', 'lowerBack'],
+    steps: ['Lean forward from your hips with a flat back, light dumbbells hanging below your chest.', 'With soft elbows, raise your arms out to the sides like wings.', 'Lower slowly.'], easier: 'Sit on a chair and lean forward, with very light weights.' },
+  { key: 'bicepCurl', name: 'Bicep curl', split: 'pull', region: 'upper', family: 'bicepCurl', equipment: 'dumbbells', isCompound: false, isGentle: true, muscleGroup: 'Arms', dose: 'reps', loadAreas: ['elbow', 'wrist'],
+    steps: ['Stand tall with a dumbbell in each hand, palms forward.', 'Keep your elbows by your sides and curl the weights up to your shoulders.', 'Lower them slowly.'], easier: 'Sit on a chair and use lighter weights.' },
+  { key: 'barbellRow', name: 'Barbell row', split: 'pull', region: 'upper', family: 'row', equipment: 'barbell', isCompound: true, isGentle: false, muscleGroup: 'Back', dose: 'reps', loadAreas: ['lowerBack', 'shoulder', 'elbow', 'wrist'],
+    steps: ['Hold the bar with straight arms, knees soft, and lean forward from your hips with a flat back.', 'Pull the bar to your lower ribs.', 'Lower it until your arms are straight.'], easier: 'Use the empty bar, or dumbbell rows.' },
+  // Pull, lower body (hip hinge)
+  { key: 'gluteBridge', name: 'Glute bridge', split: 'pull', region: 'lower', family: 'gluteBridge', equipment: 'none', isCompound: false, isGentle: true, muscleGroup: 'Legs', dose: 'reps', loadAreas: ['hip', 'lowerBack'],
+    steps: ['Lie on your back with your knees bent and feet flat, arms by your sides.', 'Squeeze your glutes and lift your hips until your body is straight from shoulders to knees.', 'Lower slowly.'], easier: 'Lift your hips only part of the way.' },
+  { key: 'goodMorning', name: 'Bodyweight good morning', split: 'pull', region: 'lower', family: 'hinge', equipment: 'none', isCompound: true, isGentle: false, muscleGroup: 'Legs', dose: 'reps', loadAreas: ['lowerBack', 'hip'],
+    steps: ['Stand with your hands lightly behind your head and knees soft.', 'Push your hips back and lean forward with a flat back until you feel your hamstrings.', 'Squeeze your glutes to stand back up.'], easier: 'Cross your arms on your chest and lean only a little.' },
+  { key: 'standingHipExtension', name: 'Standing hip extension', split: 'pull', region: 'lower', family: 'hipExtension', equipment: 'none', isCompound: false, isGentle: true, muscleGroup: 'Legs', dose: 'repsEachSide', loadAreas: ['hip'],
+    steps: ['Stand tall holding the back of a chair.', 'Keep your leg straight and move it back behind you, squeezing your glute; don\'t arch your back.', 'Bring it back. Switch legs.'], easier: 'Make the move smaller.' },
+  { key: 'romanianDeadlift', name: 'Romanian deadlift', split: 'pull', region: 'lower', family: 'hinge', equipment: 'dumbbells', isCompound: true, isGentle: false, muscleGroup: 'Legs', dose: 'reps', loadAreas: ['lowerBack', 'hip'],
+    steps: ['Stand with a dumbbell in each hand in front of your thighs, knees soft.', 'Push your hips back and slide the weights down your legs with a flat back.', 'Stop when you feel your hamstrings, then stand up by squeezing your glutes.'], easier: 'Use lighter weights and go down only to your knees.' },
+  { key: 'deadlift', name: 'Deadlift', split: 'pull', region: 'lower', family: 'hinge', equipment: 'barbell', isCompound: true, isGentle: false, muscleGroup: 'Back', dose: 'reps', loadAreas: ['lowerBack', 'hip', 'knee', 'wrist'],
+    steps: ['Stand with the bar over the middle of your feet; hinge and bend your knees to grip it just outside your legs.', 'Flat back, chest up: push the floor away and stand up tall with the bar close to your legs.', 'Lower it the same way.'], easier: 'Start with light plates, or do Romanian deadlifts with dumbbells.' },
+  // Flexibility
+  { key: 'hamstringStretch', name: 'Seated hamstring stretch', split: 'stretch', region: 'stretch', family: 'hamstringStretch', equipment: 'none', isCompound: false, isGentle: true, muscleGroup: 'Other', dose: 'stretchEachSide', loadAreas: ['lowerBack'],
+    steps: ['Sit on the edge of a chair with one leg straight out, heel on the floor.', 'Keep your back straight and lean forward from your hips until you feel a gentle stretch behind your thigh.', 'Hold and breathe. Switch legs.'], easier: 'Lean forward less.' },
+  { key: 'quadStretch', name: 'Standing quad stretch', split: 'stretch', region: 'stretch', family: 'quadStretch', equipment: 'none', isCompound: false, isGentle: true, muscleGroup: 'Other', dose: 'stretchEachSide', loadAreas: ['knee'],
+    steps: ['Hold a chair or wall with one hand.', 'Bend the other knee and hold your ankle behind you, knees side by side.', 'Hold and breathe. Switch legs.'], easier: 'Loop a towel round your ankle and hold that.' },
+  { key: 'chestStretch', name: 'Chest opener stretch', split: 'stretch', region: 'stretch', family: 'chestStretch', equipment: 'none', isCompound: false, isGentle: true, muscleGroup: 'Other', dose: 'stretch', loadAreas: ['shoulder'],
+    steps: ['Stand tall and clasp your hands behind your back.', 'Straighten your arms and gently lift them while opening your chest.', 'Hold and breathe.'], easier: 'Hold a towel between your hands.' },
+  { key: 'shoulderStretch', name: 'Cross-body shoulder stretch', split: 'stretch', region: 'stretch', family: 'shoulderStretch', equipment: 'none', isCompound: false, isGentle: true, muscleGroup: 'Other', dose: 'stretchEachSide', loadAreas: ['shoulder'],
+    steps: ['Bring one straight arm across your chest.', 'Use the other hand to gently pull it closer, above the elbow.', 'Hold and breathe. Switch arms.'], easier: 'Pull more gently.' },
+  { key: 'childsPose', name: 'Child\'s pose', split: 'stretch', region: 'stretch', family: 'childsPose', equipment: 'none', isCompound: false, isGentle: false, muscleGroup: 'Other', dose: 'stretch', loadAreas: ['knee'],
+    steps: ['Start on hands and knees on a mat.', 'Sit your hips back towards your heels and walk your hands forward.', 'Rest your forehead down and breathe slowly.'], easier: 'Put a pillow between your heels and hips.' },
+  { key: 'catCow', name: 'Cat-cow', split: 'stretch', region: 'stretch', family: 'catCow', equipment: 'none', isCompound: false, isGentle: false, muscleGroup: 'Other', dose: 'stretch', loadAreas: ['wrist', 'knee'],
+    steps: ['Start on hands and knees.', 'Breathe in: let your belly drop and look up a little (cow).', 'Breathe out: round your back and tuck your chin (cat). Keep moving slowly.'], easier: 'Make the movement smaller.' },
+  { key: 'hipFlexorStretch', name: 'Kneeling hip flexor stretch', split: 'stretch', region: 'stretch', family: 'hipFlexorStretch', equipment: 'none', isCompound: false, isGentle: false, muscleGroup: 'Other', dose: 'stretchEachSide', loadAreas: ['knee', 'hip'],
+    steps: ['Kneel on one knee on a mat (a cushion helps), other foot flat in front.', 'Tuck your hips under and shift them forward until you feel a stretch at the front of the back hip.', 'Hold and breathe. Switch sides.'], easier: 'Shift forward less.' },
+  { key: 'figureFourStretch', name: 'Seated figure-4 stretch', split: 'stretch', region: 'stretch', family: 'figureFourStretch', equipment: 'none', isCompound: false, isGentle: true, muscleGroup: 'Other', dose: 'stretchEachSide', loadAreas: ['hip', 'knee'],
+    steps: ['Sit on a chair and rest one ankle on the other knee.', 'Sit tall and lean forward from your hips until you feel a stretch in your hip and glute.', 'Hold and breathe. Switch sides.'], easier: 'Lean forward less.' }
+];
+const EXERCISE_LIBRARY_BY_KEY = new Map(EXERCISE_LIBRARY.map(exercise => [exercise.key, exercise]));
+// The library's exercises carry their own load areas; names already tagged above keep theirs.
+for (const exercise of EXERCISE_LIBRARY) if (!EXERCISE_LOAD_AREAS[exercise.name]) EXERCISE_LOAD_AREAS[exercise.name] = exercise.loadAreas;
+const EXERCISE_MOVES_FILE = 'exercise-moves.webp';
+const EXERCISE_MOVE_FRAMES = 6;
 /** Name patterns for the food-search warning: a best guess from the name only. The user's profile decides which are shown. */
 const FOOD_NAME_PATTERNS = {
   meat: /\b(beef|pork|chicken|turkey|lamb|bacon|ham|sausage|veal|duck|steak|mutton|salami|hot dog|burger|meatball|gelatin)/,
@@ -1620,13 +1788,14 @@ const DUNGEON_EVENT_BOSSES = { freshStart: 'hydra', stepUp: 'hare', cardioMonth:
  */
 const COIN_RULE_DEFAULTS = {
   anyMeal: 1, dailyMission: 5, dailySweep: 5, healthyMealTop: 10, healthyMealMiddle: 6, healthyMealLower: 3, healthyMealDailyCap: 30,
-  streakWeek: 15, streakMonth: 50, eventDay: 3, dailyCap: 80, missionBonus: 40, levelBonus: 100, bossBonus: 100
+  streakWeek: 15, streakMonth: 50, eventDay: 3, dailyCap: 80, missionBonus: 40, levelBonus: 100, bossBonus: 100, dailyWorkout: 10
 };
 const COIN_RULE_LABELS = {
   anyMeal: 'Each meal time logged (breakfast, lunch, dinner, snack)', dailyMission: 'Each daily mission done', dailySweep: 'All 3 daily missions done',
   healthyMealTop: 'Healthy draft meal: top score', healthyMealMiddle: 'Healthy draft meal: middle score', healthyMealLower: 'Healthy draft meal: lower score',
   healthyMealDailyCap: 'Most gold a day from healthy meals', streakWeek: 'Every 7 days of logging in a row', streakMonth: 'Every 30 days in a row',
-  eventDay: 'Monthly event day', dailyCap: 'Most gold a day', missionBonus: 'Monthly mission done (bonus)', levelBonus: 'Level up (bonus)', bossBonus: 'Boss mission beaten (bonus)'
+  eventDay: 'Monthly event day', dailyCap: 'Most gold a day', missionBonus: 'Monthly mission done (bonus)', levelBonus: 'Level up (bonus)', bossBonus: 'Boss mission beaten (bonus)',
+  dailyWorkout: 'Today\'s workout done (every exercise and the stretch)'
 };
 /**
  * Daily missions: three small ones a day, picked with the date as the seed (21 December 2026 → "21122026"), so every day is a
@@ -1684,11 +1853,11 @@ const ACCOUNTS = [{ name: 'Cash', icon: '💵' }, { name: 'Card', icon: '💳' }
 const DEFAULT_CATEGORY_ICON = '🏷️';
 const SAVE_METHODS = ['file', 'download', 'share', 'copy'];
 // Bookkeeping settings that don't count as "your data" when deciding whether there are unsaved changes.
-const SAVE_BOOKKEEPING_KEYS = ['lastBackupAt', 'lastSavedAt', 'lastSavedFingerprint', 'lastSavedFileName', 'lastSaveMethod', 'unsavedChangeCount', 'categoriesMigrated', 'lastSeenVersion', 'hiddenPageTips', 'autoSaveToFile'];
+const SAVE_BOOKKEEPING_KEYS = ['lastBackupAt', 'lastSavedAt', 'lastSavedFingerprint', 'lastSavedFileName', 'lastSaveMethod', 'unsavedChangeCount', 'categoriesMigrated', 'lastSeenVersion', 'hiddenPageTips', 'autoSaveToFile', 'workoutPlans'];
 /** Short "what this page does" text shown under each page's title (defined early: settings loading checks these names). */
 const PAGE_TIPS = {
   food: 'Log food and exercise here; + adds anything. The ring shows calories left, Energy balance your deficit.',
-  records: 'A list of your most rested exercises for today, and your best lifts. Tap a column title to sort the table.',
+  records: 'Today\'s workout, with how-to animations, and your best lifts. Tap a column title to sort the table.',
   money: 'Log income and spending with +. Daily, Calendar and Monthly show where your money goes.',
   weight: 'Weigh in every few days at the same time of day. The calculator works out your calorie goal.',
   stats: 'Trends for everything you log. Pick a section and a period; ⬇ exports to Excel or CSV.',
@@ -1775,6 +1944,8 @@ const CENTIMETERS_PER_INCH = 2.54;
 // References in APA 7th edition style, alphabetical. *Asterisks* mark italics.
 // `citation` is the in-text form shown next to each calculation.
 const REFERENCES = {
+  acsm2009: { citation: 'American College of Sports Medicine, 2009', apa: 'American College of Sports Medicine. (2009). American College of Sports Medicine position stand. Progression models in resistance training for healthy adults. *Medicine & Science in Sports & Exercise, 41*(3), 687–708.', url: 'https://doi.org/10.1249/MSS.0b013e3181915670' },
+  garber2011: { citation: 'Garber et al., 2011', apa: 'Garber, C. E., Blissmer, B., Deschenes, M. R., Franklin, B. A., Lamonte, M. J., Lee, I.-M., Nieman, D. C., & Swain, D. P. (2011). American College of Sports Medicine position stand. Quantity and quality of exercise for developing and maintaining cardiorespiratory, musculoskeletal, and neuromotor fitness in apparently healthy adults: Guidance for prescribing exercise. *Medicine & Science in Sports & Exercise, 43*(7), 1334–1359.', url: 'https://doi.org/10.1249/MSS.0b013e318213fefb' },
   acsm: { citation: 'American College of Sports Medicine, 2021', apa: 'American College of Sports Medicine. (2021). *ACSM\'s guidelines for exercise testing and prescription* (11th ed.). Wolters Kluwer. (Walking equation: 0.1 mL O₂·kg⁻¹·m⁻¹ on level ground.)', url: '' },
   ainsworth: { citation: 'Ainsworth et al., 2011', apa: 'Ainsworth, B. E., Haskell, W. L., Herrmann, S. D., Meckes, N., Bassett, D. R., Jr., Tudor-Locke, C., Greer, J. L., Vezina, J., Whitt-Glover, M. C., & Leon, A. S. (2011). 2011 Compendium of Physical Activities: A second update of codes and MET values. *Medicine & Science in Sports & Exercise, 43*(8), 1575–1581.', url: 'https://doi.org/10.1249/MSS.0b013e31821ece12' },
   cofid: { citation: 'Public Health England, 2021', apa: 'Public Health England. (2021). *McCance and Widdowson\'s composition of foods integrated dataset (CoFID) 2021* [Data set]. GOV.UK. (UK foods; contains public sector information licensed under the Open Government Licence v3.0.)', url: 'https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid' },
@@ -2025,6 +2196,8 @@ function createDefaultSettings() {
     hiddenPageTips: [],
     autoSaveToFile: false, // keep the saved file updated by itself (only where the browser can write to a chosen file)
     ignoredExercises: [],
+    workoutStyle: 'bodyweight',   // today's workout: bodyweight, free weights or compound (kept as the next day's default)
+    workoutPlans: {},             // dateKey → the workout list kept that day, so its daily mission is judged on it later
     healthProfile: createDefaultHealthProfile(),
     game: createDefaultGameSettings(),
     autoEstimateStrengthCalories: true,
@@ -2215,6 +2388,7 @@ function createDefaultGameSettings() {
     injuryMode: false,
     luckEnabled: true,    // the optional Luck stat (from the money tracker)
     restDays: { swapsByWeek: {} }, // the rest days come from the weekly seed; this only keeps "train today instead" swaps
+    workoutMissionsFrom: getTodayKey(), // from this day the daily missions include today's workout (and no longer the meal draft habit)
     movedTipSeen: false,
     nameConfirmed: false, // you told the app what to call you
     modeChosen: false,    // you picked Play or Just track
@@ -2352,6 +2526,7 @@ function sanitizeGameSettings(game) {
     } : null,
     injuryMode: game.injuryMode === true,
     luckEnabled: game.luckEnabled !== false,
+    workoutMissionsFrom: toDateOrNull(game.workoutMissionsFrom) || getTodayKey(),
     restDays: {
       swapsByWeek: Object.fromEntries(Object.entries(game.restDays && game.restDays.swapsByWeek && typeof game.restDays.swapsByWeek === 'object' ? game.restDays.swapsByWeek : {})
         .filter(([weekKey, swap]) => isValidDateKey(weekKey) && swap && isValidDateKey(swap.restDate) && isValidDateKey(swap.trainDate))
@@ -2418,6 +2593,17 @@ function sanitizeGameSettings(game) {
 }
 
 /** Exercise names left out of the exercise list: trimmed, one per exercise (case doesn't matter), at most 200. */
+/** Kept workout lists: valid dates, a known split and style, library exercises only (the last WORKOUT_PLAN_DAYS_KEPT days). */
+function sanitizeWorkoutPlans(workoutPlans) {
+  if (!workoutPlans || typeof workoutPlans !== 'object' || Array.isArray(workoutPlans)) return {};
+  const entries = Object.entries(workoutPlans)
+    .filter(([dateKey, plan]) => isValidDateKey(dateKey) && plan && typeof plan === 'object' && ['push', 'pull', 'rest'].includes(plan.split) && WORKOUT_STYLE_KEYS.includes(plan.style) && Array.isArray(plan.exerciseKeys))
+    .map(([dateKey, plan]) => [dateKey, { split: plan.split, style: plan.style, exerciseKeys: [...new Set(plan.exerciseKeys.filter(exerciseKey => EXERCISE_LIBRARY_BY_KEY.has(exerciseKey)))].slice(0, WORKOUT_STRENGTH_PER_DAY + WORKOUT_REST_DAY_STRETCHES) }])
+    .sort(([first], [second]) => (first < second ? -1 : 1))
+    .slice(-WORKOUT_PLAN_DAYS_KEPT);
+  return Object.fromEntries(entries);
+}
+
 function sanitizeIgnoredExercises(ignoredExercises) {
   if (!Array.isArray(ignoredExercises)) return [];
   const seenKeys = new Set();
@@ -2464,6 +2650,8 @@ function sanitizeSettings(settings) {
     gettingStartedDismissed: settings.gettingStartedDismissed === true,
     recommendedEatsHidden: settings.recommendedEatsHidden === true,
     ignoredExercises: sanitizeIgnoredExercises(settings.ignoredExercises),
+    workoutStyle: WORKOUT_STYLE_KEYS.includes(settings.workoutStyle) ? settings.workoutStyle : 'bodyweight',
+    workoutPlans: sanitizeWorkoutPlans(settings.workoutPlans),
     healthProfile: sanitizeHealthProfile(settings.healthProfile),
     game: sanitizeGameSettings(settings.game),
     autoSaveToFile: settings.autoSaveToFile === true,
@@ -2597,6 +2785,7 @@ function computeDataFingerprint() {
 
 function saveData() {
   gameDataVersion += 1;
+  snapshotTodayWorkoutPlan();
   // Keep a running count of changes since the last Save (undoing back to the saved state clears it).
   const settings = appData.settings;
   const fingerprint = computeDataFingerprint();
@@ -8056,114 +8245,344 @@ function openHealthProfileSheet() {
 }
 
 /* =====================================================================
-   EXERCISE LIST — today's plan from the exercises you've rested longest
+   TODAY'S WORKOUT — Push and Pull days take turns, from the beginner library
    ===================================================================== */
 
-const EXERCISE_LIST_SIZE = 5;
+/** Easiest first: one step of each ladder is offered until you've logged it on WORKOUT_MASTERED_DAYS days. */
+const WORKOUT_LADDERS = {
+  pushUp: ['wallPushUp', 'inclinePushUp', 'kneePushUp', 'pushUp'],
+  squat: ['chairStand', 'bodyweightSquat', 'gobletSquat', 'squat'],
+  shoulderPress: ['dumbbellShoulderPress', 'overheadPress'],
+  chestPress: ['dumbbellFloorPress', 'benchPress'],
+  row: ['dumbbellRow', 'bentOverRow', 'barbellRow'],
+  hinge: ['goodMorning', 'romanianDeadlift', 'deadlift']
+};
 
-/**
- * Today's exercise list: the lifting exercises you haven't done for the longest, one per body part first so the
- * list is a mix. With fewer than EXERCISE_LIST_SIZE exercises of your own, it adds common exercises you haven't
- * done yet, for the body parts you've rested longest (or never trained).
- * Worked out from entries before today, so the list stays the same while you tick things off today.
- * Exercises on your ignore list never show up; the next one moves up instead.
- */
-function buildExerciseList(todayKey = getTodayKey(), size = EXERCISE_LIST_SIZE) {
-  const ignoredKeys = new Set(appData.settings.ignoredExercises.map(normalizeExerciseKey));
-  const ownExercises = [];
-  const exerciseKeysDoneToday = new Set();
-  const knownExerciseKeys = new Set();
-  const muscleGroupLastTrained = new Map();
-  for (const [exerciseKey, exerciseEntries] of buildWorkoutHistoryIndex().entriesByExercise) {
-    knownExerciseKeys.add(exerciseKey);
-    if (exerciseEntries.some(entry => entry.date === todayKey)) exerciseKeysDoneToday.add(exerciseKey);
-    const latestEntry = exerciseEntries[exerciseEntries.length - 1];
-    const isLifting = latestEntry.muscleGroup !== 'Cardio' && exerciseEntries.some(entry => (entry.weight !== null && entry.weight > 0) || (entry.reps !== null && entry.reps > 0));
-    const earlierEntries = exerciseEntries.filter(entry => entry.date < todayKey);
-    if (!isLifting || !earlierEntries.length || ignoredKeys.has(exerciseKey) || findInjuryConflicts(latestEntry.exerciseName).avoidAreas.length) continue;
-    const lastEntry = earlierEntries[earlierEntries.length - 1];
-    const muscleGroup = latestEntry.muscleGroup;
-    if (!muscleGroupLastTrained.has(muscleGroup) || lastEntry.date > muscleGroupLastTrained.get(muscleGroup)) muscleGroupLastTrained.set(muscleGroup, lastEntry.date);
-    ownExercises.push({
-      exerciseKey, exerciseName: latestEntry.exerciseName, muscleGroup, lastEntry,
-      daysRested: countDaysInclusive(lastEntry.date, todayKey) - 1, isNew: false
-    });
-  }
-  ownExercises.sort((first, second) => second.daysRested - first.daysRested || first.exerciseName.localeCompare(second.exerciseName));
+let workoutCache = { version: -1, splitByDate: new Map(), planByDate: new Map(), daysByExercise: null };
 
-  const picks = [];
-  const takeOnePerMuscleGroup = candidates => {
-    for (const candidate of candidates) {
-      if (picks.length < size && !picks.some(pick => pick.muscleGroup === candidate.muscleGroup)) picks.push(candidate);
-    }
-  };
-  const takeAny = candidates => {
-    for (const candidate of candidates) if (picks.length < size && !picks.includes(candidate)) picks.push(candidate);
-  };
-  takeOnePerMuscleGroup(ownExercises);
-  if (ownExercises.length >= size) {
-    takeAny(ownExercises); // enough of your own: use only those
-  } else {
-    takeAny(ownExercises);
-    // Fill up with common exercises you haven't done, body parts rested longest (never trained first).
-    const muscleGroupsByRest = [...STRENGTH_MUSCLE_GROUPS, 'Core'].sort((first, second) => {
-      const firstDate = muscleGroupLastTrained.get(first) || '';
-      const secondDate = muscleGroupLastTrained.get(second) || '';
-      return firstDate < secondDate ? -1 : firstDate > secondDate ? 1 : 0;
-    });
-    const unusedCommonExercises = COMMON_EXERCISES.filter(exercise => exercise.muscleGroup !== 'Cardio' && !knownExerciseKeys.has(normalizeExerciseKey(exercise.exerciseName)) && !ignoredKeys.has(normalizeExerciseKey(exercise.exerciseName)) && !findInjuryConflicts(exercise.exerciseName).avoidAreas.length);
-    const newExercise = exercise => ({ exerciseKey: normalizeExerciseKey(exercise.exerciseName), exerciseName: exercise.exerciseName, muscleGroup: exercise.muscleGroup, lastEntry: null, daysRested: null, isNew: true });
-    for (let round = 0; picks.length < size && round < 4; round += 1) {
-      for (const muscleGroup of muscleGroupsByRest) {
-        if (picks.length >= size) break;
-        const pickedInGroup = picks.filter(pick => pick.muscleGroup === muscleGroup).length;
-        if (pickedInGroup > round) continue; // spread across body parts before doubling up
-        const exercise = unusedCommonExercises.find(common => common.muscleGroup === muscleGroup && !picks.some(pick => pick.exerciseKey === normalizeExerciseKey(common.exerciseName)));
-        if (exercise) picks.push(newExercise(exercise));
-      }
-    }
-  }
-  return picks.map(pick => ({ ...pick, isDoneToday: exerciseKeysDoneToday.has(pick.exerciseKey), injuryNote: describeInjuryConflict(pick.exerciseName) }));
+function refreshWorkoutCache() {
+  if (workoutCache.version !== gameDataVersion) workoutCache = { version: gameDataVersion, splitByDate: new Map(), planByDate: new Map(), daysByExercise: null };
+  return workoutCache;
 }
 
-/** "Rested 1 day", "Rested 12 days" (the list only uses entries from before today, so this is always 1 or more). */
-function describeDaysRested(daysRested) {
-  return daysRested === 1 ? 'Rested 1 day' : `Rested ${formatNumber(daysRested)} days`;
+/**
+ * Push or Pull for a date: training days take turns, counted from WORKOUT_SCHEDULE_START. In Game mode the weekly
+ * rest days are "rest" and don't count, so a rest day never skips a turn.
+ */
+function getWorkoutSplit(dateKey) {
+  const cache = refreshWorkoutCache();
+  if (cache.splitByDate.has(dateKey)) return cache.splitByDate.get(dateKey);
+  const usesRestDays = appData.settings.game.enabled;
+  let split;
+  if (usesRestDays && isRestDay(dateKey)) split = 'rest';
+  else {
+    let trainingDays = countDaysInclusive(WORKOUT_SCHEDULE_START, dateKey) - 1;
+    if (usesRestDays) {
+      for (let mondayKey = WORKOUT_SCHEDULE_START; mondayKey < dateKey; mondayKey = addDays(mondayKey, 7)) {
+        trainingDays -= listWeekRestDates(mondayKey).filter(restDate => restDate < dateKey).length;
+      }
+    }
+    split = ((trainingDays % 2) + 2) % 2 === 0 ? 'push' : 'pull';
+  }
+  cache.splitByDate.set(dateKey, split);
+  return split;
+}
+
+/** The days each exercise was logged on, sorted, by exercise key (for "rested longest" and the ladders). */
+function getWorkoutDaysByExercise() {
+  const cache = refreshWorkoutCache();
+  if (!cache.daysByExercise) {
+    const daysByExercise = new Map();
+    for (const entry of appData.workouts) {
+      const exerciseKey = normalizeExerciseKey(entry.exerciseName);
+      if (!daysByExercise.has(exerciseKey)) daysByExercise.set(exerciseKey, new Set());
+      daysByExercise.get(exerciseKey).add(entry.date);
+    }
+    cache.daysByExercise = new Map([...daysByExercise].map(([exerciseKey, days]) => [exerciseKey, [...days].sort()]));
+  }
+  return cache.daysByExercise;
+}
+
+/** Age rules (game-design choices): gentle moves from 65, no weights under 13, no barbell under 18. */
+function getWorkoutAgeRules() {
+  const ageBand = getGameAgeBand();
+  const adjustment = DAILY_AGE_ADJUSTMENTS[ageBand ? ageBand.key : '30to49'] || DAILY_AGE_ADJUSTMENTS['30to49'];
+  return { isGentle: Boolean(adjustment.isGentle), allowsWeights: !(ageBand && ageBand.isUnderThirteen), allowsBarbell: !(ageBand && ageBand.isMinor) };
+}
+
+function listWorkoutStyles() {
+  return getWorkoutAgeRules().allowsWeights ? WORKOUT_STYLES : WORKOUT_STYLES.filter(style => style.key === 'bodyweight');
+}
+
+function fitsWorkoutStyle(exercise, styleKey) {
+  if (styleKey === 'freeWeights') return exercise.equipment !== 'none';
+  if (styleKey === 'compound') return exercise.isCompound;
+  return exercise.equipment === 'none';
+}
+
+/**
+ * A day's workout: WORKOUT_STRENGTH_PER_DAY exercises for the day's split (one for the legs, then upper body), one per
+ * family, the families you've rested longest first (never-done ones in a seeded random order), plus one stretch.
+ * Free weights and compound fill up with bodyweight moves when they run short; bodyweight never adds equipment.
+ * Worked out from the days before, so the list stays the same while you tick things off.
+ */
+function buildWorkoutPlan(dateKey, styleKey) {
+  const split = getWorkoutSplit(dateKey);
+  const rules = getWorkoutAgeRules();
+  const ignoredKeys = new Set(appData.settings.ignoredExercises.map(normalizeExerciseKey));
+  const daysByExercise = getWorkoutDaysByExercise();
+  const daysBefore = exercise => (daysByExercise.get(normalizeExerciseKey(exercise.name)) || []).filter(day => day < dateKey);
+  const random = createSeededRandom(`${formatDailySeed(dateKey)}|workout|${styleKey}`);
+  const usable = EXERCISE_LIBRARY.filter(exercise => (!rules.isGentle || exercise.isGentle)
+    && (exercise.equipment !== 'dumbbells' || rules.allowsWeights) && (exercise.equipment !== 'barbell' || rules.allowsBarbell)
+    && !ignoredKeys.has(normalizeExerciseKey(exercise.name)) && !findInjuryConflicts(exercise.name).avoidAreas.length
+    && (!exercise.unlocksAfter || daysBefore(EXERCISE_LIBRARY_BY_KEY.get(exercise.unlocksAfter)).length >= WORKOUT_MASTERED_DAYS));
+  const rankFamilies = candidates => {
+    const families = new Map();
+    for (const exercise of candidates) {
+      if (!families.has(exercise.family)) families.set(exercise.family, []);
+      families.get(exercise.family).push(exercise);
+    }
+    return [...families.values()].map(members => {
+      const ladder = WORKOUT_LADDERS[members[0].family];
+      if (ladder) members.sort((first, second) => ladder.indexOf(first.key) - ladder.indexOf(second.key));
+      const step = members.find(exercise => daysBefore(exercise).length < WORKOUT_MASTERED_DAYS) || members[members.length - 1];
+      const lastDay = members.map(exercise => daysBefore(exercise).slice(-1)[0] || '').sort().pop();
+      return { exercise: step, lastDay, tieBreak: random() };
+    }).sort((first, second) => (first.lastDay < second.lastDay ? -1 : first.lastDay > second.lastDay ? 1 : first.tieBreak - second.tieBreak))
+      .map(item => item.exercise);
+  };
+  const strength = [];
+  if (split !== 'rest') {
+    const inSplit = usable.filter(exercise => exercise.split === split);
+    const ranked = rankFamilies(inSplit.filter(exercise => fitsWorkoutStyle(exercise, styleKey)));
+    const extra = styleKey === 'bodyweight' ? [] : rankFamilies(inSplit.filter(exercise => exercise.equipment === 'none'))
+      .filter(exercise => !ranked.some(item => item.family === exercise.family));
+    const candidates = [...ranked, ...extra];
+    const legs = candidates.find(exercise => exercise.region === 'lower');
+    if (legs) strength.push(legs);
+    for (const exercise of candidates) {
+      if (strength.length < WORKOUT_STRENGTH_PER_DAY && exercise.region === 'upper' && strength.filter(pick => pick.region === 'upper').length < WORKOUT_STRENGTH_PER_DAY - 1) strength.push(exercise);
+    }
+    for (const exercise of candidates) if (strength.length < WORKOUT_STRENGTH_PER_DAY && !strength.includes(exercise)) strength.push(exercise);
+    // Multi-joint moves before single-joint ones (American College of Sports Medicine, 2009).
+    strength.sort((first, second) => Number(second.isCompound) - Number(first.isCompound));
+  }
+  const stretches = rankFamilies(usable.filter(exercise => exercise.split === 'stretch')).slice(0, split === 'rest' ? WORKOUT_REST_DAY_STRETCHES : 1);
+  return { dateKey, split, style: styleKey, exercises: [...strength, ...stretches] };
+}
+
+/** Today's plan is worked out live (your style, ignore list and injuries); a past day uses the list kept that day. */
+function getWorkoutPlan(dateKey) {
+  const cache = refreshWorkoutCache();
+  if (cache.planByDate.has(dateKey)) return cache.planByDate.get(dateKey);
+  const stored = appData.settings.workoutPlans[dateKey];
+  let plan;
+  if (dateKey === getTodayKey() || !stored) plan = buildWorkoutPlan(dateKey, dateKey === getTodayKey() ? appData.settings.workoutStyle : 'bodyweight');
+  else plan = { dateKey, split: stored.split, style: stored.style, exercises: stored.exerciseKeys.map(exerciseKey => EXERCISE_LIBRARY_BY_KEY.get(exerciseKey)).filter(Boolean) };
+  cache.planByDate.set(dateKey, plan);
+  return plan;
+}
+
+/** Keeps today's list (on every save) so its daily mission is still judged on the list you saw once the day is over. */
+function snapshotTodayWorkoutPlan() {
+  const todayKey = getTodayKey();
+  const plan = getWorkoutPlan(todayKey);
+  const snapshot = { split: plan.split, style: plan.style, exerciseKeys: plan.exercises.map(exercise => exercise.key) };
+  const stored = appData.settings.workoutPlans[todayKey];
+  if (stored && JSON.stringify(stored) === JSON.stringify(snapshot)) return;
+  const keptDates = Object.keys(appData.settings.workoutPlans).filter(dateKey => dateKey !== todayKey).sort().slice(-(WORKOUT_PLAN_DAYS_KEPT - 1));
+  appData.settings.workoutPlans = Object.fromEntries([...keptDates.map(dateKey => [dateKey, appData.settings.workoutPlans[dateKey]]), [todayKey, snapshot]]);
+}
+
+/** The workout as a daily mission (from the day Game mode got it): every exercise and the stretch logged that day. */
+function buildWorkoutMission(dateKey) {
+  const plan = getWorkoutPlan(dateKey);
+  if (plan.split === 'rest' || !plan.exercises.some(exercise => exercise.split !== 'stretch')) return null;
+  const exerciseKeys = plan.exercises.map(exercise => normalizeExerciseKey(exercise.name));
+  const countDone = facts => {
+    const logged = new Set(facts.workouts.map(entry => normalizeExerciseKey(entry.exerciseName)));
+    return exerciseKeys.filter(exerciseKey => logged.has(exerciseKey)).length;
+  };
+  const strengthCount = plan.exercises.filter(exercise => exercise.split !== 'stretch').length;
+  const stretchCount = plan.exercises.length - strengthCount;
+  return {
+    key: 'workout', isWorkout: true, art: 'dumbbell',
+    title: `Today's workout: ${WORKOUT_SPLITS[plan.split].label} day (${pluralize(strengthCount, 'exercise')}${stretchCount ? ' + a stretch' : ''})`,
+    test: facts => countDone(facts) === exerciseKeys.length,
+    describe: facts => `${countDone(facts)} of ${exerciseKeys.length}`
+  };
+}
+
+/* ---------- 3D how-to animations (exercise-moves.webp: a row per exercise, played back and forth) ---------- */
+
+let exerciseMovesStatus = 'idle';   // idle → loading → ready, or missing (then a muscle-group icon shows)
+
+function loadExerciseMoves() {
+  if (exerciseMovesStatus !== 'idle') return;
+  exerciseMovesStatus = 'loading';
+  const image = new Image();
+  image.onload = () => {
+    exerciseMovesStatus = 'ready';
+    for (const placeholder of document.querySelectorAll('[data-move-fallback]')) {
+      const exercise = EXERCISE_LIBRARY_BY_KEY.get(placeholder.dataset.moveFallback);
+      if (exercise) placeholder.outerHTML = buildExerciseMove(exercise, { size: placeholder.dataset.moveSize });
+    }
+  };
+  image.onerror = () => { exerciseMovesStatus = 'missing'; };
+  image.src = EXERCISE_MOVES_FILE;
+}
+
+function buildExerciseMove(exercise, { size = 'small' } = {}) {
+  if (exerciseMovesStatus === 'idle') loadExerciseMoves();
+  if (exerciseMovesStatus !== 'ready') {
+    return `<span class="move-fallback move-${size}" data-move-fallback="${exercise.key}" data-move-size="${size}" aria-hidden="true">${findMuscleGroupIcon(exercise.muscleGroup)}</span>`;
+  }
+  const row = EXERCISE_LIBRARY.indexOf(exercise);
+  const position = roundTo((row * 100) / (EXERCISE_LIBRARY.length - 1), 4);
+  return `<span class="move-animation move-${size}" data-move="${exercise.key}" style="background-size:${EXERCISE_MOVE_FRAMES * 100}% ${EXERCISE_LIBRARY.length * 100}%;background-position-y:${position}%" role="img" aria-label="${escapeHtml(`How to do: ${exercise.name}`)}"></span>`;
+}
+
+/** "Upper body · compound · dumbbells" */
+function describeWorkoutExercise(exercise) {
+  if (exercise.split === 'stretch') return 'stretch';
+  return [exercise.region === 'lower' ? 'legs' : 'upper body', exercise.isCompound ? 'compound' : 'single-joint', exercise.equipment === 'none' ? '' : exercise.equipment].filter(Boolean).join(' · ');
+}
+
+function buildWorkoutRowHtml(exercise, doneKeys, rowIndex) {
+  const isDone = doneKeys.has(normalizeExerciseKey(exercise.name));
+  const injuryNote = describeInjuryConflict(exercise.name);
+  return `
+    <div class="exercise-list-row workout-row animate-in ${isDone ? 'done' : ''}" style="--order: ${rowIndex}" data-workout-exercise="${exercise.key}">
+      <button type="button" class="entry-row exercise-list-main" data-action="open-exercise-how-to" data-value="${exercise.key}">
+        ${buildExerciseMove(exercise)}
+        <span class="entry-text"><span class="entry-name">${escapeHtml(exercise.name)}</span><span class="entry-detail">${escapeHtml(isDone ? `Done today · ${WORKOUT_DOSES[exercise.dose].text}` : `${WORKOUT_DOSES[exercise.dose].text} · ${describeWorkoutExercise(exercise)}`)}</span>${injuryNote ? `<span class="entry-detail injury-note">${escapeHtml(injuryNote)}</span>` : ''}</span>
+      </button>
+      <span class="workout-actions">
+        ${isDone ? '<span class="workout-done" role="img" aria-label="Done">✅</span>' : `<button type="button" class="chip" data-action="log-workout-exercise" data-value="${exercise.key}">${exercise.equipment === 'none' ? 'Log it' : 'Log…'}</button>`}
+        <button type="button" class="exercise-list-ignore" data-action="ignore-exercise" data-value="${escapeHtml(exercise.name)}" aria-label="Ignore ${escapeHtml(exercise.name)}" title="Ignore: swap it for another exercise">🚫</button>
+      </span>
+    </div>`;
+}
+
+/** The next training day's split, for "Next: Pull". */
+function describeNextWorkout(todayKey) {
+  for (let offset = 1; offset <= 7; offset += 1) {
+    const split = getWorkoutSplit(addDays(todayKey, offset));
+    if (split !== 'rest') return `${offset === 1 ? 'Tomorrow' : formatMediumDate(addDays(todayKey, offset))}: ${WORKOUT_SPLITS[split].label} day`;
+  }
+  return '';
+}
+
+function buildTodayWorkoutBodyHtml() {
+  const todayKey = getTodayKey();
+  const plan = getWorkoutPlan(todayKey);
+  const split = WORKOUT_SPLITS[plan.split];
+  const doneKeys = new Set(appData.workouts.filter(entry => entry.date === todayKey).map(entry => normalizeExerciseKey(entry.exerciseName)));
+  const strength = plan.exercises.filter(exercise => exercise.split !== 'stretch');
+  const stretches = plan.exercises.filter(exercise => exercise.split === 'stretch');
+  const styles = listWorkoutStyles();
+  const style = WORKOUT_STYLES.find(item => item.key === plan.style) || WORKOUT_STYLES[0];
+  const ignoredCount = appData.settings.ignoredExercises.length;
+  const nextWorkout = describeNextWorkout(todayKey);
+  return `
+    <p class="workout-split" style="margin:0 0 8px"><strong>${split.icon} ${split.label} day</strong> · ${escapeHtml(split.describe)}${nextWorkout ? `<br><span class="muted">${escapeHtml(nextWorkout)}</span>` : ''}</p>
+    ${plan.split === 'rest' ? '' : `${styles.length > 1 ? buildSegmented('workoutStyle', styles.map(item => ({ value: item.key, label: item.label })), plan.style, 'set-workout-style', 'workout-style') : ''}
+      <p class="hint" style="margin:4px 0 8px">${escapeHtml(styles.length > 1 ? style.hint : 'Bodyweight moves only under 13.')}</p>`}
+    ${strength.length ? `<div class="entry-list">${strength.map((exercise, rowIndex) => buildWorkoutRowHtml(exercise, doneKeys, rowIndex)).join('')}</div>`
+      : plan.split === 'rest' ? '' : '<p class="hint">Every exercise for today is on your ignore list or loads an injury you set to Avoid.</p>'}
+    ${stretches.length ? `<div class="field-label" style="margin-top:10px">${plan.split === 'rest' ? 'Easy stretches' : '+ 1 stretch'}</div><div class="entry-list">${stretches.map((exercise, rowIndex) => buildWorkoutRowHtml(exercise, doneKeys, strength.length + rowIndex)).join('')}</div>` : ''}
+    ${buildInjuryExerciseNotesHtml()}
+    <p class="hint" style="margin-top:8px">Push and Pull days take turns${appData.settings.game.enabled ? ', around 2–3 rest days a week' : ''}, and each day has a leg exercise. Tap one to see how it's done. Beginners: 8–12 reps ${cite('acsm2009')}; stretches 60 seconds in total ${cite('garber2011')}. Two sets, the order and the easier-first steps are this app's choices. Stop if anything hurts.</p>
+    <div class="exercise-list-footer"><button type="button" class="link-button" data-action="open-ignored-exercises">🚫 Ignore list${ignoredCount ? ` (${formatNumber(ignoredCount)})` : ''}</button>${appData.settings.healthProfile.injuries.length ? '<button type="button" class="link-button" data-action="open-health-profile">🩹 Injuries</button>' : ''}</div>`;
 }
 
 function buildExerciseListHtml() {
   const todayKey = getTodayKey();
-  const exerciseList = buildExerciseList(todayKey);
-  const ignoredCount = appData.settings.ignoredExercises.length;
-  const ignoreListButton = `<button type="button" class="link-button" data-action="open-ignored-exercises">🚫 Ignore list${ignoredCount ? ` (${formatNumber(ignoredCount)})` : ''}</button>`;
-  if (!exerciseList.length) {
-    if (!ignoredCount && !buildInjuryExerciseNotes().length) return '';
-    return buildCard('📋 Exercise list for today', `
-      <p class="hint" style="margin:0 0 6px">Every exercise that could go here is on your ignore list or loads an injury you set to Avoid.</p>
-      ${buildInjuryExerciseNotesHtml()}
-      <div class="exercise-list-footer">${ignoreListButton}</div>`);
+  const plan = getWorkoutPlan(todayKey);
+  const loggedKeys = new Set(appData.workouts.filter(entry => entry.date === todayKey).map(entry => normalizeExerciseKey(entry.exerciseName)));
+  const doneCount = plan.exercises.filter(exercise => loggedKeys.has(normalizeExerciseKey(exercise.name))).length;
+  return buildCard('📋 Today\'s workout', buildTodayWorkoutBodyHtml(), 'workout-card', plan.exercises.length ? `${doneCount} of ${plan.exercises.length} done` : '');
+}
+
+/** Redraws the page and, if it's open, the workout sheet. */
+function refreshWorkoutViews() {
+  renderActiveView();
+  const sheetBody = document.querySelector('.sheet [data-workout-sheet-body]');
+  if (sheetBody) {
+    sheetBody.innerHTML = buildTodayWorkoutBodyHtml();
+    updateSegmentedIndicators(sheetBody);
   }
-  const doneCount = exerciseList.filter(item => item.isDoneToday).length;
-  const rows = exerciseList.map((item, itemIndex) => {
-    const detail = item.isNew
-      ? `New for you · ${item.muscleGroup} · common exercise`
-      : [describeDaysRested(item.daysRested), `last ${formatShortDate(item.lastEntry.date)}`,
-         [describeWorkoutVolume(item.lastEntry), item.lastEntry.weight !== null ? `@ ${formatWeight(item.lastEntry.weight, 2)}` : ''].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
-    return `
-      <div class="exercise-list-row animate-in ${item.isDoneToday ? 'done' : ''}" style="--order: ${itemIndex}">
-        <button type="button" class="entry-row exercise-list-main" data-action="log-listed-exercise" data-value="${escapeHtml(item.exerciseName)}">
-          <span class="entry-icon">${item.isDoneToday ? '✅' : findMuscleGroupIcon(item.muscleGroup)}</span>
-          <span class="entry-text"><span class="entry-name">${escapeHtml(item.exerciseName)}${item.isNew ? ' <span class="badge">new</span>' : ''}</span><span class="entry-detail">${escapeHtml(item.isDoneToday ? `Done today · ${item.muscleGroup}` : detail)}</span>${item.injuryNote && !item.isDoneToday ? `<span class="entry-detail injury-note">🩹 ${escapeHtml(item.injuryNote)}</span>` : ''}</span>
-          <span class="entry-amount">${item.isDoneToday ? '✓' : item.isNew ? '' : `${formatNumber(item.daysRested)}<small>${item.daysRested === 1 ? 'day' : 'days'}</small>`}</span>
-        </button>
-        <button type="button" class="exercise-list-ignore" data-action="ignore-exercise" data-value="${escapeHtml(item.exerciseName)}" aria-label="Ignore ${escapeHtml(item.exerciseName)}" title="Ignore: don't suggest this exercise">🚫</button>
-      </div>`;
-  }).join('');
-  return buildCard('📋 Exercise list for today', `
-    <p class="hint" style="margin:0 0 6px">The exercises you've rested longest, mixed across body parts. Tap one to log it with your last sets, reps and weight; 🚫 ignores it and the next one takes its place.</p>
-    <div class="entry-list">${rows}</div>
-    ${buildInjuryExerciseNotesHtml()}
-    <div class="exercise-list-footer">${ignoreListButton}${appData.settings.healthProfile.injuries.length ? '<button type="button" class="link-button" data-action="open-health-profile">🩹 Injuries</button>' : ''}</div>`, '', doneCount ? `${doneCount} of ${exerciseList.length} done` : 'most rested first');
+}
+
+function openTodayWorkoutSheet() {
+  openSheet(`
+    <div class="sheet-form">
+      ${buildSheetHeader('📋 Today\'s workout')}
+      <div class="sheet-body" data-workout-sheet-body>${buildTodayWorkoutBodyHtml()}</div>
+      <div class="sheet-footer"><button type="button" class="primary-button" data-action="close-sheet">Done</button></div>
+    </div>`, () => updateSegmentedIndicators(sheet));
+}
+
+function setWorkoutStyle(styleKey) {
+  if (!WORKOUT_STYLE_KEYS.includes(styleKey) || !listWorkoutStyles().some(style => style.key === styleKey)) return;
+  appData.settings.workoutStyle = styleKey;
+  saveData();
+  refreshWorkoutViews();
+}
+
+/** How to do an exercise: the 3D animation (pause or play), the steps, an easier version and the next ladder step. */
+function openExerciseHowToSheet(exerciseKey) {
+  const exercise = EXERCISE_LIBRARY_BY_KEY.get(exerciseKey);
+  if (!exercise) return;
+  const ladder = WORKOUT_LADDERS[exercise.family];
+  const nextKey = ladder ? ladder[ladder.indexOf(exercise.key) + 1] : null;
+  const loggedDays = (getWorkoutDaysByExercise().get(normalizeExerciseKey(exercise.name)) || []).length;
+  const injuryNote = describeInjuryConflict(exercise.name);
+  const reducesMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  openSheet(`
+    <div class="sheet-form" data-workout-how-to>
+      ${buildSheetHeader(exercise.name)}
+      <div class="sheet-body">
+        <div class="move-stage">${buildExerciseMove(exercise, { size: 'large' })}
+          <button type="button" class="chip move-play" data-action="toggle-move-playback" aria-pressed="${reducesMotion ? 'false' : 'true'}">${reducesMotion ? 'Play' : 'Pause'}</button></div>
+        <p style="margin:8px 0 4px"><strong>${escapeHtml(WORKOUT_DOSES[exercise.dose].text)}</strong> · ${escapeHtml(describeWorkoutExercise(exercise))}</p>
+        <ol class="how-to-steps">${exercise.steps.map(step => `<li>${escapeHtml(step)}</li>`).join('')}</ol>
+        ${exercise.easier ? `<p class="hint" style="margin:6px 0"><strong>Easier:</strong> ${escapeHtml(exercise.easier)}</p>` : ''}
+        ${nextKey ? `<p class="hint" style="margin:6px 0"><strong>Next step:</strong> ${escapeHtml(EXERCISE_LIBRARY_BY_KEY.get(nextKey).name)}, once you've logged this on ${WORKOUT_MASTERED_DAYS} days (${formatNumber(Math.min(loggedDays, WORKOUT_MASTERED_DAYS))} so far).</p>` : ''}
+        ${injuryNote ? `<p class="hint injury-note" style="margin:6px 0">🩹 ${escapeHtml(injuryNote)}</p>` : ''}
+        <p class="hint" style="margin:6px 0 0">Move slowly and keep breathing. Stop if something hurts (pain is not the same as effort), and ask a health professional if you're not sure an exercise suits you.</p>
+      </div>
+      <div class="sheet-footer">
+        <button type="button" class="secondary-button" data-action="log-listed-exercise" data-value="${escapeHtml(exercise.name)}">Log with details</button>
+        <button type="button" class="primary-button" data-action="log-workout-exercise" data-value="${exercise.key}">${exercise.equipment === 'none' ? 'Log it' : 'Log…'}</button>
+      </div>
+    </div>`, () => sheet.style.setProperty('--sheet-accent', 'var(--accent)'));
+}
+
+function toggleMovePlayback(button) {
+  const animation = sheet.querySelector('.move-animation');
+  if (!animation) return;
+  const isPlaying = button.getAttribute('aria-pressed') === 'true';
+  animation.classList.toggle('paused', isPlaying);
+  animation.classList.toggle('playing', !isPlaying);
+  button.setAttribute('aria-pressed', String(!isPlaying));
+  button.textContent = isPlaying ? 'Play' : 'Pause';
+}
+
+/** "Log it": bodyweight moves and stretches are logged straight away with the plan's dose (Undo); weighted ones open the log sheet. */
+function logWorkoutExercise(exerciseKey) {
+  const exercise = EXERCISE_LIBRARY_BY_KEY.get(exerciseKey);
+  if (!exercise) return;
+  if (exercise.equipment !== 'none') { openWorkoutSheet(null, exercise.name); return; }
+  const dose = WORKOUT_DOSES[exercise.dose].log;
+  const entry = saveEntry('workouts', null, {
+    exerciseName: exercise.name, sets: dose.sets, reps: dose.reps, weight: null, duration: dose.duration, distanceKilometers: null,
+    muscleGroup: exercise.muscleGroup, caloriesBurned: null, activityKey: null, notes: 'Today\'s workout', date: getTodayKey()
+  });
+  if (sheetIsOpen && sheet.querySelector('[data-workout-how-to]')) closeSheet();
+  refreshWorkoutViews();
+  showToast(`Logged: ${exercise.name}`, { label: 'Undo', onClick: () => { appData.workouts = appData.workouts.filter(item => item.id !== entry.id); saveData(); refreshWorkoutViews(); } });
 }
 
 /** Adds an exercise to the ignore list (it leaves the exercise list and the next one moves up). Returns false if already there. */
@@ -8184,8 +8603,8 @@ function unignoreExercise(exerciseName) {
 /** Ignore from the exercise list, with Undo. */
 function ignoreListedExercise(exerciseName) {
   if (!ignoreExercise(exerciseName)) return;
-  renderActiveView();
-  showToast(`${exerciseName} won't be suggested`, { label: 'Undo', onClick: () => { unignoreExercise(exerciseName); renderActiveView(); } });
+  refreshWorkoutViews();
+  showToast(`${exerciseName} won't be suggested`, { label: 'Undo', onClick: () => { unignoreExercise(exerciseName); refreshWorkoutViews(); } });
 }
 
 /** The ignore list: see what's on it, take exercises off, or add any exercise (yours or a common one). */
@@ -11263,10 +11682,16 @@ function pickDailyMissions(dateKey, context = getDailyMissionContext()) {
     return picks;
   };
   const isRest = isRestDay(dateKey);
-  const movement = isRest ? [REST_RECOVERY_MISSION] : takeRandom(listMovementMissions(tier, context), DAILY_MOVEMENT_COUNT);
+  // From the day this arrived: today's workout is one of the movement missions, and the meal draft is a bonus, not a mission.
+  const hasWorkoutMission = dateKey >= (appData.settings.game.workoutMissionsFrom || '9999-12-31');
+  const movementPool = listMovementMissions(tier, context);
+  const workoutMission = hasWorkoutMission && !isRest && movementPool.length ? buildWorkoutMission(dateKey) : null;
+  const movement = isRest ? [REST_RECOVERY_MISSION]
+    : workoutMission ? [workoutMission, ...takeRandom(movementPool, DAILY_MOVEMENT_COUNT - 1)]
+    : takeRandom(movementPool, DAILY_MOVEMENT_COUNT);
   // A walk task already covers walking, so the steps habit isn't dealt the same day.
   const hasWalk = movement.some(mission => mission.key === 'walk');
-  const habits = takeRandom(DAILY_HABIT_KINDS.filter(kind => (!kind.isAvailable || kind.isAvailable(context)) && !(hasWalk && kind.key === 'steps')), DAILY_MISSION_COUNT - movement.length);
+  const habits = takeRandom(DAILY_HABIT_KINDS.filter(kind => (!kind.isAvailable || kind.isAvailable(context)) && !(hasWalk && kind.key === 'steps') && !(hasWorkoutMission && kind.key === 'draftMeal')), DAILY_MISSION_COUNT - movement.length);
   return [...movement, ...habits];
 }
 
@@ -11313,14 +11738,15 @@ function buildDailyMissionsHtml() {
     const isDone = !kind.isDecidedAtDayEnd && kind.test(facts, context);
     const icon = isDone ? '✅' : kind.art ? buildItemArt(kind.art) : kind.icon;
     const progress = isDone ? 'done' : kind.describe ? escapeHtml(kind.describe(facts, context)) : '';
-    const logButton = kind.isMovement && !isDone ? `<button type="button" class="chip" data-action="log-daily-mission" data-value="${kind.key}">Log it</button>` : '';
+    const logButton = kind.isWorkout && !isDone ? '<button type="button" class="chip" data-action="open-today-workout">Open</button>'
+      : kind.isMovement && !isDone ? `<button type="button" class="chip" data-action="log-daily-mission" data-value="${kind.key}">Log it</button>` : '';
     return `<div class="daily-mission-row ${isDone ? 'done' : ''}" data-daily-mission="${kind.key}"><span class="daily-mission-check" aria-hidden="true">${icon}</span><span class="daily-mission-text"><span class="daily-mission-title">${escapeHtml(kind.title)}</span><span class="muted">${progress}</span></span>${logButton}</div>`;
   }).join('');
   return `<section class="game-panel" data-daily-missions><h2 class="panel-strip">Daily missions</h2><div class="game-panel-body">
     ${buildRestWeekHtml(todayKey)}
     <p class="hint daily-mission-meta" style="margin:0 0 4px">Step ${tier + 1} of 5 (harder every 5 levels) · today's seed ${formatDailySeed(todayKey)}</p>
     ${rows}
-    <p class="hint" style="margin-top:6px">${doneCount} of ${dailyMissions.length} done · +${formatNumber(game.coinRules.dailyMission)} gold each, +${formatNumber(game.coinRules.dailySweep)} for all ${dailyMissions.length}, added once the day is over. New ones tomorrow.${context.injuryMode ? ' Injury mode is on, so there are no movement tasks.' : ''}</p>
+    <p class="hint" style="margin-top:6px">${doneCount} of ${dailyMissions.length} done · +${formatNumber(game.coinRules.dailyMission)} gold each${dailyMissions.some(kind => kind.isWorkout) ? ` (+${formatNumber(game.coinRules.dailyWorkout)} for today's workout)` : ''}, +${formatNumber(game.coinRules.dailySweep)} for all ${dailyMissions.length}, added once the day is over. The meal draft is a bonus on top. New ones tomorrow.${context.injuryMode ? ' Injury mode is on, so there are no movement tasks.' : ''}</p>
   </div></section>`;
 }
 
@@ -12176,9 +12602,10 @@ function computeDailyCoins() {
         add('Healthy meals', Math.min(rules.healthyMealDailyCap, healthyMealGold));
       }
       const dailyMissions = pickDailyMissions(dateKey, dailyMissionContext);
-      const dailyMissionsDone = dailyMissions.filter(kind => kind.test(facts, dailyMissionContext)).length;
-      add('Daily missions', dailyMissionsDone * rules.dailyMission);
-      if (dailyMissions.length && dailyMissionsDone === dailyMissions.length) add('All daily missions', rules.dailySweep);
+      const doneMissions = dailyMissions.filter(kind => kind.test(facts, dailyMissionContext));
+      add('Daily missions', doneMissions.filter(kind => !kind.isWorkout).length * rules.dailyMission);
+      if (doneMissions.some(kind => kind.isWorkout)) add('Today\'s workout', rules.dailyWorkout);
+      if (dailyMissions.length && doneMissions.length === dailyMissions.length) add('All daily missions', rules.dailySweep);
       const monthlyEvent = MONTHLY_EVENTS[Number(dateKey.slice(5, 7))];
       if (monthlyEvent && monthlyEvent.test(facts)) add(`${monthlyEvent.name} event`, rules.eventDay);
       streakDays = facts.hasFood ? streakDays + 1 : 0;
@@ -14108,6 +14535,11 @@ const clickActions = {
   'open-data': () => openDataSheet(),
   'save-now': () => saveToFile(),
   'close-sheet': () => closeSheet(),
+  'set-workout-style': styleKey => setWorkoutStyle(styleKey),
+  'open-exercise-how-to': exerciseKey => openExerciseHowToSheet(exerciseKey),
+  'log-workout-exercise': exerciseKey => logWorkoutExercise(exerciseKey),
+  'open-today-workout': () => openTodayWorkoutSheet(),
+  'toggle-move-playback': () => toggleMovePlayback(sheet.querySelector('[data-action="toggle-move-playback"]')),
   'shift-day': value => shiftSelectedDay(Number(value)),
   'select-day': value => {
     if (value === selectedDayKey) return;

@@ -2,6 +2,14 @@
 
 All notable changes to Daily Tracker. The version is also shown at the bottom of the app (tap it for "What's new").
 
+## 3.2.0 · 2026-12-21 · Today's workout
+- Today's workout (PRs tab) has a schedule: Push and Pull days take turns, each with 4 exercises (always one for the legs) plus 1 stretch. In Game mode, rest days get two easy stretches.
+- Pick today's style: bodyweight (no equipment), free weights or compound. Your choice is kept for the next day.
+- A beginner library of 43 exercises, each with a 3D how-to animation made in Blender (pause or play), three simple steps, an easier version and a safety note. Easier steps come first: wall push-ups → incline → knee → full push-ups, chair stands before squats, and so on.
+- Beginner doses from published guidance: 8–12 reps (American College of Sports Medicine, 2009) and 60 seconds in total per stretch (Garber et al., 2011). Injuries set to Avoid, your ignore list and your age (gentle moves from 65, no weights under 13) are respected.
+- Game mode: today's workout is now one of the daily missions and earns +10 gold for every exercise and the stretch. The meal draft is a pure bonus: it is no longer a daily mission, so skipping it never costs you anything. Past days keep their old missions and gold.
+- The README starts with simple steps for installing the app on iPhone and Android.
+
 ## 3.1.0 · 2026-12-21 · 3D game art
 - Game art in 3D: every weapon, shield, armour, helmet, boots and charm, in all six tiers, is now a toon-shaded 3D model (made in Blender). Each tier looks different (wood, iron, steel, glowing mythril, spiked dragon gear and winged Legendary gear), and the gear you earn in real life and the medal charms have their own models.
 - Potions, elixirs, revive feathers and the gold coin are 3D too. The dungeon shows the next boss, and after a run you see the monsters and boss of the last floor you reached.
