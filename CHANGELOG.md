@@ -2,6 +2,27 @@
 
 All notable changes to Daily Tracker. The version is also shown at the bottom of the app (tap it for "What's new").
 
+## 3.1.0 · 2026-12-21 · 3D game art
+- Game art in 3D: every weapon, shield, armour, helmet, boots and charm, in all six tiers, is now a toon-shaded 3D model (made in Blender). Each tier looks different (wood, iron, steel, glowing mythril, spiked dragon gear and winged Legendary gear), and the gear you earn in real life and the medal charms have their own models.
+- Potions, elixirs, revive feathers and the gold coin are 3D too. The dungeon shows the next boss, and after a run you see the monsters and boss of the last floor you reached.
+- Shop tiers you can't buy yet show their art greyed out, so you can see what you're working toward.
+- The art is one small extra file (game-art.webp) that is saved for offline use. If it is missing, the app uses its drawn icons as before.
+
+## 3.0.0 · 2026-12-21 · Game mode RPG
+- Game mode is now an RPG. Real life trains your character: six stats (Strength, Endurance, Defence, Speed, Vitality and the optional Luck) from your own progress and your age group. They grow at most 8 a week and never drop below 30% of your best.
+- Gold replaces coins. It comes from daily missions (+5 each, +5 for all three), monthly missions (+40, +100 per level), the boss mission (+100), healthy meals (3–10 each from the meal draft), logging and streaks; up to 80 a day. Meals never cost gold: junk is free but earns nothing, and no meal gold on days under the calorie floor.
+- Equipment shop: weapons, shields, armour, helmets, boots and charms in five tiers that unlock with your level, plus potions, elixirs and revive feathers. Some gear can only be earned in real life (first 5 km, a protein streak, 100 workouts, medals); Legendary gear comes from the Level 25 capstone.
+- The dungeon: one autobattle run a day with your stats and gear, 25 floors with a boss on each, and an endless tower after the capstone. Bosses need different strengths, drop gear, and if you lose, the app tells you exactly what to train (or buy). Losing never costs anything.
+- Rest days: 2 or 3 a week, picked with the week's date as the seed and never 3 in a row. Movement tasks pause; a rest day still counts when you log a meal. You can swap one a week.
+- Daily missions are weighted by age (lighter for teens and 50–64, gentle versions with balance work from 65, gentler again from 75).
+- The treat shop is gone: gold is for gear. Past treats stay in your history.
+
+## 2.2.0 · 2026-12-21 · Doable daily missions
+- Daily missions are now small exercises you can do anywhere: two a day (like 5 push-ups, 10 squats or a 1 km walk) plus one habit. They get harder every 5 levels: 10 then 15 push-ups, weighted goblet squats, 2 km and longer walks. From 65 they use wall push-ups, chair stands and shorter walks; injured areas and injury mode are respected.
+- "Log it" logs a bodyweight mission in one tap (with Undo); weighted ones and walks open the log sheet. Walks count logged distance or your steps.
+- A new random set every day: the date is the seed (21 December 2026 is 21122026), shown on the panel.
+- New hand-drawn items: dumbbell, exercise mat and sneaker.
+
 ## 2.1.0 · 2026-12-20 · Build your meal
 - Meal draft, new style: build each meal one pick at a time (protein, vegetable, carb, then a sauce or seasoning). Healthier ingredients earn 0 to 2 coins each (breakfast, lunch and dinner, up to 15 a day); each round also offers a junk card that costs coins, and you can take fast food instead. "Surprise me" fills in the rest.
 - Daily missions: three small ones a day (log 3 meals, 6,000 steps, a workout...), +2 coins each and +3 for all three. Monthly missions stay the big ones and now show their coins (+25 each, +50 for the level).

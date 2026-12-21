@@ -820,11 +820,60 @@
   .text-area { min-height: 80px; resize: vertical; font-family: ui-monospace, Menlo, monospace; font-size: 13px; }
   .hint { font-size: 13px; color: var(--text-secondary); margin: 0; }
   .monthly-event-title { font-size: 16px; }
-  .treat-row.monthly-treat .entry-icon { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--game) 60%, transparent); }
+  .floor-strip { display: flex; flex-wrap: wrap; gap: 4px; }
+  .floor-dot { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-size: 11px; font-weight: 800; background: var(--surface-muted); color: var(--text-secondary); }
+  .floor-dot.cleared { background: color-mix(in srgb, var(--game) 30%, transparent); color: var(--text); }
+  .floor-dot.open { outline: 1.5px solid var(--game); }
+  .floor-dot.locked { opacity: 0.4; }
+  .loss-coach { border-left: 3px solid var(--game); padding: 8px 10px; background: var(--surface-muted); border-radius: 8px; font-size: 14px; }
+  .fight-log { margin: 0; padding-left: 20px; font-size: 13px; color: var(--text-secondary); display: flex; flex-direction: column; gap: 3px; }
+  .fight-log li { animation: fadeLogLine 0.3s ease both; animation-delay: calc(var(--order) * 70ms); }
+  @keyframes fadeLogLine { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .fight-log li { animation: none; } }
+  .power-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 16px; margin-bottom: 6px; }
+  .power-row strong { font-size: 22px; font-variant-numeric: tabular-nums; }
+  .combat-numbers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 8px; font-size: 13px; color: var(--text-secondary); margin-bottom: 10px; }
+  @media (max-width: 360px) { .combat-numbers { grid-template-columns: repeat(2, 1fr); } }
+  .gear-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .gear-slot { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; min-height: 96px; border-radius: 14px; border: 1px solid var(--separator); background: var(--surface-muted); color: var(--text); font: inherit; cursor: pointer; }
+  .gear-slot.empty { border-style: dashed; }
+  .gear-slot .gear-art { width: 40px; height: 40px; display: grid; place-items: center; font-size: 26px; }
+  .gear-slot .gear-art .item-art { width: 40px; height: 40px; }
+  .gear-slot .gear-empty { opacity: 0.45; }
+  .game-sprite { display: inline-block; flex: none; width: 1em; height: 1em; vertical-align: -0.2em; background: url('game-art.webp') no-repeat; background-size: 800% 800%; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.18)); }
+  .game-sprite.item-art { width: 1.15em; height: 1.15em; }
+  .gear-slot .gear-art .game-sprite { width: 52px; height: 52px; }
+  .gear-slot .gear-art { width: 52px; height: 52px; }
+  .gear-icon .game-sprite { width: 40px; height: 40px; }
+  .game-sprite.sprite-locked { filter: grayscale(1) brightness(0.7) opacity(0.65); }
+  .consumable-name { display: inline-flex; align-items: center; gap: 6px; }
+  .consumable .game-sprite { width: 30px; height: 30px; }
+  .next-boss { display: flex; align-items: center; gap: 10px; }
+  .boss-portrait { width: 64px; height: 64px; }
+  .floor-lineup { display: flex; align-items: flex-end; justify-content: center; gap: 4px; padding: 10px 0 4px; border-radius: 14px; background: var(--surface-muted); }
+  .lineup-mob { width: 44px; height: 44px; }
+  .lineup-boss { width: 72px; height: 72px; margin-left: 6px; }
+  @media (prefers-color-scheme: dark) { .game-sprite { filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.5)); } .game-sprite.sprite-locked { filter: grayscale(1) brightness(0.85) opacity(0.6); } }
+  @media (prefers-reduced-motion: no-preference) { .lineup-boss { animation: boss-bob 2.4s ease-in-out infinite; } }
+  @keyframes boss-bob { 50% { transform: translateY(-3px); } }
+  .gear-slot-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-secondary); }
+  .gear-slot-name { font-size: 12px; text-align: center; line-height: 1.25; }
+  .gear-row.locked { opacity: 0.6; }
+  .gear-icon .item-art { width: 30px; height: 30px; }
+  .consumable-row { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .consumable { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; }
+  .rest-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .rest-week-day { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 10px; background: var(--surface-muted); font-size: 12px; font-weight: 700; color: var(--text-secondary); }
+  .rest-week-day.rest { background: color-mix(in srgb, var(--game) 16%, transparent); }
+  .rest-week-day.today { outline: 2px solid var(--game); color: var(--text); }
   .daily-mission-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--separator); font-size: 15px; }
   .daily-mission-row:last-of-type { border-bottom: none; }
-  .daily-mission-row .daily-mission-title { flex: 1; min-width: 0; font-weight: 600; }
-  .daily-mission-row .muted { font-size: 13px; text-align: right; }
+  .daily-mission-row .daily-mission-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .daily-mission-row .daily-mission-title { font-weight: 600; }
+  .daily-mission-row .muted { font-size: 13px; }
+  .daily-mission-row .daily-mission-check { width: 32px; height: 32px; display: grid; place-items: center; font-size: 20px; flex: none; }
+  .daily-mission-row .daily-mission-check .item-art { width: 30px; height: 30px; }
+  .daily-mission-row .chip { flex: none; }
   .daily-mission-row.done .daily-mission-title { color: var(--text-secondary); }
   .draft-progress { font-size: 14px; margin-bottom: 6px; }
   .draft-chosen { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
@@ -916,13 +965,6 @@
   .coin-balance strong { font-size: 28px; color: var(--game); }
   .coin-icon { font-size: 30px; }
   .coin-sources { display: flex; flex-wrap: wrap; gap: 6px; }
-  .treat-row .chip[aria-disabled="true"] { opacity: 0.75; }
-  .treat-row .entry-name, .treat-row .entry-detail { white-space: normal; overflow: visible; text-overflow: clip; }
-  .treat-row .chip { flex: none; }
-  .treat-row { flex-wrap: wrap; row-gap: 6px; }
-  .treat-row .entry-text { flex: 1 1 150px; }
-  .treat-row > .chip { margin-left: auto; }
-  @media (max-width: 360px) { .treat-row .entry-icon { width: 36px; height: 36px; font-size: 18px; } }
   .game-panel .entry-name, .game-panel .entry-detail { white-space: normal; overflow: visible; text-overflow: clip; }
   .item-art { width: 1em; height: 1em; display: inline-block; vertical-align: -0.15em; overflow: visible; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.22)); }
   .item-float { animation: itemFloat 3.2s ease-in-out infinite; }
@@ -1030,8 +1072,38 @@
    ===================================================================== */
 
 // App version: bump this (and the cache name in sw.js) with every update, and add an entry to VERSION_HISTORY.
-const APP_VERSION = '2.1.0';
+const APP_VERSION = '3.1.0';
 const VERSION_HISTORY = [
+  {
+    version: '3.1.0', date: '2026-12-21', title: '3D game art',
+    changes: [
+      'Game art in 3D: every weapon, shield, armour, helmet, boots and charm, in all six tiers, is now a toon-shaded 3D model (made in Blender). Each tier looks different (wood, iron, steel, glowing mythril, spiked dragon gear and winged Legendary gear), and the gear you earn in real life and the medal charms have their own models.',
+      'Potions, elixirs, revive feathers and the gold coin are 3D too. The dungeon shows the next boss, and after a run you see the monsters and boss of the last floor you reached.',
+      'Shop tiers you can\'t buy yet show their art greyed out, so you can see what you\'re working toward.',
+      'The art is one small extra file (game-art.webp) that is saved for offline use. If it is missing, the app uses its drawn icons as before.'
+    ]
+  },
+  {
+    version: '3.0.0', date: '2026-12-21', title: 'Game mode RPG',
+    changes: [
+      'Game mode is now an RPG. Real life trains your character: six stats (Strength, Endurance, Defence, Speed, Vitality and the optional Luck) from your own progress and your age group. They grow at most 8 a week and never drop below 30% of your best.',
+      'Gold replaces coins. It comes from daily missions (+5 each, +5 for all three), monthly missions (+40, +100 per level), the boss mission (+100), healthy meals (3–10 each from the meal draft), logging and streaks; up to 80 a day. Meals never cost gold: junk is free but earns nothing, and no meal gold on days under the calorie floor.',
+      'Equipment shop: weapons, shields, armour, helmets, boots and charms in five tiers that unlock with your level, plus potions, elixirs and revive feathers. Some gear can only be earned in real life (first 5 km, a protein streak, 100 workouts, medals); Legendary gear comes from the Level 25 capstone.',
+      'The dungeon: one autobattle run a day with your stats and gear, 25 floors with a boss on each, and an endless tower after the capstone. Bosses need different strengths, drop gear, and if you lose, the app tells you exactly what to train (or buy). Losing never costs anything.',
+      'Rest days: 2 or 3 a week, picked with the week\'s date as the seed and never 3 in a row. Movement tasks pause; a rest day still counts when you log a meal. You can swap one a week.',
+      'Daily missions are weighted by age (lighter for teens and 50–64, gentle versions with balance work from 65, gentler again from 75).',
+      'The treat shop is gone: gold is for gear. Past treats stay in your history.'
+    ]
+  },
+  {
+    version: '2.2.0', date: '2026-12-21', title: 'Doable daily missions',
+    changes: [
+      'Daily missions are now small exercises you can do anywhere: two a day (like 5 push-ups, 10 squats or a 1 km walk) plus one habit. They get harder every 5 levels: 10 then 15 push-ups, weighted goblet squats, 2 km and longer walks. From 65 they use wall push-ups, chair stands and shorter walks; injured areas and injury mode are respected.',
+      '"Log it" logs a bodyweight mission in one tap (with Undo); weighted ones and walks open the log sheet. Walks count logged distance or your steps.',
+      'A new random set every day: the date is the seed (21 December 2026 is 21122026), shown on the panel.',
+      'New hand-drawn items: dumbbell, exercise mat and sneaker.'
+    ]
+  },
   {
     version: '2.1.0', date: '2026-12-20', title: 'Build your meal',
     changes: [
@@ -1320,6 +1392,7 @@ const EXERCISE_LOAD_AREAS = {
   'Overhead tricep extension': ['elbow', 'shoulder', 'wrist'],
   'Plank': ['shoulder', 'lowerBack', 'wrist'], 'Crunch': ['neck', 'lowerBack'], 'Hanging leg raise': ['shoulder', 'wrist', 'hip', 'lowerBack'],
   'Russian twist': ['lowerBack', 'hip'], 'Ab wheel rollout': ['shoulder', 'lowerBack', 'wrist'],
+  'Chair stand': ['knee', 'hip'], 'Wall push-up': ['shoulder', 'elbow', 'wrist'], 'Single-leg stand': ['ankle', 'knee', 'hip'],
   'Running': ['knee', 'ankle', 'hip'], 'Walking': ['knee', 'ankle', 'hip'], 'Cycling': ['knee', 'hip', 'ankle'], 'Swimming': ['shoulder', 'neck', 'upperBack'],
   'Rowing machine': ['lowerBack', 'knee', 'hip', 'shoulder'], 'Elliptical': ['knee', 'ankle', 'hip'], 'Jump rope': ['ankle', 'knee', 'wrist', 'shoulder'],
   'Stair climber': ['knee', 'ankle', 'hip']
@@ -1440,37 +1513,165 @@ const SENIOR_FITNESS_PERCENTILES = {
   }
 };
 const SENIOR_FITNESS_SAMPLE_SIZES = { female: { 65: 1084, 70: 1298, 75: 987, 80: 543, 85: 512 }, male: { 65: 482, 70: 515, 75: 464, 80: 241, 85: 192 } };
-/** Coins per day, from your logs (all adjustable in Game settings). Eating less never earns more. */
+/* ---------- Equipment (RPG): six slots, five tiers you can buy, plus gear you can only earn ---------- */
+/**
+ * Slot effects scale a tier's bonus into combat numbers, so equipment stays at about a third of your power and real
+ * training the rest (game-design choices). Tiers unlock by level, which only real missions raise.
+ */
+const EQUIPMENT_SLOTS = [
+  { key: 'weapon', label: 'Weapon', icon: '🗡️', effect: 'Attack', effects: { attack: 1 } },
+  { key: 'shield', label: 'Shield', icon: '🛡️', effect: 'Defence', effects: { defence: 0.6 } },
+  { key: 'armour', label: 'Armour', icon: '🥋', effect: 'Defence and Health', effects: { defence: 0.6, health: 2 } },
+  { key: 'helmet', label: 'Helmet', icon: '⛑️', effect: 'Health', effects: { health: 4 } },
+  { key: 'boots', label: 'Boots', icon: '👢', effect: 'Speed', effects: { speed: 1 } },
+  { key: 'charm', label: 'Charm', icon: '📿', effect: 'Healing', effects: { healing: 0.3 } }
+];
+const EQUIPMENT_TIERS = [
+  { key: 'wooden', label: 'Wooden', price: 60, bonus: 3, unlockLevel: 1, color: '#c97a3a' },
+  { key: 'iron', label: 'Iron', price: 180, bonus: 7, unlockLevel: 5, color: '#9aa3b0' },
+  { key: 'steel', label: 'Steel', price: 400, bonus: 12, unlockLevel: 10, color: '#dfe6ef' },
+  { key: 'mythril', label: 'Mythril', price: 800, bonus: 18, unlockLevel: 15, color: '#7fd6e8' },
+  { key: 'dragon', label: 'Dragon', price: 1500, bonus: 25, unlockLevel: 20, color: '#e2504f' },
+  { key: 'legendary', label: 'Legendary', price: null, bonus: 32, unlockLevel: 25, color: '#f6c343' }
+];
+const EQUIPMENT_NAMES = {
+  weapon: ['Training sword', 'Iron sword', 'Steel blade', 'Mythril saber', 'Dragon fang', 'Healthiest Self sword'],
+  shield: ['Wooden buckler', 'Iron shield', 'Steel kite shield', 'Mythril aegis', 'Dragon scale shield', 'Healthiest Self shield'],
+  armour: ['Padded vest', 'Iron mail', 'Steel plate', 'Mythril mail', 'Dragon armour', 'Healthiest Self armour'],
+  helmet: ['Leather cap', 'Iron helm', 'Steel helm', 'Mythril circlet', 'Dragon helm', 'Healthiest Self crown'],
+  boots: ['Training shoes', 'Iron-shod boots', 'Steel greaves', 'Mythril sprinters', 'Dragon striders', 'Healthiest Self boots'],
+  charm: ['Herb charm', 'Iron charm', 'Steel amulet', 'Mythril pendant', 'Dragon heart', 'Healthiest Self charm']
+};
+/** Gear you earn in real life (never sold): from milestones and medals. */
+const ACHIEVEMENT_GEAR = [
+  { key: 'windBoots', slot: 'boots', name: 'Wind Boots', bonus: 10, milestoneId: 'run5k', how: 'Log your first 5 km' },
+  { key: 'ironStomach', slot: 'charm', name: 'Iron Stomach charm', bonus: 10, milestoneId: 'protein7', how: 'Reach your protein goal 7 days in a row' },
+  { key: 'veteranHelmet', slot: 'helmet', name: 'Veteran helmet', bonus: 12, milestoneId: 'workouts100', how: 'Log 100 workout days' },
+  { key: 'medalCharmBronze', slot: 'charm', name: 'Bronze medal charm', bonus: 5, medalTier: 'bronze', how: 'Earn a bronze medal' },
+  { key: 'medalCharmSilver', slot: 'charm', name: 'Silver medal charm', bonus: 9, medalTier: 'silver', how: 'Earn a silver medal' },
+  { key: 'medalCharmGold', slot: 'charm', name: 'Gold medal charm', bonus: 14, medalTier: 'gold', how: 'Earn a gold medal' },
+  { key: 'medalCharmPlatinum', slot: 'charm', name: 'Platinum medal charm', bonus: 18, medalTier: 'platinum', how: 'Earn a platinum medal' },
+  { key: 'medalCharmDiamond', slot: 'charm', name: 'Diamond medal charm', bonus: 22, medalTier: 'diamond', how: 'Earn a diamond medal' }
+];
+const CONSUMABLES = [
+  { key: 'potion', name: 'Potion', icon: '🧪', price: 20, how: 'Heals 40% of your health once, when you drop under a third.' },
+  { key: 'elixir', name: 'Elixir', icon: '⚗️', price: 50, how: '+5% to all stats for one dungeon run.' },
+  { key: 'revive', name: 'Revive feather', icon: '🪶', price: 80, how: 'A second chance against a boss: back up with half your health.' }
+];
+/** Every shop item's key is "slot-tier", e.g. "weapon-iron". */
+function describeEquipment(itemKey) {
+  const achievement = ACHIEVEMENT_GEAR.find(item => item.key === itemKey);
+  if (achievement) return { key: itemKey, slot: achievement.slot, name: achievement.name, bonus: achievement.bonus, tier: null, isAchievement: true, how: achievement.how };
+  const [slotKey, tierKey] = String(itemKey).split('-');
+  const slotIndex = EQUIPMENT_SLOTS.findIndex(slot => slot.key === slotKey);
+  const tierIndex = EQUIPMENT_TIERS.findIndex(tier => tier.key === tierKey);
+  if (slotIndex === -1 || tierIndex === -1) return null;
+  const tier = EQUIPMENT_TIERS[tierIndex];
+  return { key: itemKey, slot: slotKey, name: EQUIPMENT_NAMES[slotKey][tierIndex], bonus: tier.bonus, tier, isAchievement: false };
+}
+
+/**
+ * 3D game art: one sprite sheet of toon-shaded models made in Blender (game-art.webp, next to the app). It is a
+ * separate file so the app stays under 2 MB; the offline cache keeps it, and the drawn SVG art is used when it is missing.
+ * The cells run left to right, top to bottom, in this order (8 to a row).
+ */
+const GAME_ART_FILE = 'game-art.webp';
+const GAME_ART_COLUMNS = 8;
+const GAME_ART_ROWS = 8;
+const GAME_ART_KEYS = [
+  'weapon-wooden', 'weapon-iron', 'weapon-steel', 'weapon-mythril', 'weapon-dragon', 'weapon-legendary', 'shield-wooden', 'shield-iron',
+  'shield-steel', 'shield-mythril', 'shield-dragon', 'shield-legendary', 'armour-wooden', 'armour-iron', 'armour-steel', 'armour-mythril',
+  'armour-dragon', 'armour-legendary', 'helmet-wooden', 'helmet-iron', 'helmet-steel', 'helmet-mythril', 'helmet-dragon', 'helmet-legendary',
+  'boots-wooden', 'boots-iron', 'boots-steel', 'boots-mythril', 'boots-dragon', 'boots-legendary', 'charm-wooden', 'charm-iron',
+  'charm-steel', 'charm-mythril', 'charm-dragon', 'charm-legendary', 'windBoots', 'ironStomach', 'veteranHelmet', 'medalCharmBronze',
+  'medalCharmSilver', 'medalCharmGold', 'medalCharmPlatinum', 'medalCharmDiamond', 'potion', 'elixir', 'revive', 'gold',
+  'boss-golem', 'boss-wraith', 'boss-hydra', 'boss-hare', 'boss-duelist', 'mob-slime', 'mob-goblin', 'mob-bat',
+  'mob-skeleton', 'mob-wolf', 'mob-imp', 'mob-mimic', 'mob-rockPup'
+];
+const GAME_ART_INDEX = new Map(GAME_ART_KEYS.map((artKey, cellIndex) => [artKey, cellIndex]));
+
+/* Dungeon constants (the sanitizer uses DUNGEON_RUN_GOLD_LARGEST while loading, so they live up here). */
+const DUNGEON_FLOORS = 25;
+const DUNGEON_MOBS_PER_FLOOR = 3;
+const DUNGEON_HEAL_BETWEEN_FIGHTS = 0.25;
+const DUNGEON_MAXIMUM_ROUNDS = 40;
+const DUNGEON_RUN_GOLD_LARGEST = 50;
+/** Enemy tuning against the typical player of each floor (set by the balance simulation in the tests). */
+const DUNGEON_DIFFICULTY = { mobHits: 3, mobDamageShare: 0.09, mobDefenceShare: 0.15, bossDamageScale: 1.5, bossHealthScale: 1, bossDefenceScale: 0.5, variance: 0.3 };
+const DUNGEON_MOBS = [
+  { key: 'slime', name: 'Slime', icon: '🟢' }, { key: 'goblin', name: 'Goblin', icon: '👺' }, { key: 'bat', name: 'Bat swarm', icon: '🦇' },
+  { key: 'skeleton', name: 'Skeleton', icon: '💀' }, { key: 'wolf', name: 'Wolf', icon: '🐺' }, { key: 'imp', name: 'Imp', icon: '😈' },
+  { key: 'mimic', name: 'Mimic chest', icon: '📦' }, { key: 'rockPup', name: 'Rock pup', icon: '🪨' }
+];
+/** Boss types: each one needs a different strength, so the loss screen can say exactly what to train. */
+const DUNGEON_BOSSES = [
+  { key: 'golem', name: 'Iron Golem', icon: '🗿', needKey: 'attack', needLabel: 'Attack', slot: 'weapon', habit: 'two strength workouts and a PR this week', defence: 0.72, attack: 0.09, health: 7 },
+  { key: 'wraith', name: 'Marathon Wraith', icon: '👻', needKey: 'health', needLabel: 'Health', slot: 'helmet', habit: 'a few extra cardio sessions or longer walks this week', defence: 0.4, attack: 0.05, health: 40, survivalRounds: 12 },
+  { key: 'hydra', name: 'Rot Hydra', icon: '🐉', needKey: 'healing', needLabel: 'Healing', slot: 'charm', habit: 'protein-goal days and nutrient-rich draft meals this week', defence: 0.4, attack: 0.04, health: 8, poison: 0.07 },
+  { key: 'hare', name: 'Storm Hare', icon: '🐇', needKey: 'speed', needLabel: 'Speed', slot: 'boots', habit: 'logging food and moving on more of your training days', defence: 0.4, attack: 0.08, health: 7, speedScale: 1.5, comboEvery: 2 },
+  { key: 'duelist', name: 'Shadow Duelist', icon: '🥷', needKey: 'defence', needLabel: 'Defence', slot: 'shield', habit: 'training three days a week, or steady healthy-weight habits', defence: 0.4, attack: 0.085, health: 7, criticalChance: 0.3 }
+];
+/** Monthly event themes: that month every boss is this type. */
+const DUNGEON_EVENT_BOSSES = { freshStart: 'hydra', stepUp: 'hare', cardioMonth: 'wraith', strengthMonth: 'golem' };
+
+/**
+ * Gold, from your logs (all adjustable in Game settings). Real-life training grows your stats; gold comes from missions, healthy
+ * meals and honest logging. Meals never cost gold: junk just earns nothing. No meal gold on days below the calorie floor.
+ */
 const COIN_RULE_DEFAULTS = {
-  workout: 5, weightRecord: 20, repRecord: 10, caloriesPerCoin: 50, burnedCap: 20, stepsPerCoin: 2000, stepsCap: 5,
-  foodLogged: 3, withinCalories: 5, proteinGoal: 5, noSpend: 5, underBudget: 3, streakWeek: 10, streakMonth: 30,
-  dailyCap: 40, missionBonus: 25, levelBonus: 50, bossBonus: 60, eventDay: 3, dailyMission: 2, dailySweep: 3, draftDailyCap: 15
+  anyMeal: 1, dailyMission: 5, dailySweep: 5, healthyMealTop: 10, healthyMealMiddle: 6, healthyMealLower: 3, healthyMealDailyCap: 30,
+  streakWeek: 15, streakMonth: 50, eventDay: 3, dailyCap: 80, missionBonus: 40, levelBonus: 100, bossBonus: 100
 };
 const COIN_RULE_LABELS = {
-  workout: 'Workout logged', weightRecord: 'Weight PR', repRecord: 'Rep PR', caloriesPerCoin: 'kcal burned per coin', burnedCap: 'Most coins for calories burned',
-  stepsPerCoin: 'Steps per coin', stepsCap: 'Most coins for steps', foodLogged: 'Food logged', withinCalories: 'Within your calorie goal',
-  proteinGoal: 'Protein goal reached', noSpend: 'No-spend day', underBudget: 'Under your daily budget', streakWeek: 'Every 7 days of logging in a row',
-  streakMonth: 'Every 30 days in a row', dailyCap: 'Most coins a day', missionBonus: 'Mission done (bonus)', levelBonus: 'Level up (bonus)',
-  bossBonus: 'Boss mission beaten (bonus)', eventDay: 'Monthly event day', dailyMission: 'Each daily mission done', dailySweep: 'All 3 daily missions done', draftDailyCap: 'Most coins a day from healthy draft picks'
+  anyMeal: 'Each meal time logged (breakfast, lunch, dinner, snack)', dailyMission: 'Each daily mission done', dailySweep: 'All 3 daily missions done',
+  healthyMealTop: 'Healthy draft meal: top score', healthyMealMiddle: 'Healthy draft meal: middle score', healthyMealLower: 'Healthy draft meal: lower score',
+  healthyMealDailyCap: 'Most gold a day from healthy meals', streakWeek: 'Every 7 days of logging in a row', streakMonth: 'Every 30 days in a row',
+  eventDay: 'Monthly event day', dailyCap: 'Most gold a day', missionBonus: 'Monthly mission done (bonus)', levelBonus: 'Level up (bonus)', bossBonus: 'Boss mission beaten (bonus)'
 };
 /**
- * Daily missions: three small ones a day, picked for that date from the ones that fit you (seeded, so they stay the same all
- * day). Their coins come from your logs like every other rule, so a day counts once it's over. At most one exercise mission a
- * day and none in injury mode (rest days are fine), and nothing about eating less or losing weight.
+ * Daily missions: three small ones a day, picked with the date as the seed (21 December 2026 → "21122026"), so every day is a
+ * new random set that stays the same all day. Two are movement tasks (below) and one is a habit, unless injury mode is on
+ * (then three habits). Their gold comes from your logs like every other rule, so a day counts once it's over.
  */
 const DAILY_MISSION_COUNT = 3;
-const DAILY_MISSION_KINDS = [
+const DAILY_MOVEMENT_COUNT = 2;
+const DAILY_HABIT_KINDS = [
   { key: 'logMeals', icon: '🍽️', title: 'Log 3 meals or snacks', test: facts => facts.foodCount >= 3, describe: facts => `${Math.min(3, facts.foodCount)} of 3` },
   { key: 'proteinGoal', icon: '🥩', title: 'Reach your protein goal', isAvailable: context => context.proteinGoal > 0, test: (facts, context) => facts.proteinGrams >= context.proteinGoal, describe: (facts, context) => `${formatNumber(facts.proteinGrams)} of ${formatNumber(context.proteinGoal)} g` },
   { key: 'steps', icon: '👟', title: 'Walk 6,000 steps', test: facts => facts.steps >= 6000, describe: facts => `${formatNumber(facts.steps)} of 6,000` },
-  { key: 'workout', icon: '💪', isExercise: true, title: 'Log any workout', test: facts => facts.workoutCount > 0 },
-  { key: 'cardio', icon: '🚴', isExercise: true, title: 'Do 15 minutes of cardio', test: facts => facts.cardioMinutes >= 15, describe: facts => `${formatNumber(facts.cardioMinutes)} of 15 min` },
   { key: 'weighIn', icon: '⚖️', title: 'Log your weight', isAvailable: context => !context.isMinor, test: facts => facts.hasWeighIn },
   { key: 'noSpend', icon: '💰', title: 'Have a no-spend day', isAvailable: context => context.usesMoney, isDecidedAtDayEnd: true, test: facts => facts.expenses === 0, describe: facts => (facts.expenses > 0 ? 'spent today' : 'so far so good') },
   { key: 'draftMeal', icon: '🃏', title: 'Eat a meal from your draft', test: facts => facts.draftPickCount > 0 }
 ];
 /**
- * Monthly events: four months a year, each day that matches the theme earns the "event day" coins (still inside the daily cap).
+ * Daily movement tasks: small, doable exercises that grow with your level (one step every 5 levels: tiers 0 to 4). Later tiers
+ * add a weight. From 65 they switch to gentler versions (wall push-ups, chair stands, shorter walks, no lunges). Anything that
+ * loads an area you set to Avoid is left out. Checked from the workouts you log that day (sets × reps added up).
+ */
+const DAILY_MOVEMENT_TASKS = [
+  { key: 'pushUps', art: 'mat', name: 'Push-up', pattern: /push[- ]?ups?/, counts: [5, 10, 15, 20, 25], olderAdult: { name: 'Wall push-up', counts: [5, 8, 10, 12, 15] } },
+  { key: 'squats', art: 'mat', name: 'Bodyweight squat', pattern: /squat/, counts: [10, 15, 20, 25, 30], weighted: { fromTier: 2, name: 'Goblet squat', counts: [10, 12, 15] }, olderAdult: { name: 'Chair stand', pattern: /chair stand|sit[- ]to[- ]stand|squat/, counts: [5, 8, 10, 12, 15] } },
+  { key: 'lunges', art: 'mat', name: 'Lunge', pattern: /lunge/, counts: [6, 10, 12, 16, 20], weighted: { fromTier: 3, name: 'Dumbbell lunge', counts: [12, 16] }, isSkippedFromSixtyFive: true },
+  { key: 'gluteBridges', art: 'mat', name: 'Glute bridge', pattern: /glute bridge|hip thrust|bridge/, counts: [10, 15, 20, 25, 30], weighted: { fromTier: 3, name: 'Hip thrust', counts: [10, 12] } },
+  { key: 'crunches', art: 'mat', name: 'Crunch', pattern: /crunch|sit[- ]?ups?/, counts: [10, 15, 20, 25, 30], isSkippedFromSixtyFive: true },
+  { key: 'balance', art: 'mat', name: 'Single-leg stand', pattern: /single[- ]leg|balance/, counts: [10, 15, 20, 25, 30], unitWord: 'seconds on each leg', isOnlyGentle: true },
+  { key: 'walk', art: 'sneaker', name: 'Walking', isDistance: true, kilometers: [1, 1.5, 2, 3, 4] }
+];
+/**
+ * Age weighting for the daily movement tasks, so the same effort earns the same gold at every age. These multipliers are
+ * game-design choices, not research figures. weightedFromTier: the earliest tier with weights (null = never).
+ */
+const DAILY_AGE_ADJUSTMENTS = {
+  under13: { repetitions: 0.8, distance: 0.8, weightedFromTier: null, isGentle: false },
+  '13to17': { repetitions: 0.8, distance: 0.8, weightedFromTier: 2, isLightWeight: true, isGentle: false },
+  '18to29': { repetitions: 1, distance: 1, weightedFromTier: 2, isGentle: false },
+  '30to49': { repetitions: 1, distance: 1, weightedFromTier: 2, isGentle: false },
+  '50to64': { repetitions: 0.85, distance: 0.9, weightedFromTier: 3, isGentle: false },
+  '65to74': { repetitions: 1, distance: 0.5, weightedFromTier: null, isGentle: true },
+  '75plus': { repetitions: 0.8, distance: 0.4, weightedFromTier: null, isGentle: true }
+};
+/**
+ * Monthly events: four months a year, each day that matches the theme earns the "event day" gold (still inside the daily cap).
  * Named by month, not season, so they work in both hemispheres. Only things the app already logs; never eating less or weight.
  */
 const MONTHLY_EVENTS = {
@@ -2012,20 +2213,24 @@ function createDefaultGameSettings() {
     baseline: null,
     currentRun: null,
     injuryMode: false,
+    luckEnabled: true,    // the optional Luck stat (from the money tracker)
+    restDays: { swapsByWeek: {} }, // the rest days come from the weekly seed; this only keeps "train today instead" swaps
     movedTipSeen: false,
     nameConfirmed: false, // you told the app what to call you
     modeChosen: false,    // you picked Play or Just track
     milestones: [],       // permanent: { id, earnedOn, evidence }
     milestonesChecked: false, // the first look at your past logs has been announced
     coins: { redemptions: [], bonusAwards: [] }, // coins earned each day are worked out from your logs; only these are stored
-    treats: null,         // null = the default treats
-    coinsPerCurrencyUnit: 4,
     coinRules: { ...COIN_RULE_DEFAULTS },
     fitnessTests: [],     // { id, date, vo2max, source: 'watch' | 'lab' }
     functionalTests: [],  // 65 and over: { id, date, testKey: 'chairStands' | 'sixMinuteWalkMeters', value }
     medals: [],           // permanent: { id, earnedOn, tier, evidence }
     draft: { redrawCountByDate: {}, picks: [], build: null }, // picks: { id, date, slot, entryId, mealName, nutrients }; build: the meal being built
-    capstoneCompletedOn: null // the day you became your Healthiest Self (Level 25 capstone)
+    capstoneCompletedOn: null, // the day you became your Healthiest Self (Level 25 capstone)
+    inventory: [],        // gear you bought or won: { id, itemKey, acquiredOn, source: 'shop' | 'drop' } (achievement gear is worked out)
+    equipped: { weapon: null, shield: null, armour: null, helmet: null, boots: null, charm: null },
+    consumables: { potion: 0, elixir: 0, revive: 0 },
+    dungeon: { highestFloor: 0, bossWins: [], runsByDate: {} }
   };
 }
 
@@ -2054,21 +2259,6 @@ function sanitizeMission(mission) {
   };
 }
 
-function sanitizeTreat(treat) {
-  if (!treat || typeof treat !== 'object' || typeof treat.name !== 'string' || !treat.name.trim()) return null;
-  const price = Math.round(Number(treat.price));
-  return {
-    id: typeof treat.id === 'string' && treat.id ? treat.id.slice(0, 40) : createId(),
-    name: treat.name.trim().slice(0, 40),
-    icon: typeof treat.icon === 'string' && treat.icon ? [...treat.icon][0] : '🎁',
-    price: Number.isFinite(price) && price > 0 ? Math.min(100000, price) : 10,
-    kind: ['food', 'money', 'other'].includes(treat.kind) ? treat.kind : 'other',
-    calories: toOptionalNonNegativeNumber(treat.calories),
-    protein: toOptionalNonNegativeNumber(treat.protein),
-    realCost: toOptionalNonNegativeNumber(treat.realCost),
-    isMonthly: treat.isMonthly === true // a monthly treat: once each calendar month, back on the 1st
-  };
-}
 
 function sanitizeCoinLedger(coins) {
   const ledger = coins && typeof coins === 'object' ? coins : {};
@@ -2104,7 +2294,7 @@ function sanitizeDraft(draft) {
     } : null,
     picks: (Array.isArray(value.picks) ? value.picks : [])
       .filter(pick => pick && typeof pick.id === 'string' && isValidDateKey(pick.date) && Array.isArray(pick.nutrients) && pick.nutrients.length === MEAL_NUTRIENTS.length)
-      .map(pick => ({ id: pick.id.slice(0, 40), date: pick.date, slot: MEAL_ORDER.includes(pick.slot) ? pick.slot : 'Snack', entryId: typeof pick.entryId === 'string' ? pick.entryId : null, mealName: String(pick.mealName ?? '').slice(0, 160), isWildcard: pick.isWildcard === true, nutrients: pick.nutrients.map(amount => (Number.isFinite(Number(amount)) && Number(amount) >= 0 ? roundTo(Number(amount), 3) : 0)) }))
+      .map(pick => ({ id: pick.id.slice(0, 40), date: pick.date, slot: MEAL_ORDER.includes(pick.slot) ? pick.slot : 'Snack', entryId: typeof pick.entryId === 'string' ? pick.entryId : null, mealName: String(pick.mealName ?? '').slice(0, 160), isWildcard: pick.isWildcard === true, mealPoints: Math.max(0, Math.min(8, Math.round(Number(pick.mealPoints)) || 0)), nutrients: pick.nutrients.map(amount => (Number.isFinite(Number(amount)) && Number(amount) >= 0 ? roundTo(Number(amount), 3) : 0)) }))
       .slice(-600)
   };
 }
@@ -2161,6 +2351,12 @@ function sanitizeGameSettings(game) {
       ...(run.boss !== undefined ? { boss: run.boss ? sanitizeMission(run.boss) : null } : {})
     } : null,
     injuryMode: game.injuryMode === true,
+    luckEnabled: game.luckEnabled !== false,
+    restDays: {
+      swapsByWeek: Object.fromEntries(Object.entries(game.restDays && game.restDays.swapsByWeek && typeof game.restDays.swapsByWeek === 'object' ? game.restDays.swapsByWeek : {})
+        .filter(([weekKey, swap]) => isValidDateKey(weekKey) && swap && isValidDateKey(swap.restDate) && isValidDateKey(swap.trainDate))
+        .map(([weekKey, swap]) => [weekKey, { restDate: swap.restDate, trainDate: swap.trainDate }]).sort().slice(-60))
+    },
     movedTipSeen: game.movedTipSeen === true,
     nameConfirmed: game.nameConfirmed === true,
     modeChosen: game.modeChosen === true,
@@ -2171,8 +2367,6 @@ function sanitizeGameSettings(game) {
       .slice(0, 200),
     milestonesChecked: game.milestonesChecked === true,
     coins: sanitizeCoinLedger(game.coins),
-    treats: Array.isArray(game.treats) ? game.treats.map(sanitizeTreat).filter(Boolean).slice(0, 40) : null,
-    coinsPerCurrencyUnit: Number(game.coinsPerCurrencyUnit) > 0 && Number(game.coinsPerCurrencyUnit) <= 1000 ? roundTo(Number(game.coinsPerCurrencyUnit), 2) : defaults.coinsPerCurrencyUnit,
     coinRules: Object.fromEntries(Object.entries(COIN_RULE_DEFAULTS).map(([ruleKey, defaultValue]) => {
       const value = Number((game.coinRules || {})[ruleKey]);
       return [ruleKey, Number.isFinite(value) && value >= 0 && value <= 1000 ? Math.round(value) : defaultValue];
@@ -2191,7 +2385,35 @@ function sanitizeGameSettings(game) {
       .filter((medal, medalIndex, medals) => medals.findIndex(other => other.id === medal.id) === medalIndex)
       .slice(0, 100),
     draft: sanitizeDraft(game.draft),
-    capstoneCompletedOn: isValidDateKey(game.capstoneCompletedOn) ? game.capstoneCompletedOn : null
+    capstoneCompletedOn: isValidDateKey(game.capstoneCompletedOn) ? game.capstoneCompletedOn : null,
+    inventory: (Array.isArray(game.inventory) ? game.inventory : [])
+      .filter(item => item && describeEquipment(item.itemKey) && isValidDateKey(item.acquiredOn))
+      .map(item => ({ id: typeof item.id === 'string' && item.id ? item.id.slice(0, 40) : createId(), itemKey: item.itemKey, acquiredOn: item.acquiredOn, source: item.source === 'drop' ? 'drop' : 'shop' }))
+      .filter((item, itemIndex, items) => items.findIndex(other => other.itemKey === item.itemKey) === itemIndex).slice(0, 100),
+    equipped: Object.fromEntries(EQUIPMENT_SLOTS.map(slot => {
+      const itemKey = game.equipped && typeof game.equipped[slot.key] === 'string' ? game.equipped[slot.key] : null;
+      const item = itemKey ? describeEquipment(itemKey) : null;
+      return [slot.key, item && item.slot === slot.key ? itemKey : null];
+    })),
+    consumables: Object.fromEntries(CONSUMABLES.map(consumable => [consumable.key, Math.max(0, Math.min(99, Math.round(Number(game.consumables && game.consumables[consumable.key])) || 0))])),
+    dungeon: (() => {
+      const dungeon = game.dungeon && typeof game.dungeon === 'object' ? game.dungeon : {};
+      return {
+        highestFloor: Math.max(0, Math.min(999, Math.round(Number(dungeon.highestFloor)) || 0)),
+        bossWins: (Array.isArray(dungeon.bossWins) ? dungeon.bossWins : []).filter(win => win && Number.isInteger(win.floor) && win.floor > 0 && isValidDateKey(win.date)).map(win => ({ floor: win.floor, date: win.date })).slice(-500),
+        // One run a day; only the last 7 runs keep their fight log (it's the biggest part).
+        runsByDate: Object.fromEntries(Object.entries(dungeon.runsByDate && typeof dungeon.runsByDate === 'object' ? dungeon.runsByDate : {})
+          .filter(([dateKey, run]) => isValidDateKey(dateKey) && run && typeof run === 'object').sort().slice(-120)
+          .map(([dateKey, run], runIndex, runs) => [dateKey, {
+            floorReached: Math.max(0, Math.round(Number(run.floorReached)) || 0), gold: Math.max(0, Math.min(DUNGEON_RUN_GOLD_LARGEST, Math.round(Number(run.gold)) || 0)), won: run.won === true,
+            startFloor: Math.max(1, Math.round(Number(run.startFloor)) || 1),
+            log: runIndex >= runs.length - 7 && Array.isArray(run.log) ? run.log.filter(line => typeof line === 'string').map(line => line.slice(0, 160)).slice(-40) : [],
+            drops: Array.isArray(run.drops) ? run.drops.filter(itemKey => describeEquipment(itemKey)).slice(0, 10) : [],
+            advice: String(run.advice ?? '').slice(0, 400),
+            potionsUsed: Math.max(0, Math.round(Number(run.potionsUsed)) || 0), revivesUsed: Math.max(0, Math.round(Number(run.revivesUsed)) || 0)
+          }]))
+      };
+    })()
   };
 }
 
@@ -10131,7 +10353,7 @@ const WEEKLY_ACTIVE_MINUTES_TARGET_UNDER_18 = 420; // 60 minutes a day (WHO 2020
 
 let gameDataVersion = 0;       // bumped on every save; derived game numbers are recalculated when it changes
 let gameFactsCache = null;
-const EMPTY_DAY_FACTS = Object.freeze({ foodCalories: 0, proteinGrams: 0, hasFood: false, foodCount: 0, workoutCount: 0, strengthCount: 0, workoutMinutes: 0, cardioMinutes: 0, steps: 0, expenses: 0, hasMoney: false, hasWeighIn: false, draftPickCount: 0 });
+const EMPTY_DAY_FACTS = Object.freeze({ foodCalories: 0, proteinGrams: 0, hasFood: false, foodCount: 0, workoutCount: 0, strengthCount: 0, workoutMinutes: 0, cardioMinutes: 0, steps: 0, expenses: 0, hasMoney: false, hasWeighIn: false, draftPickCount: 0, workouts: Object.freeze([]) });
 let gameStatsCache = new Map();
 let pendingLevelUp = null;
 let isRefreshingJourney = false;
@@ -10186,7 +10408,7 @@ function buildGameDayFacts() {
   const getFacts = dateKey => {
     let facts = factsByDate.get(dateKey);
     if (!facts) {
-      facts = { ...EMPTY_DAY_FACTS };
+      facts = { ...EMPTY_DAY_FACTS, workouts: [] };
       factsByDate.set(dateKey, facts);
     }
     return facts;
@@ -10200,6 +10422,7 @@ function buildGameDayFacts() {
   }
   for (const entry of appData.workouts) {
     const facts = getFacts(entry.date);
+    facts.workouts.push(entry);
     facts.workoutCount += 1;
     facts.workoutMinutes += entry.duration || 0;
     if (entry.muscleGroup === 'Cardio') facts.cardioMinutes += entry.duration || 0;
@@ -10592,29 +10815,34 @@ function swapMission(missionId) {
   showToast('Mission swapped');
 }
 
-/* ---------- Stats: six numbers from 0 to 100, worked out from the last 30 days of your logs ---------- */
+/* ---------- Stats: six numbers from 0 to 100, from your own progress and your age group ---------- */
 
 function clampFraction(value) {
   return Math.max(0, Math.min(1, value));
 }
 
-function computeGameStats(asOfKey = getTodayKey()) {
-  const cacheKey = `${gameDataVersion}|${asOfKey}`;
-  if (gameStatsCache.has(cacheKey)) return gameStatsCache.get(cacheKey);
-  if (gameStatsCache.size > 6) gameStatsCache = new Map();
+/**
+ * Stat rules (game-design choices, not research figures, except the WHO activity targets):
+ * a stat grows at most 8 points a week, never drops below 30% of its best (a "veteran" floor, so long-term work always
+ * counts), and stays still while the journey is paused or, for Strength and Endurance, while you have an Avoid injury.
+ */
+const STAT_WEEKLY_GROWTH_LIMIT = 8;
+const STAT_VETERAN_FLOOR_SHARE = 0.3;
+const STAT_WINDOW_DAYS = 30;
+const STRENGTH_GAIN_FOR_FULL = 0.4;     // +40% over your own first effort, on average across exercises
+const STRENGTH_SESSIONS_FOR_FULL = 8;   // 2 strength days a week over 30 days (WHO 2020: muscle-strengthening on 2+ days)
+const DISTANCE_GAIN_FOR_FULL = 1;       // doubling your first logged distance
+const TRAINING_DAYS_FOR_FULL_SHARE = 3 / 7;
+
+/** Level 25 capstone: your best lifts and push-ups against the Level 25 standards (65+: your own tests; under 18: push-ups). */
+function computeLevel25Strength(asOfKey = getTodayKey()) {
   const settings = appData.settings;
-  const factsByDate = buildGameDayFacts();
   const ageBand = getGameAgeBand();
   const isMinor = Boolean(ageBand && ageBand.isMinor);
   const isOlderAdult = Boolean(ageBand && ageBand.isOlderAdult);
-  const windowDays = 30;
-  const dateKeys = listDateKeys(addDays(asOfKey, -windowDays), addDays(asOfKey, -1)).filter(dateKey => !isPausedDay(dateKey));
-  const getFacts = dateKey => factsByDate.get(dateKey) || null;
-  const share = test => (dateKeys.length ? dateKeys.filter(dateKey => { const facts = getFacts(dateKey); return facts !== null && test(facts); }).length / dateKeys.length : 0);
-  const stats = {};
   const baseline = settings.game.baseline || {};
   const weightKilograms = getLatestWeightKilograms(asOfKey);
-
+  const stats = {};
   // Strength: your best lifts against your own Level 25 standards (65+: your own test results; under 18: push-ups only).
   const strengthParts = [];
   const pushUps = findMostPushUps(asOfKey);
@@ -10634,73 +10862,203 @@ function computeGameStats(asOfKey = getTodayKey()) {
   }
   stats.strength = strengthParts.length ? { value: Math.round(100 * strengthParts.reduce((total, part) => total + part.fraction, 0) / strengthParts.length), parts: strengthParts } : { value: null, parts: [] };
 
-  // Endurance: weekly cardio minutes against the age target, plus your best pace over 3 km or more against 6:00 per km.
-  const minuteTarget = isMinor ? WEEKLY_ACTIVE_MINUTES_TARGET_UNDER_18 : WEEKLY_CARDIO_MINUTES_TARGET;
-  const enduranceKeys = listDateKeys(addDays(asOfKey, -28), addDays(asOfKey, -1)).filter(dateKey => !isPausedDay(dateKey));
-  const enduranceMinutes = enduranceKeys.reduce((total, dateKey) => total + ((getFacts(dateKey) || {})[isMinor ? 'workoutMinutes' : 'cardioMinutes'] || 0), 0);
-  const weeklyMinutes = enduranceKeys.length ? enduranceMinutes / (enduranceKeys.length / 7) : 0;
-  const paceCandidates = appData.workouts.filter(entry => entry.date <= asOfKey && entry.date >= addDays(asOfKey, -90) && entry.muscleGroup === 'Cardio' && entry.distanceKilometers >= 3 && entry.duration > 0).map(getEntryPaceMinutesPerKilometer);
-  const bestPace = paceCandidates.length ? Math.min(...paceCandidates) : null;
-  const hasCardioEver = appData.workouts.some(entry => entry.date <= asOfKey && (entry.muscleGroup === 'Cardio' || isMinor));
-  const minutesFraction = clampFraction(weeklyMinutes / minuteTarget);
-  stats.endurance = !hasCardioEver ? { value: null, weeklyMinutes, minuteTarget, bestPace } : {
-    value: Math.round(100 * (bestPace === null ? minutesFraction : 0.7 * minutesFraction + 0.3 * clampFraction(GAME_LEVEL_25_STANDARDS.fiveKilometerPaceMinutesPerKilometer / bestPace))),
-    weeklyMinutes, minuteTarget, bestPace
+  return stats.strength;
+}
+
+let statDayDataCache = { version: -1, data: null };
+/** Per-day data for the stats, worked out once per change of your data. */
+function buildStatDayData() {
+  if (statDayDataCache.version === gameDataVersion) return statDayDataCache.data;
+  const goals = getDailyNutrientGoals();
+  const activeMinutesByDate = new Map();
+  const effortsByExercise = new Map();
+  const distances = [];
+  for (const entry of sortChronologically(appData.workouts)) {
+    if (entry.muscleGroup === 'Cardio') {
+      if (entry.duration > 0) {
+        const activityRate = entry.activityKey ? getActivityRate(entry.activityKey, entry.date) : null;
+        const metabolicEquivalent = activityRate ? activityRate.metabolicEquivalent : null;
+        const minutes = metabolicEquivalent !== null && metabolicEquivalent >= VIGOROUS_INTENSITY_MET ? 2 * entry.duration
+          : metabolicEquivalent === null || metabolicEquivalent >= MODERATE_INTENSITY_MET ? entry.duration : 0;
+        const day = activeMinutesByDate.get(entry.date) || { equivalent: 0, total: 0 };
+        day.equivalent += minutes;
+        day.total += entry.duration;
+        activeMinutesByDate.set(entry.date, day);
+      }
+      if (entry.distanceKilometers > 0) distances.push({ date: entry.date, kilometers: entry.distanceKilometers });
+      continue;
+    }
+    // Strength effort: estimated one-rep max for weighted sets, reps for bodyweight sets.
+    const oneRepMax = entry.weight > 0 ? estimateOneRepMax(toKilograms(entry.weight), entry.reps) : null;
+    const measure = oneRepMax !== null ? oneRepMax : !(entry.weight > 0) && entry.reps > 0 ? entry.reps : null;
+    if (measure === null) continue;
+    const exerciseKey = `${normalizeExerciseKey(entry.exerciseName)}|${oneRepMax !== null ? 'weight' : 'reps'}`;
+    if (!effortsByExercise.has(exerciseKey)) effortsByExercise.set(exerciseKey, []);
+    effortsByExercise.get(exerciseKey).push({ date: entry.date, measure });
+  }
+  const weighIns = sortChronologically(appData.bodyWeights).map(entry => ({ date: entry.date, kilograms: toKilograms(entry.weight) }));
+  const coverageByDate = new Map();
+  for (const [dateKey, totals] of collectNutrientDays('0000-01-01', '9999-12-31').totalsByDate) {
+    coverageByDate.set(dateKey, KEY_COVERAGE_NUTRIENTS.reduce((total, key) => total + Math.min(1, totals[MEAL_NUTRIENT_INDEX[key]] / goals[key]), 0) / KEY_COVERAGE_NUTRIENTS.length);
+  }
+  const data = { factsByDate: buildGameDayFacts(), activeMinutesByDate, effortsByExercise, distances, weighIns, coverageByDate, functionalTests: collectFunctionalTestResults() };
+  statDayDataCache = { version: gameDataVersion, data };
+  return data;
+}
+
+/** Average gain of your best effort over your first one, across exercises with at least two sessions by the date. */
+function measureEffortGain(effortsByExercise, asOfKey) {
+  const gains = [];
+  for (const efforts of effortsByExercise.values()) {
+    const upToDate = efforts.filter(effort => effort.date <= asOfKey);
+    if (upToDate.length < 2) continue;
+    const first = upToDate[0].measure;
+    const best = Math.max(...upToDate.map(effort => effort.measure));
+    if (first > 0) gains.push(best / first - 1);
+  }
+  return gains.length ? { gain: gains.reduce((total, gain) => total + gain, 0) / gains.length, count: gains.length } : null;
+}
+
+/** The six raw stats on a date, before the weekly growth limit and the veteran floor. */
+function computeRawStats(asOfKey, data = buildStatDayData()) {
+  const settings = appData.settings;
+  const ageBand = getGameAgeBand();
+  const isMinor = Boolean(ageBand && ageBand.isMinor);
+  const isOlderAdult = Boolean(ageBand && ageBand.isOlderAdult);
+  const windowKeys = listDateKeys(addDays(asOfKey, -STAT_WINDOW_DAYS), addDays(asOfKey, -1)).filter(dateKey => !isPausedDay(dateKey));
+  const factsOf = dateKey => data.factsByDate.get(dateKey) || EMPTY_DAY_FACTS;
+  const shareOf = (keys, test) => (keys.length ? keys.filter(dateKey => test(factsOf(dateKey), dateKey)).length / keys.length : 0);
+  const stats = {};
+
+  // Strength: how much your efforts grew over your own first ones (chair stands count from 65), and strength days.
+  const effortGain = measureEffortGain(data.effortsByExercise, asOfKey);
+  const gains = effortGain ? [effortGain.gain] : [];
+  if (isOlderAdult) {
+    const chairStands = data.functionalTests.filter(test => test.testKey === 'chairStands' && test.date <= asOfKey);
+    if (chairStands.length >= 2 && chairStands[0].value > 0) gains.push(Math.max(...chairStands.map(test => test.value)) / chairStands[0].value - 1);
+  }
+  const gainFraction = gains.length ? clampFraction((gains.reduce((total, gain) => total + gain, 0) / gains.length) / STRENGTH_GAIN_FOR_FULL) : 0;
+  const strengthDays = windowKeys.filter(dateKey => factsOf(dateKey).strengthCount > 0).length;
+  const sessionFraction = clampFraction(strengthDays / STRENGTH_SESSIONS_FOR_FULL);
+  stats.strength = {
+    value: Math.round(100 * (0.5 * gainFraction + 0.5 * sessionFraction)),
+    parts: [{ label: 'Progress over your own first efforts', fraction: gainFraction }, { label: `Strength days in 30 days (${strengthDays} of ${STRENGTH_SESSIONS_FOR_FULL})`, fraction: sessionFraction }]
   };
 
-  // Nutrition: how often you reached your protein goal and stayed within your calorie goal (above a minimum) on days you logged food.
-  const loggedDateKeys = dateKeys.filter(dateKey => { const facts = getFacts(dateKey); return facts !== null && facts.hasFood; });
-  const calorieFloor = settings.profile.sex === 'male' ? 1500 : 1200;
-  const nutritionParts = [];
-  if (loggedDateKeys.length >= 3) {
-    if (settings.proteinGoal) nutritionParts.push({ label: 'Protein goal days', fraction: loggedDateKeys.filter(dateKey => getFacts(dateKey).proteinGrams >= settings.proteinGoal).length / loggedDateKeys.length });
-    if (settings.calorieGoal > 0) nutritionParts.push({ label: 'Within calorie goal days', fraction: loggedDateKeys.filter(dateKey => { const calories = getFacts(dateKey).foodCalories; return calories <= settings.calorieGoal * 1.05 && calories >= Math.min(calorieFloor, settings.calorieGoal); }).length / loggedDateKeys.length });
-  }
-  stats.nutrition = { value: nutritionParts.length ? Math.round(100 * nutritionParts.reduce((total, part) => total + part.fraction, 0) / nutritionParts.length) : null, parts: nutritionParts };
+  // Endurance: active minutes a week against the WHO target for your age, and distance progress.
+  const minuteKeys = listDateKeys(addDays(asOfKey, -28), addDays(asOfKey, -1)).filter(dateKey => !isPausedDay(dateKey));
+  const minutes = minuteKeys.reduce((total, dateKey) => {
+    const day = data.activeMinutesByDate.get(dateKey);
+    return total + (day ? (isMinor ? day.total : day.equivalent) : 0);
+  }, 0);
+  const weeklyMinutes = minuteKeys.length ? minutes / (minuteKeys.length / 7) : 0;
+  const minuteTarget = isMinor ? WEEKLY_ACTIVE_MINUTES_TARGET_UNDER_18 : WEEKLY_CARDIO_MINUTES_TARGET;
+  const minuteFraction = clampFraction(weeklyMinutes / minuteTarget);
+  const distancesUpToDate = data.distances.filter(distance => distance.date <= asOfKey);
+  const recentLongest = Math.max(0, ...distancesUpToDate.filter(distance => distance.date >= addDays(asOfKey, -STAT_WINDOW_DAYS)).map(distance => distance.kilometers));
+  const distanceFraction = distancesUpToDate.length >= 2 && distancesUpToDate[0].kilometers > 0 ? clampFraction((recentLongest / distancesUpToDate[0].kilometers - 1) / DISTANCE_GAIN_FOR_FULL) : null;
+  stats.endurance = {
+    value: Math.round(100 * (distanceFraction === null ? minuteFraction : 0.7 * minuteFraction + 0.3 * distanceFraction)),
+    weeklyMinutes, minuteTarget,
+    parts: [{ label: `Active minutes a week (${formatNumber(weeklyMinutes)} of ${formatNumber(minuteTarget)})`, fraction: minuteFraction }, ...(distanceFraction === null ? [] : [{ label: 'Longest distance against your first one', fraction: distanceFraction }])]
+  };
 
-  // Consistency: food logged, being active, and the logging streak.
+  // Defence: moving toward a healthy weight range, or holding it. Under 18 (or without height and weigh-ins): training consistency.
+  const trainingFraction = clampFraction(shareOf(windowKeys, facts => facts.workoutCount > 0) / TRAINING_DAYS_FOR_FULL_SHARE);
+  const heightMeters = settings.heightCentimeters ? settings.heightCentimeters / 100 : null;
+  const weighInsUpToDate = data.weighIns.filter(weighIn => weighIn.date <= asOfKey);
+  if (isMinor || !heightMeters || !weighInsUpToDate.length) {
+    stats.defence = { value: Math.round(100 * trainingFraction), usesTraining: true, parts: [{ label: 'Training days (3 a week = full)', fraction: trainingFraction }] };
+  } else {
+    const lowest = 18.5 * heightMeters * heightMeters;
+    const highest = (settings.profile.useAsianBmiCutoffs ? 22.9 : 24.9) * heightMeters * heightMeters;
+    const current = weighInsUpToDate[weighInsUpToDate.length - 1].kilograms;
+    const startKey = settings.game.startedOn || weighInsUpToDate[0].date;
+    const startWeighIns = weighInsUpToDate.filter(weighIn => weighIn.date <= startKey);
+    const start = startWeighIns.length ? startWeighIns[startWeighIns.length - 1].kilograms : weighInsUpToDate[0].kilograms;
+    const isHealthy = current >= lowest && current <= highest;
+    const target = start > highest ? highest : start < lowest ? lowest : null;
+    const towardFraction = isHealthy ? 1 : target === null ? 0 : clampFraction((start - current) / (start - target));
+    stats.defence = { value: Math.round(100 * towardFraction), parts: [{ label: isHealthy ? 'Holding a healthy weight' : 'Way to a healthy weight range', fraction: towardFraction }] };
+  }
+
+  // Speed: days with food logged, and days active out of your training days (rest days never count against you).
+  const trainingKeys = windowKeys.filter(dateKey => !isRestDay(dateKey));
+  const foodShare = shareOf(windowKeys, facts => facts.hasFood);
+  const activeShare = shareOf(trainingKeys, facts => facts.workoutCount > 0 || facts.steps > 0);
   let streakDays = 0;
-  for (let dateKey = addDays(asOfKey, -1); streakDays < windowDays; dateKey = addDays(dateKey, -1)) {
-    const facts = getFacts(dateKey);
+  for (let dateKey = addDays(asOfKey, -1); streakDays < STAT_WINDOW_DAYS; dateKey = addDays(dateKey, -1)) {
     if (isPausedDay(dateKey)) continue;
-    if (!facts || !facts.hasFood) break;
+    if (!factsOf(dateKey).hasFood) break;
     streakDays += 1;
   }
-  const anyLogs = appData.food.length + appData.workouts.length + appData.steps.length > 0;
-  const foodShare = share(facts => facts.hasFood);
-  const activeShare = share(facts => facts.workoutCount > 0 || facts.steps > 0);
-  stats.consistency = { value: anyLogs ? Math.round(100 * (0.45 * foodShare + 0.45 * activeShare + 0.1 * clampFraction(streakDays / windowDays))) : null, foodShare, activeShare, streakDays };
+  stats.speed = {
+    value: Math.round(100 * (0.5 * foodShare + 0.5 * activeShare)), streakDays,
+    parts: [{ label: 'Days with food logged', fraction: foodShare }, { label: 'Training days you were active', fraction: activeShare }]
+  };
 
-  // Physique: progress from your starting weight to your goal weight (adults, and only while the goal is inside the healthy range).
-  const heightCentimeters = settings.heightCentimeters;
-  const goalKilograms = settings.goalWeight ? toKilograms(settings.goalWeight) : null;
-  const upperBodyMassIndex = settings.profile.useAsianBmiCutoffs ? 22.9 : 24.9;
-  const goalIsHealthy = Boolean(goalKilograms && heightCentimeters && goalKilograms >= 18.5 * (heightCentimeters / 100) ** 2 && goalKilograms <= upperBodyMassIndex * (heightCentimeters / 100) ** 2);
-  const sortedWeighIns = sortChronologically(appData.bodyWeights.filter(entry => entry.date <= asOfKey));
-  const startKilograms = baseline.weightKilograms || (sortedWeighIns.length ? toKilograms(sortedWeighIns[0].weight) : null);
-  let physiqueValue = null;
-  if (!isMinor && goalIsHealthy && startKilograms && weightKilograms) {
-    physiqueValue = Math.abs(startKilograms - goalKilograms) < 0.5 ? 100 : Math.round(100 * clampFraction((startKilograms - weightKilograms) / (startKilograms - goalKilograms)));
+  // Vitality: protein-goal days (on days you logged food) and how well your draft meals covered key nutrients.
+  const loggedKeys = windowKeys.filter(dateKey => factsOf(dateKey).hasFood);
+  const vitalityParts = [];
+  if (settings.proteinGoal && loggedKeys.length) vitalityParts.push({ label: 'Protein goal days', fraction: shareOf(loggedKeys, facts => facts.proteinGrams >= settings.proteinGoal) });
+  const coverageDays = windowKeys.filter(dateKey => data.coverageByDate.has(dateKey));
+  if (coverageDays.length >= 3) vitalityParts.push({ label: 'Key nutrients from draft meals', fraction: coverageDays.reduce((total, dateKey) => total + data.coverageByDate.get(dateKey), 0) / coverageDays.length });
+  stats.vitality = { value: vitalityParts.length ? Math.round(100 * vitalityParts.reduce((total, part) => total + part.fraction, 0) / vitalityParts.length) : 0, parts: vitalityParts };
+
+  // Luck (optional): days within your daily budget. Off without a budget, or when switched off.
+  const usesMoney = settings.monthlyBudget > 0 && appData.money.length > 0 && settings.game.luckEnabled;
+  const underBudgetShare = shareOf(windowKeys, facts => facts.expenses <= settings.monthlyBudget / 30);
+  stats.luck = { value: usesMoney ? Math.round(100 * underBudgetShare) : 0, isHidden: !usesMoney, parts: usesMoney ? [{ label: 'Days within your daily budget', fraction: underBudgetShare }] : [] };
+  return stats;
+}
+
+const GAME_STAT_KEYS = ['strength', 'endurance', 'defence', 'speed', 'vitality', 'luck'];
+
+/**
+ * Your stats on a date: the raw stats, stepped week by week from the start of your journey with the growth limit, the veteran
+ * floor and the freezes. value is what the game uses; raw is what this week's logs alone would give.
+ */
+function computeGameStats(asOfKey = getTodayKey()) {
+  const cacheKey = `${gameDataVersion}|${asOfKey}`;
+  if (gameStatsCache.has(cacheKey)) return gameStatsCache.get(cacheKey);
+  if (gameStatsCache.size > 8) gameStatsCache = new Map();
+  const game = appData.settings.game;
+  const data = buildStatDayData();
+  const startKey = game.startedOn && game.startedOn < asOfKey ? game.startedOn : addDays(asOfKey, -84);
+  const firstRaw = computeRawStats(startKey, data);
+  const values = Object.fromEntries(GAME_STAT_KEYS.map(key => [key, firstRaw[key].value]));
+  const peaks = { ...values };
+  const hasAvoidInjury = appData.settings.healthProfile.injuries.some(injury => injury.severity === 'avoid');
+  const step = (checkpointKey, isLatest) => {
+    const raw = computeRawStats(checkpointKey, data);
+    const isPaused = isPausedDay(checkpointKey) || (isLatest && game.injuryMode);
+    for (const key of GAME_STAT_KEYS) {
+      const isFrozen = isPaused || (isLatest && hasAvoidInjury && (key === 'strength' || key === 'endurance'));
+      let next = Math.min(raw[key].value, values[key] + STAT_WEEKLY_GROWTH_LIMIT);
+      if (isFrozen) next = Math.max(next, values[key]);
+      next = Math.max(next, Math.round(STAT_VETERAN_FLOOR_SHARE * peaks[key]));
+      values[key] = next;
+      peaks[key] = Math.max(peaks[key], next);
+    }
+    return raw;
+  };
+  for (let checkpointKey = addDays(startKey, 7); checkpointKey < asOfKey; checkpointKey = addDays(checkpointKey, 7)) step(checkpointKey, false);
+  const latestRaw = step(asOfKey, true);
+  const stats = {};
+  for (const key of GAME_STAT_KEYS) {
+    stats[key] = { ...latestRaw[key], raw: latestRaw[key].value, value: values[key], peak: peaks[key], floor: Math.round(STAT_VETERAN_FLOOR_SHARE * peaks[key]), isLimited: latestRaw[key].value > values[key] };
   }
-  stats.physique = { value: physiqueValue, isHidden: isMinor, goalIsHealthy: goalIsHealthy || !goalKilograms, startKilograms, weightKilograms, goalKilograms };
-
-  // Finance: days within your daily budget, and no-spend days (needs a budget and some money entries).
-  const usesMoney = appData.money.some(entry => entry.date >= addDays(asOfKey, -60) && entry.date <= asOfKey);
-  const dailyBudget = settings.monthlyBudget / 30;
-  const withinBudgetShare = share(facts => facts.expenses <= dailyBudget) + (dateKeys.length ? dateKeys.filter(dateKey => !getFacts(dateKey)).length / dateKeys.length : 0);
-  const noSpendShare = share(facts => facts.expenses === 0) + (dateKeys.length ? dateKeys.filter(dateKey => !getFacts(dateKey)).length / dateKeys.length : 0);
-  stats.finance = { value: usesMoney && settings.monthlyBudget > 0 ? Math.round(100 * (0.7 * clampFraction(withinBudgetShare) + 0.3 * clampFraction(noSpendShare))) : null, isHidden: !usesMoney };
   gameStatsCache.set(cacheKey, stats);
   return stats;
 }
 
 const GAME_STAT_DEFINITIONS = [
-  { key: 'strength', label: 'Strength', icon: '💪', how: 'Your best lifts (as estimated one-rep maxes) and push-ups against your Level 25 standards: bench press 1× body weight, squat 1.25×, deadlift 1.5×, 40 push-ups. These are standards set by this app, not research norms. At 65 and over it compares your own test results with your starting tests. Under 18 only push-ups count.', raise: 'Log heavier sets or more push-ups.' },
-  { key: 'endurance', label: 'Endurance', icon: '🏃', how: 'Weekly cardio minutes over the last 4 weeks against 150 minutes (the lower end of the WHO 2020 range for adults; under 18 it counts all activity against 60 minutes a day), plus your best pace over 3 km or more in the last 90 days against 6:00 per km.', raise: 'Log cardio with duration (and distance for pace).' },
-  { key: 'nutrition', label: 'Nutrition', icon: '🥗', how: 'On days you logged food (the last 30 days, at least 3 days needed): how often you reached your protein goal, and how often you stayed within your calorie goal without going below a minimum. Eating less never raises it.', raise: 'Log your food and reach your protein goal.' },
-  { key: 'consistency', label: 'Consistency', icon: '📅', how: 'The last 30 days: 45% days with food logged, 45% days with a workout or steps, 10% your logging streak (30 days = full).', raise: 'Log food most days, and move a little each day.' },
-  { key: 'physique', label: 'Physique', icon: '🧍', how: 'How far you have gone from your starting weight to your goal weight. Only adults, and only while your goal weight is inside the healthy range for your height.', raise: 'Set a goal weight and a height, and weigh in now and then.' },
-  { key: 'finance', label: 'Finance', icon: '💰', how: 'The last 30 days: 70% days within your daily budget (monthly budget ÷ 30), 30% no-spend days. Needs a monthly budget and money entries.', raise: 'Set a monthly budget and log your spending.' }
+  { key: 'strength', label: 'Strength', icon: '💪', role: 'Attack', how: 'Half from how much your lifts and reps grew over your own first efforts (+40% on average = full; from 65 chair stands count too), half from strength days in the last 30 days (8 = full, the WHO 2 days a week).', raise: 'Do strength work twice a week and beat your old numbers a little at a time.' },
+  { key: 'endurance', label: 'Endurance', icon: '🏃', role: 'Health', how: 'Active minutes a week over the last 4 weeks against the WHO target for your age (150 for adults, vigorous minutes count double; under 18, 60 a day), plus how far your longest distance grew over your first one.', raise: 'Add a few minutes of brisk walking, cycling or running on most days.' },
+  { key: 'defence', label: 'Defence', icon: '🛡️', role: 'Damage reduction', how: 'Moving toward a healthy weight range for your height, or holding it. Under 18, or without a height and weigh-ins, it counts training days instead (3 a week = full). It never rewards losing weight fast.', raise: 'Weigh in now and then and keep to a steady, healthy pace, or train three days a week.' },
+  { key: 'speed', label: 'Speed', icon: '⚡', role: 'Acts first, combos', how: 'The last 30 days: half from days with food logged, half from training days you were active (rest days never count against you).', raise: 'Log food most days and move a little on training days.' },
+  { key: 'vitality', label: 'Vitality', icon: '🌿', role: 'Healing each round', how: 'Protein-goal days on days you logged food, and how well your draft meals covered 12 key vitamins and minerals (3+ days needed).', raise: 'Reach your protein goal and build meals with vegetables and beans from the draft.' },
+  { key: 'luck', label: 'Luck', icon: '🍀', role: 'Critical hits, loot', how: 'Days within your daily budget (monthly budget ÷ 30) in the last 30 days. Optional: needs a budget and money entries, and can be switched off in Game settings.', raise: 'Set a monthly budget and stay inside it.' }
 ];
 
 /* ---------- The Level tab: a character sheet ---------- */
@@ -10710,7 +11068,7 @@ function buildGameStripHtml() {
   if (!game.startedOn) return `<div class="game-strip"><span>⭐ Level 1</span><button type="button" class="link-button" data-action="switch-view" data-value="level">Start your journey</button></div>`;
   const run = game.currentRun;
   const doneCount = run ? run.missions.filter(mission => mission.status === 'done').length : MISSIONS_PER_RUN;
-  return `<div class="game-strip"><span>⭐ Level ${game.level} · ${escapeHtml(getGameLevelTitle(game.level))} · ${buildItemArt('coin', { label: 'coins' })} ${formatNumber(computeCoinBalance().balance)}</span><button type="button" class="link-button" data-action="switch-view" data-value="level">Missions ${doneCount} of ${MISSIONS_PER_RUN}</button></div>`;
+  return `<div class="game-strip"><span>⭐ Level ${game.level} · ${escapeHtml(getGameLevelTitle(game.level))} · ${buildItemArt('coin', { label: 'gold' })} ${formatNumber(computeCoinBalance().balance)}</span><button type="button" class="link-button" data-action="switch-view" data-value="level">Missions ${doneCount} of ${MISSIONS_PER_RUN}</button></div>`;
 }
 
 function buildGameStatusChipsHtml() {
@@ -10718,7 +11076,7 @@ function buildGameStatusChipsHtml() {
   const healthProfile = appData.settings.healthProfile;
   const chips = [];
   const stats = computeGameStats();
-  if (stats.consistency.streakDays >= 3) chips.push(`🔥 ${stats.consistency.streakDays}-day logging streak`);
+  if (stats.speed.streakDays >= 3) chips.push(`🔥 ${stats.speed.streakDays}-day logging streak`);
   for (const injury of healthProfile.injuries) chips.push(`🩹 ${describeBodyArea(injury.area).replace(/^./, character => character.toUpperCase())}: ${injury.severity === 'avoid' ? 'avoid' : 'take it easy'}`);
   for (const diet of HEALTH_DIET_OPTIONS) if (healthProfile.dietRestrictions.includes(diet.value)) chips.push(`🥗 ${diet.label}`);
   if (game.injuryMode) chips.push('🌙 Injury mode: journey paused');
@@ -10749,7 +11107,7 @@ function buildMissionRowHtml(mission, run, { isBoss = false } = {}) {
   const progressText = isDone ? 'Done' : mission.kind === 'selfReport' ? (mission.result === null ? 'Not tested yet' : `Best ${formatNumber(mission.result)} of ${formatNumber(mission.target)}`) : (progress.detail || `${formatNumber(progress.current, 1)} of ${formatNumber(mission.target, 1)} ${mission.kind === 'lift' || mission.kind === 'bodyCheckpoint' ? '' : mission.unit}`.trim());
   return `
     <div class="mission-row ${isDone ? 'done' : ''} ${isBoss ? 'boss-mission' : ''}" ${isBoss ? 'data-boss-mission' : ''}>
-      <div class="mission-title">${isDone ? '✅' : isBoss ? '👹' : '🎯'} ${isBoss ? 'Boss: ' : ''}${escapeHtml(mission.title)}${mission.carriedOver ? ' <span class="badge">carried over</span>' : ''} <span class="badge">+${formatNumber(isBoss ? appData.settings.game.coinRules.bossBonus : appData.settings.game.coinRules.missionBonus)} coins</span></div>
+      <div class="mission-title">${isDone ? '✅' : isBoss ? '👹' : '🎯'} ${isBoss ? 'Boss: ' : ''}${escapeHtml(mission.title)}${mission.carriedOver ? ' <span class="badge">carried over</span>' : ''} <span class="badge">+${formatNumber(isBoss ? appData.settings.game.coinRules.bossBonus : appData.settings.game.coinRules.missionBonus)} gold</span></div>
       <div class="stat-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(fraction * 100)}"><span style="width:${(fraction * 100).toFixed(1)}%"></span></div>
       <div class="mission-meta"><span>${escapeHtml(progressText)}</span>
         <span class="mission-actions">
@@ -10759,26 +11117,189 @@ function buildMissionRowHtml(mission, run, { isBoss = false } = {}) {
     </div>`;
 }
 
+/**
+ * Rest days, roguelike-style: 2 or 3 a week, picked with the week's Monday as the seed (DDMMYYYY), so they're random but fixed
+ * for the week. Never more than 2 in a row, across weeks too. One "train today instead" swap a week moves a rest day later.
+ */
+const REST_DAYS_SMALLEST = 2;
+const REST_DAYS_LARGEST = 3;
+const REST_DAYS_IN_A_ROW = 2;
+
+/** The week's seeded rest days (indexes 0 = Monday … 6 = Sunday), before any swap. */
+function planWeekRestDays(mondayKey, previousWeekTail = []) {
+  const random = createSeededRandom(`${formatDailySeed(mondayKey)}|rest`);
+  const restDayCount = REST_DAYS_SMALLEST + Math.floor(random() * (REST_DAYS_LARGEST - REST_DAYS_SMALLEST + 1));
+  for (let attempt = 0; attempt < 60; attempt += 1) {
+    const dayIndexes = [];
+    while (dayIndexes.length < restDayCount) {
+      const dayIndex = Math.floor(random() * 7);
+      if (!dayIndexes.includes(dayIndex)) dayIndexes.push(dayIndex);
+    }
+    // previousWeekTail: how many of last week's final days in a row were rest days (Sunday backwards).
+    const isRest = dayIndex => (dayIndex < 0 ? previousWeekTail.includes(dayIndex) : dayIndexes.includes(dayIndex));
+    const hasLongRun = [...Array(7).keys()].some(dayIndex => [0, 1, 2].every(offset => isRest(dayIndex - offset)));
+    if (!hasLongRun) return dayIndexes.sort((first, second) => first - second);
+  }
+  return [1, 4];
+}
+
+/** Rest dates for the week containing a date, with this week's swap applied. */
+function listWeekRestDates(dateKey) {
+  const mondayKey = getWeekStartKey(dateKey);
+  const previousMonday = addDays(mondayKey, -7);
+  const previousPlan = planWeekRestDays(previousMonday);
+  // Last week's weekend, from its plan (its own swap is left out: good enough to stop a 3-day run across the weekend).
+  const previousWeekTail = [-1, -2].filter(offset => previousPlan.includes(7 + offset));
+  let restDates = planWeekRestDays(mondayKey, previousWeekTail).map(dayIndex => addDays(mondayKey, dayIndex));
+  const swap = appData.settings.game.restDays.swapsByWeek[mondayKey];
+  if (swap && restDates.includes(swap.restDate) && !restDates.includes(swap.trainDate)) restDates = restDates.map(restDate => (restDate === swap.restDate ? swap.trainDate : restDate)).sort();
+  return restDates;
+}
+
+function isRestDay(dateKey) {
+  return listWeekRestDates(dateKey).includes(dateKey);
+}
+
+/** "Train today instead": today's rest moves to the next training day later this week (once a week). */
+function swapRestDay() {
+  const game = appData.settings.game;
+  const todayKey = getTodayKey();
+  const mondayKey = getWeekStartKey(todayKey);
+  if (!isRestDay(todayKey) || game.restDays.swapsByWeek[mondayKey]) return;
+  const restDates = listWeekRestDates(todayKey);
+  const laterDays = [1, 2, 3, 4, 5, 6].map(offset => addDays(todayKey, offset)).filter(dateKey => getWeekStartKey(dateKey) === mondayKey && !restDates.includes(dateKey));
+  if (!laterDays.length) { showToast('No later day this week to rest instead'); return; }
+  game.restDays.swapsByWeek = { ...game.restDays.swapsByWeek, [mondayKey]: { restDate: todayKey, trainDate: laterDays[0] } };
+  saveData();
+  renderActiveView();
+  showToast(`Training today; you rest on ${formatMediumDate(laterDays[0])} instead`);
+}
+
+/** On a rest day the movement tasks pause; this mission is done by resting (and logging a meal, so it isn't gold for nothing). */
+const REST_RECOVERY_MISSION = { key: 'recover', icon: '💤', title: 'Rest day: recover (sleep, stretch, an easy walk if you like)', test: facts => facts.hasFood, describe: () => 'log a meal and the rest day counts' };
+
 function getDailyMissionContext() {
   const settings = appData.settings;
   const ageBand = getGameAgeBand();
-  return { proteinGoal: settings.proteinGoal || 0, isMinor: Boolean(ageBand && ageBand.isMinor), usesMoney: settings.monthlyBudget > 0 && appData.money.length > 0, injuryMode: settings.game.injuryMode };
+  const sex = settings.profile.sex;
+  // Steps → km with the app's stride rule (0.415 × height for men, 0.413 for women, 0.414 otherwise); no height, no conversion.
+  const strideMeters = settings.heightCentimeters ? (settings.heightCentimeters / 100) * (sex === 'male' ? 0.415 : sex === 'female' ? 0.413 : 0.414) : null;
+  return {
+    ageAdjustment: DAILY_AGE_ADJUSTMENTS[ageBand ? ageBand.key : '30to49'] || DAILY_AGE_ADJUSTMENTS['30to49'],
+    proteinGoal: settings.proteinGoal || 0, isMinor: Boolean(ageBand && ageBand.isMinor), isOlderAdult: Boolean(ageBand && ageBand.isOlderAdult),
+    usesMoney: settings.monthlyBudget > 0 && appData.money.length > 0, injuryMode: settings.game.injuryMode, strideMeters
+  };
 }
 
-/** The daily missions for a date: the same three all day, at most one of them exercise. */
-function pickDailyMissions(dateKey, context = getDailyMissionContext()) {
-  const random = createSeededRandom(`daily-${dateKey}`);
-  const pool = DAILY_MISSION_KINDS.filter(kind => (!kind.isAvailable || kind.isAvailable(context)) && !(kind.isExercise && context.injuryMode));
-  const picks = [];
-  while (picks.length < DAILY_MISSION_COUNT && pool.length) {
-    const kind = pool.splice(Math.floor(random() * pool.length), 1)[0];
-    if (kind.isExercise && picks.some(pick => pick.isExercise)) continue;
-    picks.push(kind);
+/** The day's seed: the date written day, month, year (2026-12-21 → "21122026"). */
+function formatDailySeed(dateKey) {
+  return `${dateKey.slice(8, 10)}${dateKey.slice(5, 7)}${dateKey.slice(0, 4)}`;
+}
+
+/** Your level on a date (from the level history), so a past day's missions don't change when you level up. */
+function getLevelOn(dateKey) {
+  return appData.settings.game.levelHistory.filter(entry => entry.date <= dateKey).reduce((highest, entry) => Math.max(highest, entry.level), 1);
+}
+
+/** Lower-case plural of an exercise name: "Push-up" → "push-ups", "Crunch" → "crunches". */
+function pluralizeExerciseName(name) {
+  const lowerName = name.toLowerCase();
+  return /(ch|sh|s|x)$/.test(lowerName) ? `${lowerName}es` : `${lowerName}s`;
+}
+
+function sumRepetitions(workouts, pattern, needsWeight) {
+  return workouts.filter(entry => pattern.test(entry.exerciseName.toLowerCase()) && (!needsWeight || entry.weight > 0))
+    .reduce((total, entry) => total + (entry.sets || 1) * (entry.reps || 0), 0);
+}
+
+/** Kilometres walked (or run) that day: logged distance, or steps × stride, whichever is more. */
+function measureWalkedKilometers(facts, context) {
+  const logged = facts.workouts.filter(entry => entry.muscleGroup === 'Cardio' && /walk|hik|run|jog/.test(entry.exerciseName.toLowerCase())).reduce((total, entry) => total + (entry.distanceKilometers || 0), 0);
+  const fromSteps = context.strideMeters ? (facts.steps * context.strideMeters) / 1000 : 0;
+  return Math.max(logged, fromSteps);
+}
+
+/** One movement task at a tier, as a daily mission (with the age weighting): title, check, progress text and how "Log it" works. */
+function buildMovementMission(task, tier, context) {
+  const adjustment = context.ageAdjustment || DAILY_AGE_ADJUSTMENTS[context.isOlderAdult ? '65to74' : context.isMinor ? '13to17' : '30to49'];
+  if (task.isDistance) {
+    const kilometers = Math.max(0.3, roundTo(task.kilometers[tier] * adjustment.distance, 1));
+    return {
+      key: task.key, art: task.art, isMovement: true, exerciseName: task.name, opensSheet: true, title: `Walk ${formatDistance(kilometers)}`,
+      test: facts => measureWalkedKilometers(facts, context) >= kilometers - 0.001,
+      describe: facts => `${formatDistance(measureWalkedKilometers(facts, context))} of ${formatDistance(kilometers)}`
+    };
   }
-  return picks;
+  const weightedFromTier = task.weighted && adjustment.weightedFromTier !== null ? Math.max(task.weighted.fromTier, adjustment.weightedFromTier) : null;
+  const usesWeight = !adjustment.isGentle && weightedFromTier !== null && tier >= weightedFromTier;
+  const variant = adjustment.isGentle && task.olderAdult ? task.olderAdult : usesWeight ? task.weighted : task;
+  const baseCount = usesWeight ? variant.counts[Math.min(variant.counts.length - 1, tier - weightedFromTier)] : variant.counts[tier];
+  const count = Math.max(3, Math.round(baseCount * adjustment.repetitions));
+  const pattern = variant.pattern || task.pattern;
+  return {
+    key: task.key, art: usesWeight ? 'dumbbell' : task.art, isMovement: true, exerciseName: variant.name, count, opensSheet: usesWeight,
+    title: task.unitWord ? `${variant.name}: ${count} ${task.unitWord}` : `Do ${count} ${pluralizeExerciseName(variant.name)}${usesWeight ? (adjustment.isLightWeight ? ' with a light weight' : ' with any weight') : ''}`,
+    test: facts => sumRepetitions(facts.workouts, pattern, usesWeight) >= count,
+    describe: facts => `${Math.min(count, sumRepetitions(facts.workouts, pattern, usesWeight))} of ${count}`
+  };
 }
 
-/** Today's daily missions with their progress (coins are added once the day is over, like the other rules). */
+/** The movement tasks that fit you at a tier: nothing that loads an area you set to Avoid; no lunges from 65. */
+function listMovementMissions(tier, context) {
+  if (context.injuryMode) return [];
+  const isGentle = Boolean((context.ageAdjustment || {}).isGentle || context.isOlderAdult);
+  return DAILY_MOVEMENT_TASKS.filter(task => !(isGentle && task.isSkippedFromSixtyFive) && !(!isGentle && task.isOnlyGentle))
+    .map(task => buildMovementMission(task, tier, context))
+    .filter(mission => !findInjuryConflicts(mission.exerciseName).avoidAreas.length);
+}
+
+/** The daily missions for a date: two movement tasks for your level and one habit (on a rest day: recover and two habits), the same all day. */
+function pickDailyMissions(dateKey, context = getDailyMissionContext()) {
+  const random = createSeededRandom(formatDailySeed(dateKey));
+  const tier = Math.min(4, Math.floor((getLevelOn(dateKey) - 1) / 5));
+  const takeRandom = (pool, count) => {
+    const picks = [];
+    while (picks.length < count && pool.length) picks.push(pool.splice(Math.floor(random() * pool.length), 1)[0]);
+    return picks;
+  };
+  const isRest = isRestDay(dateKey);
+  const movement = isRest ? [REST_RECOVERY_MISSION] : takeRandom(listMovementMissions(tier, context), DAILY_MOVEMENT_COUNT);
+  // A walk task already covers walking, so the steps habit isn't dealt the same day.
+  const hasWalk = movement.some(mission => mission.key === 'walk');
+  const habits = takeRandom(DAILY_HABIT_KINDS.filter(kind => (!kind.isAvailable || kind.isAvailable(context)) && !(hasWalk && kind.key === 'steps')), DAILY_MISSION_COUNT - movement.length);
+  return [...movement, ...habits];
+}
+
+/** "Log it" on a daily movement task: bodyweight ones are logged straight away (with Undo); weighted ones and walks open the log sheet. */
+function logDailyMission(missionKey) {
+  const mission = pickDailyMissions(getTodayKey()).find(item => item.key === missionKey && item.isMovement);
+  if (!mission) return;
+  if (mission.opensSheet) { openWorkoutSheet(null, mission.exerciseName); return; }
+  const entry = saveEntry('workouts', null, {
+    exerciseName: mission.exerciseName, sets: 1, reps: mission.count, weight: null, duration: null, distanceKilometers: null,
+    muscleGroup: guessMuscleGroup(mission.exerciseName), caloriesBurned: null, activityKey: null, notes: 'Daily mission', date: getTodayKey()
+  });
+  renderActiveView();
+  showToast(`Logged: ${mission.title.replace(/^Do /, '')}`, { label: 'Undo', onClick: () => { appData.workouts = appData.workouts.filter(item => item.id !== entry.id); saveData(); renderActiveView(); } });
+}
+
+/** Today's daily missions with their progress (gold is added once the day is over, like the other rules). */
+/** This week's strip: training and rest days, today marked, and the once-a-week swap. */
+function buildRestWeekHtml(todayKey) {
+  const game = appData.settings.game;
+  const mondayKey = getWeekStartKey(todayKey);
+  const restDates = listWeekRestDates(todayKey);
+  const dayLetters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+  const days = dayLetters.map((letter, dayIndex) => {
+    const dateKey = addDays(mondayKey, dayIndex);
+    const isRest = restDates.includes(dateKey);
+    return `<span class="rest-week-day ${isRest ? 'rest' : 'train'} ${dateKey === todayKey ? 'today' : ''}" title="${escapeHtml(formatMediumDate(dateKey))}: ${isRest ? 'rest day' : 'training day'}"><span>${letter}</span><span aria-hidden="true">${isRest ? '💤' : '💪'}</span></span>`;
+  }).join('');
+  const canSwap = restDates.includes(todayKey) && !game.restDays.swapsByWeek[mondayKey];
+  return `<div class="rest-week" data-rest-week aria-label="This week: ${restDates.length} rest days">${days}</div>
+    <p class="hint" style="margin:4px 0 8px">${restDates.includes(todayKey) ? 'Rest day: no movement tasks today. Resting is part of training.' : `${restDates.length} rest days this week (week seed ${formatDailySeed(mondayKey)}).`}${canSwap ? ' <button type="button" class="link-button" data-action="swap-rest-day">Train today instead</button>' : ''}</p>`;
+}
+
 function buildDailyMissionsHtml() {
   const game = appData.settings.game;
   const todayKey = getTodayKey();
@@ -10786,14 +11307,20 @@ function buildDailyMissionsHtml() {
   const facts = buildGameDayFacts().get(todayKey) || EMPTY_DAY_FACTS;
   const dailyMissions = pickDailyMissions(todayKey, context);
   const doneCount = dailyMissions.filter(kind => !kind.isDecidedAtDayEnd && kind.test(facts, context)).length;
+  const tier = Math.min(4, Math.floor((getLevelOn(todayKey) - 1) / 5));
   const rows = dailyMissions.map(kind => {
     // A no-spend day is only decided when the day is over.
     const isDone = !kind.isDecidedAtDayEnd && kind.test(facts, context);
-    return `<div class="daily-mission-row ${isDone ? 'done' : ''}"><span class="daily-mission-check" aria-hidden="true">${isDone ? '✅' : kind.icon}</span><span class="daily-mission-title">${escapeHtml(kind.title)}</span><span class="muted">${isDone ? 'done' : kind.describe ? escapeHtml(kind.describe(facts, context)) : ''}</span></div>`;
+    const icon = isDone ? '✅' : kind.art ? buildItemArt(kind.art) : kind.icon;
+    const progress = isDone ? 'done' : kind.describe ? escapeHtml(kind.describe(facts, context)) : '';
+    const logButton = kind.isMovement && !isDone ? `<button type="button" class="chip" data-action="log-daily-mission" data-value="${kind.key}">Log it</button>` : '';
+    return `<div class="daily-mission-row ${isDone ? 'done' : ''}" data-daily-mission="${kind.key}"><span class="daily-mission-check" aria-hidden="true">${icon}</span><span class="daily-mission-text"><span class="daily-mission-title">${escapeHtml(kind.title)}</span><span class="muted">${progress}</span></span>${logButton}</div>`;
   }).join('');
   return `<section class="game-panel" data-daily-missions><h2 class="panel-strip">Daily missions</h2><div class="game-panel-body">
+    ${buildRestWeekHtml(todayKey)}
+    <p class="hint daily-mission-meta" style="margin:0 0 4px">Step ${tier + 1} of 5 (harder every 5 levels) · today's seed ${formatDailySeed(todayKey)}</p>
     ${rows}
-    <p class="hint" style="margin-top:6px">${doneCount} of ${dailyMissions.length} done · +${formatNumber(game.coinRules.dailyMission)} coins each, +${formatNumber(game.coinRules.dailySweep)} for all ${dailyMissions.length}, added once the day is over. New ones tomorrow.</p>
+    <p class="hint" style="margin-top:6px">${doneCount} of ${dailyMissions.length} done · +${formatNumber(game.coinRules.dailyMission)} gold each, +${formatNumber(game.coinRules.dailySweep)} for all ${dailyMissions.length}, added once the day is over. New ones tomorrow.${context.injuryMode ? ' Injury mode is on, so there are no movement tasks.' : ''}</p>
   </div></section>`;
 }
 
@@ -10808,7 +11335,7 @@ function buildMonthlyEventHtml() {
     const nextYear = nextMonth > month ? todayKey.slice(0, 4) : String(Number(todayKey.slice(0, 4)) + 1);
     const nextEvent = MONTHLY_EVENTS[nextMonth];
     return `<section class="game-panel" data-monthly-event><h2 class="panel-strip">Event</h2><div class="game-panel-body">
-      <p class="hint" style="margin:0">Next event: ${nextEvent.icon} <strong>${escapeHtml(nextEvent.name)}</strong> in ${escapeHtml(formatMonthLabel(`${nextYear}-${String(nextMonth).padStart(2, '0')}`))}: +${formatNumber(game.coinRules.eventDay)} coins on each day with ${escapeHtml(nextEvent.rule)}.</p>
+      <p class="hint" style="margin:0">Next event: ${nextEvent.icon} <strong>${escapeHtml(nextEvent.name)}</strong> in ${escapeHtml(formatMonthLabel(`${nextYear}-${String(nextMonth).padStart(2, '0')}`))}: +${formatNumber(game.coinRules.eventDay)} gold on each day with ${escapeHtml(nextEvent.rule)}.</p>
     </div></section>`;
   }
   const monthStartKey = `${todayKey.slice(0, 8)}01`;
@@ -10819,7 +11346,7 @@ function buildMonthlyEventHtml() {
   const matchedDays = dateKeys.filter(dateKey => factsByDate.has(dateKey) && monthlyEvent.test(factsByDate.get(dateKey))).length;
   return `<section class="game-panel" data-monthly-event><h2 class="panel-strip">Event</h2><div class="game-panel-body">
     <div class="monthly-event-title">${monthlyEvent.icon} <strong>${escapeHtml(monthlyEvent.name)}</strong> · all of ${escapeHtml(formatMonthLabel(todayKey.slice(0, 7)))}</div>
-    <p class="hint" style="margin:4px 0 0">+${formatNumber(game.coinRules.eventDay)} coins on each day with ${escapeHtml(monthlyEvent.rule)} (inside your daily cap; a day counts once it's over). So far: <strong>${pluralize(matchedDays, 'day')}</strong>.</p>
+    <p class="hint" style="margin:4px 0 0">+${formatNumber(game.coinRules.eventDay)} gold on each day with ${escapeHtml(monthlyEvent.rule)} (inside your daily cap; a day counts once it's over). So far: <strong>${pluralize(matchedDays, 'day')}</strong>.</p>
   </div></section>`;
 }
 
@@ -10850,9 +11377,9 @@ function renderLevelView() {
       </div>`
     : run ? `
       <div class="game-panel-body">
-        <p class="hint" style="margin:0 0 8px">${runEndKey ? `Run ${run.index} · day ${Math.min(run.lengthDays, Math.max(1, countDaysInclusive(run.startedOn, todayKey) - countPausedDaysBetween(run.startedOn, todayKey)))} of ${run.lengthDays} · ends ${escapeHtml(formatMediumDate(runEndKey))}` : `Run ${run.index} · paused`}. Finish all 3 to level up when the run ends (+${formatNumber(game.coinRules.levelBonus)} coins).</p>
+        <p class="hint" style="margin:0 0 8px">${runEndKey ? `Run ${run.index} · day ${Math.min(run.lengthDays, Math.max(1, countDaysInclusive(run.startedOn, todayKey) - countPausedDaysBetween(run.startedOn, todayKey)))} of ${run.lengthDays} · ends ${escapeHtml(formatMediumDate(runEndKey))}` : `Run ${run.index} · paused`}. Finish all 3 to level up when the run ends (+${formatNumber(game.coinRules.levelBonus)} gold).</p>
         ${run.missions.map(mission => buildMissionRowHtml(mission, run)).join('')}
-        ${run.boss ? `${buildMissionRowHtml(run.boss, run, { isBoss: true })}<p class="hint" style="margin:4px 0 0">The boss is optional: a harder challenge for bonus coins. It doesn't count towards your level and never fails.</p>` : ''}
+        ${run.boss ? `${buildMissionRowHtml(run.boss, run, { isBoss: true })}<p class="hint" style="margin:4px 0 0">The boss is optional: a harder challenge for bonus gold. It doesn't count towards your level and never fails.</p>` : ''}
         <div class="mission-footer">
           <button type="button" class="link-button" data-action="toggle-injury-mode">${game.injuryMode ? '▶️ End injury mode' : '🩹 Injury mode: pause the month'}</button>
         </div>
@@ -10872,7 +11399,9 @@ function renderLevelView() {
     </section>
     ${buildGameStatusChipsHtml()}
     <section class="game-panel"><h2 class="panel-strip">Stats</h2><div class="game-panel-body stat-list">${GAME_STAT_DEFINITIONS.filter(definition => !(stats[definition.key] || {}).isHidden).map(definition => buildStatRowHtml(definition, stats)).join('')}
-      <p class="hint" style="margin-top:8px">Stats describe your last 30 days and can go up or down. Level and medals never go down. A dash means there is no data yet. Tap a stat to see how it works.</p></div></section>
+      <p class="hint" style="margin-top:8px">Stats come from your last 30 days compared with your own start and your age group. They grow at most 8 a week and never drop below 30% of your best. Tap one to see how it works.</p></div></section>
+    ${game.startedOn ? buildEquipmentHtml() : ''}
+    ${game.startedOn ? buildDungeonHtml() : ''}
     ${game.startedOn ? buildDailyMissionsHtml() : ''}
     <section class="game-panel"><h2 class="panel-strip">Mission log</h2>${missionPanel}</section>
     ${game.startedOn ? buildMonthlyEventHtml() : ''}
@@ -10913,18 +11442,20 @@ function openStatInfoSheet(statKey) {
   const partsHtml = (stat.parts || []).map(part => `<div class="entry-row"><span class="entry-text"><span class="entry-name">${escapeHtml(part.label)}</span></span><span class="entry-amount">${Math.round(part.fraction * 100)}%</span></div>`).join('');
   const extraByKey = {
     endurance: stat.weeklyMinutes !== undefined ? `<p class="hint">Last 4 weeks: ${formatNumber(stat.weeklyMinutes, 0)} minutes a week against ${formatNumber(stat.minuteTarget)}.${stat.bestPace ? ` Best pace over 3 km or more: ${formatPace(stat.bestPace)}.` : ''}</p>` : '',
-    consistency: `<p class="hint">Food logged on ${formatPercent(stat.foodShare)} of the last 30 days, active on ${formatPercent(stat.activeShare)}, streak ${stat.streakDays} ${stat.streakDays === 1 ? 'day' : 'days'}.</p>`,
-    physique: stat.goalIsHealthy ? '' : '<p class="hint">Your goal weight is outside the healthy range for your height, so this stat stays empty. The calculator can suggest a healthy range.</p>'
+    speed: `<p class="hint">Logging streak: ${stat.streakDays} ${stat.streakDays === 1 ? 'day' : 'days'}.</p>`
   };
   openSheet(`
     <div class="sheet-form">
       ${buildSheetHeader(`${definition.icon} ${definition.label}`)}
       <div class="sheet-body">
-        <p style="margin:0"><strong>${stat.value === null ? 'No data yet' : `${stat.value} out of 100`}</strong></p>
+        <p style="margin:0"><strong>${stat.value} out of 100</strong> · in battle: ${escapeHtml(definition.role)}</p>
         <p class="hint">${escapeHtml(definition.how)}</p>
+        ${stat.isLimited ? `<p class="hint">Your logs give ${stat.raw} right now; stats grow at most ${STAT_WEEKLY_GROWTH_LIMIT} a week, so it climbs there step by step.</p>` : ''}
+        ${stat.floor > 0 ? `<p class="hint">Veteran floor: it never drops below ${stat.floor} (30% of your best, ${stat.peak}).</p>` : ''}
         ${partsHtml ? `<div class="entry-list">${partsHtml}</div>` : ''}
         ${extraByKey[statKey] || ''}
         <p class="hint"><strong>To raise it:</strong> ${escapeHtml(definition.raise)} ${cite('who2020')}</p>
+        <p class="hint">The growth limit, the floor and the targets that aren't WHO's are game choices, not research figures.</p>
       </div>
       <div class="sheet-footer"><button type="button" class="primary-button" data-action="close-sheet">Done</button></div>
     </div>`);
@@ -11152,16 +11683,21 @@ function openGameSettingsSheet() {
         </div>
         <div class="settings-group">
           <h3>🧭 Journey</h3>
-          <button type="button" class="secondary-button" data-action="open-coin-rules">Coin rules and exchange rate</button>
+          <button type="button" class="secondary-button" data-action="open-coin-rules">Gold rules</button>
           <button type="button" class="secondary-button" data-action="open-baseline">Retake the baseline test</button>
           <button type="button" class="secondary-button" data-action="toggle-injury-mode">${game.injuryMode ? 'End injury mode' : 'Injury mode: pause the month'}</button>
           <button type="button" class="secondary-button" data-action="show-moved-tip">Show the “we moved things” tip again</button>
           <button type="button" class="danger-button" data-action="reset-journey">Reset my journey</button>
         </div>
+        <label class="checkbox-row" style="margin-top:10px"><input type="checkbox" data-luck-enabled ${game.luckEnabled ? 'checked' : ''}> <span>Luck stat from my budget <span class="muted" style="font-weight:500">(days within your daily budget raise critical hits; off = no money data in the game)</span></span></label>
       </div>
       <div class="sheet-footer"><button type="button" class="primary-button" data-action="close-sheet">Done</button></div>
     </div>`, sheetElement => {
     sheet.style.setProperty('--sheet-accent', 'var(--game)');
+    sheetElement.querySelector('[data-luck-enabled]').addEventListener('change', event => {
+      appData.settings.game.luckEnabled = event.target.checked;
+      saveData(); renderActiveView();
+    });
     sheetElement.querySelector('[data-game-name]').addEventListener('change', event => {
       appData.settings.game = sanitizeGameSettings({ ...appData.settings.game, character: { ...appData.settings.game.character, name: event.target.value } });
       saveData(); renderActiveView();
@@ -11589,7 +12125,7 @@ function buildEquippedHtml() {
   return equipped.length ? `<span class="equipped-row" aria-label="Equipped trophies">${equipped.map(milestone => `<span class="equipped-icon" title="${escapeHtml(milestone.title)}">${milestone.icon}</span>`).join('')}</span>` : '';
 }
 
-/* ---------- Coins and the treat shop ---------- */
+/* ---------- Gold (stored as "coins" in your data) ---------- */
 
 /** A one-time bonus (missions, level-ups, medals): stored once per id, so it can never be paid twice. */
 function awardBonusCoins(bonusId, dateKey, coins, reason) {
@@ -11601,8 +12137,9 @@ function awardBonusCoins(bonusId, dateKey, coins, reason) {
 let coinCache = { key: '', result: null };
 
 /**
- * Coins earned each day, worked out from your logs: from the day your journey started to yesterday (today counts once it's over),
- * skipping paused days. Food coins need at least the calorie floor, so eating less never pays. Capped per day.
+ * Gold earned each day, worked out from your logs: from the day your journey started to yesterday (today counts once it's over),
+ * skipping paused days. Meal gold (logging and healthy draft meals) needs at least the calorie floor, so eating less never pays.
+ * Capped per day; one-time bonuses (missions, level-ups, medals) are separate.
  */
 function computeDailyCoins() {
   const game = appData.settings.game;
@@ -11614,24 +12151,17 @@ function computeDailyCoins() {
   const days = [];
   if (game.startedOn) {
     const factsByDate = buildGameDayFacts();
-    const dayLookup = buildDayLookup();
-    const { personalRecordById } = buildWorkoutHistoryIndex();
-    const recordsByDate = new Map();
-    for (const entry of appData.workouts) {
-      const record = personalRecordById.get(entry.id);
-      if (!record) continue;
-      const exerciseKey = normalizeExerciseKey(entry.exerciseName);
-      const dayRecords = recordsByDate.get(entry.date) || new Map();
-      // One record per exercise per day: a weight PR beats a rep PR.
-      if (!dayRecords.has(exerciseKey) || record.type === 'weight') dayRecords.set(exerciseKey, record.type);
-      recordsByDate.set(entry.date, dayRecords);
+    const mealTimesByDate = new Map();
+    for (const entry of appData.food) {
+      if (!mealTimesByDate.has(entry.date)) mealTimesByDate.set(entry.date, new Set());
+      mealTimesByDate.get(entry.date).add(entry.meal);
     }
-    const treatMoneyIds = new Set(game.coins.redemptions.map(redemption => redemption.linkedMoneyId).filter(Boolean));
-    const expensesByDate = new Map();
-    for (const entry of appData.money) {
-      if (entry.moneyType === 'expense' && !treatMoneyIds.has(entry.id)) expensesByDate.set(entry.date, (expensesByDate.get(entry.date) || 0) + entry.amount);
+    const draftPicksByDate = new Map();
+    for (const pick of game.draft.picks) {
+      if (pick.slot === 'Snack') continue;
+      if (!draftPicksByDate.has(pick.date)) draftPicksByDate.set(pick.date, []);
+      draftPicksByDate.get(pick.date).push(pick);
     }
-    const usesMoney = settings.monthlyBudget > 0 && appData.money.length > 0;
     const calorieFloor = settings.profile.sex === 'male' ? 1500 : 1200;
     const dailyMissionContext = getDailyMissionContext();
     let streakDays = 0;
@@ -11640,22 +12170,10 @@ function computeDailyCoins() {
       const facts = factsByDate.get(dateKey) || EMPTY_DAY_FACTS;
       const parts = [];
       const add = (source, coins) => { if (coins > 0) parts.push({ source, coins }); };
-      if (facts.workoutCount > 0) add('Workout', rules.workout);
-      for (const recordType of (recordsByDate.get(dateKey) || new Map()).values()) add(recordType === 'weight' ? 'Weight PR' : 'Rep PR', recordType === 'weight' ? rules.weightRecord : rules.repRecord);
-      const workoutCalories = dayLookup.workoutCaloriesByDate.get(dateKey) || 0;
-      if (rules.caloriesPerCoin > 0) add('Calories burned', Math.min(rules.burnedCap, Math.floor(workoutCalories / rules.caloriesPerCoin)));
-      if (rules.stepsPerCoin > 0) add('Steps', Math.min(rules.stepsCap, Math.floor((facts.steps || 0) / rules.stepsPerCoin)));
-      const aboveFloor = facts.hasFood && facts.foodCalories >= calorieFloor;
-      if (aboveFloor) {
-        add('Food logged', rules.foodLogged);
-        const dailyGoal = settings.calorieGoal > 0 ? settings.calorieGoal + getExerciseCreditForDate(dateKey, dayLookup) : 0;
-        if (dailyGoal > 0 && facts.foodCalories <= dailyGoal) add('Within calorie goal', rules.withinCalories);
-        if (settings.proteinGoal && facts.proteinGrams >= settings.proteinGoal) add('Protein goal', rules.proteinGoal);
-      }
-      if (usesMoney) {
-        const spent = expensesByDate.get(dateKey) || 0;
-        if (spent === 0) add('No-spend day', rules.noSpend);
-        else if (spent <= settings.monthlyBudget / 30) add('Under budget', rules.underBudget);
+      if (facts.hasFood && facts.foodCalories >= calorieFloor) {
+        add('Meals logged', (mealTimesByDate.get(dateKey) || new Set()).size * rules.anyMeal);
+        const healthyMealGold = (draftPicksByDate.get(dateKey) || []).reduce((total, pick) => total + getHealthyMealGold(pick.mealPoints, rules), 0);
+        add('Healthy meals', Math.min(rules.healthyMealDailyCap, healthyMealGold));
       }
       const dailyMissions = pickDailyMissions(dateKey, dailyMissionContext);
       const dailyMissionsDone = dailyMissions.filter(kind => kind.test(facts, dailyMissionContext)).length;
@@ -11675,6 +12193,15 @@ function computeDailyCoins() {
   return days;
 }
 
+/**
+ * A draft meal's gold from its points (each healthy pick scores 0–2 by how its ingredient ranks in its round; junk scores 0):
+ * 6–8 points is a top meal, 3–5 middle, 1–2 lower, 0 earns nothing.
+ */
+function getHealthyMealGold(mealPoints, rules = appData.settings.game.coinRules) {
+  const points = Number(mealPoints) || 0;
+  return points >= 6 ? rules.healthyMealTop : points >= 3 ? rules.healthyMealMiddle : points >= 1 ? rules.healthyMealLower : 0;
+}
+
 function computeCoinBalance() {
   const game = appData.settings.game;
   const earned = computeDailyCoins().reduce((total, day) => total + day.total, 0);
@@ -11683,7 +12210,7 @@ function computeCoinBalance() {
   return { earned, bonuses, spent, balance: Math.max(0, earned + bonuses - spent) };
 }
 
-/** Coins earned since a date (daily coins after the cap, plus bonuses), with a breakdown by source (sources scaled down on capped days). */
+/** Gold earned since a date (daily gold after the cap, plus bonuses), with a breakdown by source (sources scaled down on capped days). */
 function summarizeCoinsSince(startKey) {
   const totalsBySource = new Map();
   let total = 0;
@@ -11701,59 +12228,9 @@ function summarizeCoinsSince(startKey) {
   return { total, sources: [...totalsBySource.entries()].map(([source, coins]) => ({ source, coins: Math.round(coins) })).filter(item => item.coins > 0).sort((first, second) => second.coins - first.coins) };
 }
 
-/** The default treats: food ones carry calories from USDA FoodData Central survey foods. */
-function createDefaultTreats() {
-  const foodTreat = (name, icon, price, foodKey, grams) => {
-    const food = DATABASE_FOODS_BY_KEY.get(foodKey);
-    const nutrition = food ? computeFoodNutrition(food, grams, 1) : { calories: null, protein: null };
-    return { id: createId(), name, icon, price, kind: 'food', calories: nutrition.calories, protein: nutrition.protein, realCost: null };
-  };
-  const rate = appData.settings.game.coinsPerCurrencyUnit;
-  return [
-    foodTreat('Soft-serve ice cream cone', '🍦', 25, 'usda:2705650', 125),
-    foodTreat('Slice of cheese pizza', '🍕', 30, 'usda:2708616', 86),
-    foodTreat('Medium fries', '🍟', 40, 'usda:2709462', 145),
-    { id: createId(), name: 'Movie night', icon: '🎬', price: Math.round(15 * rate), kind: 'money', calories: null, protein: null, realCost: 15 },
-    { id: createId(), name: 'New game', icon: '🎮', price: Math.round(50 * rate), kind: 'money', calories: null, protein: null, realCost: 50 }
-  ];
-}
 
-function getTreats() {
-  const game = appData.settings.game;
-  if (game.treats === null) game.treats = createDefaultTreats();
-  return game.treats;
-}
 
-/** For a monthly treat: this calendar month's redemption, or null (always null for other treats). */
-function findMonthlyRedemption(treat, monthKey = getTodayKey().slice(0, 7)) {
-  if (!treat.isMonthly) return null;
-  return appData.settings.game.coins.redemptions.find(redemption => redemption.treatId === treat.id && redemption.date.slice(0, 7) === monthKey) || null;
-}
 
-function redeemTreat(treatId, { logCalories = false, logExpense = false } = {}) {
-  const game = appData.settings.game;
-  const treat = getTreats().find(item => item.id === treatId);
-  if (!treat) return;
-  if (computeCoinBalance().balance < treat.price) { showToast('Not enough coins yet'); return; }
-  if (findMonthlyRedemption(treat)) { showToast('Already enjoyed this month: it comes back on the 1st'); return; }
-  const todayKey = getTodayKey();
-  let linkedFoodId = null;
-  let linkedMoneyId = null;
-  if (logCalories && treat.calories !== null) {
-    linkedFoodId = createId();
-    appData.food.push({ id: linkedFoodId, date: todayKey, createdAt: new Date().toISOString(), name: treat.name, calories: Math.round(treat.calories), protein: treat.protein, meal: 'Snack', servings: 1, savedFoodId: null, usdaFdcId: null, databaseFoodKey: null, portionLabel: null, portionGrams: null });
-  }
-  if (logExpense && treat.realCost) {
-    linkedMoneyId = createId();
-    appData.money.push({ id: linkedMoneyId, date: todayKey, createdAt: new Date().toISOString(), moneyType: 'expense', amount: treat.realCost, category: 'Treats', account: 'Card', note: `Treat: ${treat.name}` });
-  }
-  const redemption = { id: createId(), date: todayKey, name: treat.name, icon: treat.icon, price: treat.price, kind: treat.kind, linkedFoodId, linkedMoneyId, treatId: treat.id };
-  game.coins.redemptions = [...game.coins.redemptions, redemption];
-  saveData();
-  closeSheet();
-  renderActiveView();
-  showToast(`Enjoy your ${treat.name}! −${treat.price} coins`, { label: 'Undo', onClick: () => undoRedemption(redemption.id) });
-}
 
 function undoRedemption(redemptionId) {
   const game = appData.settings.game;
@@ -11764,104 +12241,19 @@ function undoRedemption(redemptionId) {
   if (redemption.linkedMoneyId) appData.money = appData.money.filter(entry => entry.id !== redemption.linkedMoneyId);
   saveData();
   renderActiveView();
-  showToast('Treat undone, coins back');
+  showToast('Undone, gold back');
 }
 
-function openRedeemSheet(treatId) {
-  const treat = getTreats().find(item => item.id === treatId);
-  if (!treat) return;
-  const { balance } = computeCoinBalance();
-  const currency = appData.settings.currencySymbol;
-  openSheet(`
-    <div class="sheet-form">
-      ${buildSheetHeader(`${treat.icon} ${treat.name}`)}
-      <div class="sheet-body">
-        <p style="margin:0"><strong>${formatNumber(treat.price)} coins</strong> · you have ${formatNumber(balance)}</p>
-        ${treat.calories !== null ? `<label class="checkbox-row"><input type="checkbox" data-log-calories checked> Also log ${formatNumber(treat.calories)} kcal${treat.protein !== null ? ` (${formatNumber(treat.protein, 1)} g protein)` : ''} so your calories stay honest</label>` : ''}
-        ${treat.realCost ? `<label class="checkbox-row"><input type="checkbox" data-log-expense checked> Also log ${escapeHtml(currency)}${formatNumber(treat.realCost, 2)} as an expense (it won't count against your money coins)</label>` : ''}
-        <p class="hint">Coins are for motivation, not financial or medical advice.</p>
-      </div>
-      <div class="sheet-footer"><button type="button" class="primary-button" data-redeem ${balance < treat.price ? 'disabled' : ''}>${balance < treat.price ? `${formatNumber(treat.price - balance)} more coins needed` : 'Treat myself'}</button></div>
-    </div>`, sheetElement => {
-    sheet.style.setProperty('--sheet-accent', 'var(--game)');
-    sheetElement.querySelector('[data-redeem]').addEventListener('click', () => {
-      const caloriesBox = sheetElement.querySelector('[data-log-calories]');
-      const expenseBox = sheetElement.querySelector('[data-log-expense]');
-      redeemTreat(treatId, { logCalories: Boolean(caloriesBox && caloriesBox.checked), logExpense: Boolean(expenseBox && expenseBox.checked) });
-    });
-  });
-}
 
-function openTreatEditorSheet(treatId = null) {
-  const existingTreat = treatId ? getTreats().find(item => item.id === treatId) : null;
-  const rate = appData.settings.game.coinsPerCurrencyUnit;
-  const currency = appData.settings.currencySymbol;
-  openSheet(`
-    <form class="sheet-form" novalidate>
-      ${buildSheetHeader(existingTreat ? 'Edit treat' : 'New treat')}
-      <div class="sheet-body">
-        <div class="field-row">
-          <label class="field" style="max-width:84px"><span class="field-label">Icon</span><input class="input" name="icon" maxlength="4" value="${escapeHtml(existingTreat ? existingTreat.icon : '🎁')}"></label>
-          <label class="field"><span class="field-label">Name</span><input class="input" name="name" maxlength="40" placeholder="e.g. Bubble tea" value="${escapeHtml(existingTreat ? existingTreat.name : '')}"></label>
-        </div>
-        <div class="field-row">
-          <label class="field"><span class="field-label">Real cost (optional)</span><div class="input-with-suffix"><input class="input" name="realCost" type="number" inputmode="decimal" min="0" step="0.01" placeholder="none" value="${existingTreat && existingTreat.realCost !== null ? existingTreat.realCost : ''}"><span class="suffix">${escapeHtml(currency)}</span></div></label>
-          <label class="field"><span class="field-label">Price</span><div class="input-with-suffix"><input class="input" name="price" type="number" inputmode="numeric" min="1" step="1" value="${existingTreat ? existingTreat.price : 25}"><span class="suffix">coins</span></div></label>
-        </div>
-        <p class="hint" data-price-hint>At ${formatNumber(rate, 2)} coins per ${escapeHtml(currency)}1, a real cost suggests a price.</p>
-        <label class="checkbox-row"><input type="checkbox" name="isMonthly" ${existingTreat && existingTreat.isMonthly ? 'checked' : ''}> <span>Repeat monthly <span class="muted" style="font-weight:500">(once each month, back on the 1st: a treat to save up for)</span></span></label>
-        <div class="field-row">
-          <label class="field"><span class="field-label">Calories (optional)</span><div class="input-with-suffix"><input class="input" name="calories" type="number" inputmode="numeric" min="0" step="1" placeholder="none" value="${existingTreat && existingTreat.calories !== null ? existingTreat.calories : ''}"><span class="suffix">kcal</span></div></label>
-          <label class="field"><span class="field-label">Protein (optional)</span><div class="input-with-suffix"><input class="input" name="protein" type="number" inputmode="decimal" min="0" step="0.1" placeholder="none" value="${existingTreat && existingTreat.protein !== null ? existingTreat.protein : ''}"><span class="suffix">g</span></div></label>
-        </div>
-      </div>
-      <div class="sheet-footer" style="flex-direction:column;gap:8px">
-        <button type="submit" class="primary-button">${existingTreat ? 'Save treat' : 'Add treat'}</button>
-        ${existingTreat ? '<button type="button" class="danger-button" data-delete-treat>Delete treat</button>' : ''}
-      </div>
-    </form>`, sheetElement => {
-    sheet.style.setProperty('--sheet-accent', 'var(--game)');
-    const form = sheetElement.querySelector('form');
-    form.elements.realCost.addEventListener('input', () => {
-      const cost = parseOptionalNumber(form.elements.realCost.value);
-      if (Number.isFinite(cost) && cost > 0) form.elements.price.value = String(Math.max(1, Math.round(cost * rate)));
-    });
-    const deleteButton = form.querySelector('[data-delete-treat]');
-    if (deleteButton) deleteButton.addEventListener('click', () => {
-      appData.settings.game.treats = getTreats().filter(item => item.id !== treatId);
-      saveData(); closeSheet(); renderActiveView(); showToast('Treat deleted');
-    });
-    form.addEventListener('submit', event => {
-      event.preventDefault();
-      const elements = form.elements;
-      if (!elements.name.value.trim()) return markInvalid(elements.name, 'Name the treat');
-      const price = parseOptionalNumber(elements.price.value);
-      if (!Number.isFinite(price) || price < 1) return markInvalid(elements.price, 'At least 1 coin');
-      const calories = parseOptionalNumber(elements.calories.value);
-      const realCost = parseOptionalNumber(elements.realCost.value);
-      const treat = sanitizeTreat({
-        id: existingTreat ? existingTreat.id : createId(), name: elements.name.value, icon: elements.icon.value, price,
-        calories: Number.isFinite(calories) ? calories : null, protein: Number.isFinite(parseOptionalNumber(elements.protein.value)) ? parseOptionalNumber(elements.protein.value) : null,
-        realCost: Number.isFinite(realCost) && realCost > 0 ? realCost : null,
-        isMonthly: elements.isMonthly.checked,
-        kind: Number.isFinite(calories) && calories > 0 ? 'food' : Number.isFinite(realCost) && realCost > 0 ? 'money' : 'other'
-      });
-      const treats = getTreats();
-      appData.settings.game.treats = existingTreat ? treats.map(item => (item.id === treat.id ? treat : item)) : [...treats, treat];
-      saveData(); closeSheet(); renderActiveView(); showToast(existingTreat ? 'Treat saved' : 'Treat added');
-    });
-  });
-}
 
 function openCoinRulesSheet() {
   const game = appData.settings.game;
   openSheet(`
     <div class="sheet-form">
-      ${buildSheetHeader('Coin rules')}
+      ${buildSheetHeader('Gold rules')}
       <div class="sheet-body">
-        <p class="hint" style="margin:0">Coins are worked out from your logs, so changing a rule recalculates your past days too. Food coins only count on days with at least ${appData.settings.profile.sex === 'male' ? '1,500' : '1,200'} kcal logged, so eating less never earns more.</p>
+        <p class="hint" style="margin:0">Gold is worked out from your logs, so changing a rule recalculates your past days too. Meal gold only counts on days with at least ${appData.settings.profile.sex === 'male' ? '1,500' : '1,200'} kcal logged, so eating less never earns more.</p>
         ${Object.keys(COIN_RULE_DEFAULTS).map(ruleKey => `<label class="field coin-rule-row"><span class="field-label">${escapeHtml(COIN_RULE_LABELS[ruleKey])}</span><input class="input" type="number" inputmode="numeric" min="0" max="1000" step="1" data-coin-rule="${ruleKey}" value="${game.coinRules[ruleKey]}"></label>`).join('')}
-        <div class="field"><span class="field-label">Coins per ${escapeHtml(appData.settings.currencySymbol)}1 (suggests treat prices)</span><input class="input" type="number" inputmode="decimal" min="0.1" step="0.1" data-coin-rate value="${game.coinsPerCurrencyUnit}"></div>
         <button type="button" class="secondary-button" data-reset-coin-rules>Reset to defaults</button>
       </div>
       <div class="sheet-footer"><button type="button" class="primary-button" data-action="close-sheet">Done</button></div>
@@ -11874,16 +12266,497 @@ function openCoinRulesSheet() {
         saveData(); renderActiveView();
       });
     }
-    sheetElement.querySelector('[data-coin-rate]').addEventListener('change', event => {
-      appData.settings.game = sanitizeGameSettings({ ...appData.settings.game, coinsPerCurrencyUnit: event.target.value });
-      event.target.value = appData.settings.game.coinsPerCurrencyUnit;
-      saveData();
-    });
     sheetElement.querySelector('[data-reset-coin-rules]').addEventListener('click', () => {
       appData.settings.game.coinRules = { ...COIN_RULE_DEFAULTS };
-      saveData(); renderActiveView(); openCoinRulesSheet(); showToast('Coin rules reset');
+      saveData(); renderActiveView(); openCoinRulesSheet(); showToast('Gold rules reset');
     });
   });
+}
+
+/* ---------- Equipment and combat numbers ---------- */
+
+/** Everything you own: bought or won gear, plus gear earned from milestones, medals and the Level 25 capstone. */
+function listOwnedEquipment() {
+  const game = appData.settings.game;
+  const owned = game.inventory.map(item => ({ ...describeEquipment(item.itemKey), source: item.source, acquiredOn: item.acquiredOn }));
+  const milestoneIds = new Set(game.milestones.map(milestone => milestone.id));
+  const medalTiers = new Set(game.medals.map(medal => medal.tier));
+  for (const gear of ACHIEVEMENT_GEAR) {
+    if ((gear.milestoneId && milestoneIds.has(gear.milestoneId)) || (gear.medalTier && medalTiers.has(gear.medalTier))) owned.push({ ...describeEquipment(gear.key), source: 'achievement' });
+  }
+  if (game.capstoneCompletedOn) for (const slot of EQUIPMENT_SLOTS) owned.push({ ...describeEquipment(`${slot.key}-legendary`), source: 'capstone' });
+  return owned;
+}
+
+function isTierUnlocked(tier) {
+  return appData.settings.game.level >= tier.unlockLevel;
+}
+
+/** Spending gold: a purchase is kept in the same ledger as other spending, so the balance always adds up. */
+function spendGold(name, icon, price) {
+  const game = appData.settings.game;
+  if (computeCoinBalance().balance < price) { showToast(`${formatNumber(price - computeCoinBalance().balance)} more gold needed`); return false; }
+  game.coins.redemptions = [...game.coins.redemptions, { id: createId(), date: getTodayKey(), name: name.slice(0, 40), icon, price, kind: 'other', linkedFoodId: null, linkedMoneyId: null, treatId: null }];
+  return true;
+}
+
+function buyEquipment(itemKey) {
+  const game = appData.settings.game;
+  const item = describeEquipment(itemKey);
+  if (!item || item.isAchievement || !item.tier.price || !isTierUnlocked(item.tier)) return;
+  if (listOwnedEquipment().some(owned => owned.key === itemKey)) { showToast('You already have this'); return; }
+  if (!spendGold(item.name, EQUIPMENT_SLOTS.find(slot => slot.key === item.slot).icon, item.tier.price)) return;
+  game.inventory = [...game.inventory, { id: createId(), itemKey, acquiredOn: getTodayKey(), source: 'shop' }];
+  game.equipped = { ...game.equipped, [item.slot]: itemKey };
+  saveData();
+  renderActiveView();
+  openEquipmentSlotSheet(item.slot);
+  showToast(`${item.name} bought and equipped · −${formatNumber(item.tier.price)} gold`);
+}
+
+function buyConsumable(consumableKey) {
+  const game = appData.settings.game;
+  const consumable = CONSUMABLES.find(item => item.key === consumableKey);
+  if (!consumable || !spendGold(consumable.name, consumable.icon, consumable.price)) return;
+  game.consumables = { ...game.consumables, [consumableKey]: Math.min(99, game.consumables[consumableKey] + 1) };
+  saveData();
+  renderActiveView();
+  showToast(`${consumable.icon} ${consumable.name} bought · −${formatNumber(consumable.price)} gold`);
+}
+
+function equipItem(itemKey) {
+  const game = appData.settings.game;
+  const item = listOwnedEquipment().find(owned => owned.key === itemKey);
+  if (!item) return;
+  game.equipped = { ...game.equipped, [item.slot]: game.equipped[item.slot] === itemKey ? null : itemKey };
+  saveData();
+  renderActiveView();
+  openEquipmentSlotSheet(item.slot);
+}
+
+/** What your equipped gear adds, in combat units (each slot's bonus times its effect). Unowned gear is ignored. */
+function getEquipmentBonuses(equipped = appData.settings.game.equipped) {
+  const ownedKeys = new Set(listOwnedEquipment().map(item => item.key));
+  const bonuses = { attack: 0, defence: 0, health: 0, speed: 0, healing: 0 };
+  for (const slot of EQUIPMENT_SLOTS) {
+    const itemKey = equipped[slot.key];
+    if (!itemKey || !ownedKeys.has(itemKey)) continue;
+    const item = describeEquipment(itemKey);
+    for (const [effectKey, scale] of Object.entries(slot.effects)) bonuses[effectKey] += item.bonus * scale;
+  }
+  return bonuses;
+}
+
+/**
+ * Combat numbers from your stats and gear (the formulas in the RPG plan):
+ * Health 100 + 6 × Endurance + gear; Attack 10 + 1.2 × Strength + gear; Defence 0.5 × Defence + gear; Speed = Speed + gear;
+ * Healing 0.15 × Vitality + gear per round; critical chance 5% + Luck ÷ 4 %. An elixir adds 5% to every stat for one run.
+ */
+function computeCombatProfile({ stats = computeGameStats(), bonuses = getEquipmentBonuses(), statMultiplier = 1 } = {}) {
+  const stat = key => (stats[key] ? stats[key].value : 0) * statMultiplier;
+  const profile = {
+    health: Math.round(100 + 6 * stat('endurance') + bonuses.health),
+    attack: Math.round(10 + 1.2 * stat('strength') + bonuses.attack),
+    defence: Math.round(0.5 * stat('defence') + bonuses.defence),
+    speed: Math.round(stat('speed') + bonuses.speed),
+    healing: roundTo(0.15 * stat('vitality') + bonuses.healing, 1),
+    criticalChance: 0.05 + (stats.luck && !stats.luck.isHidden ? stat('luck') : 0) / 400
+  };
+  profile.power = computePowerScore(profile);
+  return profile;
+}
+
+/** One number for how strong you are: attack, defence and speed, plus health (÷ 6) and healing (× 4). */
+function computePowerScore(profile) {
+  return Math.round(profile.attack + profile.defence + profile.health / 6 + profile.speed + 4 * profile.healing);
+}
+
+/** Small cel-shaded gear icons in the tier's colour (inline SVG, same outline and light as the other item art). */
+function buildGearArt(slotKey, color = '#c97a3a') {
+  const outline = ITEM_OUTLINE;
+  const shapes = {
+    weapon: `<path d="M44 8l12 0 0 12-26 26-6-6-6 6-4-4 6-6-6-6z" fill="${color}" stroke="${outline}" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 40l10 10-6 6-10-10z" fill="#7d4317" stroke="${outline}" stroke-width="2.5" stroke-linejoin="round"/><path d="M46 12l6 0" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>`,
+    shield: `<path d="M32 6l22 8v16c0 14-10 23-22 28C20 53 10 44 10 30V14z" fill="${color}" stroke="${outline}" stroke-width="2.5" stroke-linejoin="round"/><path d="M32 6v52C20 53 10 44 10 30V14z" fill="#000" opacity="0.12"/><path d="M32 18v28M20 30h24" stroke="${outline}" stroke-width="2.5" stroke-linecap="round"/><path d="M16 18l8-3" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>`,
+    armour: `<path d="M20 10l12 6 12-6 12 8-6 10v28H14V28L8 18z" fill="${color}" stroke="${outline}" stroke-width="2.5" stroke-linejoin="round"/><path d="M32 16v40" stroke="${outline}" stroke-width="2.5"/><path d="M14 40h36" stroke="${outline}" stroke-width="2" opacity="0.6"/><path d="M18 22l6 3" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>`,
+    helmet: `<path d="M10 40c0-16 10-28 22-28s22 12 22 28v8H10z" fill="${color}" stroke="${outline}" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 36h24v8H20z" fill="#2b1a07" opacity="0.75"/><path d="M32 12v20" stroke="${outline}" stroke-width="2.5"/><path d="M17 26c2-5 5-8 9-10" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none"/>`,
+    boots: `<path d="M18 8h16v30l18 6c4 1 6 4 6 8v4H12V8z" fill="${color}" stroke="${outline}" stroke-width="2.5" stroke-linejoin="round"/><path d="M12 52h46v4H12z" fill="#2b1a07" opacity="0.7"/><path d="M18 18h16" stroke="${outline}" stroke-width="2.5"/><path d="M22 12v18" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>`,
+    charm: `<path d="M20 8c4 6 20 6 24 0" stroke="${outline}" stroke-width="2.5" fill="none"/><circle cx="32" cy="38" r="16" fill="${color}" stroke="${outline}" stroke-width="2.5"/><path d="M32 28l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#ffffff" opacity="0.85"/><path d="M32 14v8" stroke="${outline}" stroke-width="2.5"/><path d="M22 32a12 12 0 0 1 6-6" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none"/>`
+  };
+  return `<svg class="item-art" viewBox="0 0 64 64" aria-hidden="true">${shapes[slotKey] || shapes.charm}</svg>`;
+}
+
+let gameArtStatus = 'idle';   // idle → loading → ready, or missing (then the SVG and emoji art stay)
+
+/** Starts loading the sprite sheet the first time game art is drawn; redraws the screen once it is ready. */
+function loadGameArt() {
+  if (gameArtStatus !== 'idle') return;
+  gameArtStatus = 'loading';
+  const image = new Image();
+  image.onload = () => {
+    gameArtStatus = 'ready';
+    if (!sheetIsOpen) renderActiveView();
+  };
+  image.onerror = () => { gameArtStatus = 'missing'; };
+  image.src = GAME_ART_FILE;
+}
+
+/** One cell of the 3D sprite sheet, or the fallback (SVG or emoji) until the sheet has loaded or if it is missing. */
+function buildGameSprite(artKey, { fallback = '', label = '', extraClass = '' } = {}) {
+  const cellIndex = GAME_ART_INDEX.get(artKey);
+  if (cellIndex === undefined) return fallback;
+  if (gameArtStatus === 'idle') loadGameArt();
+  if (gameArtStatus !== 'ready') return fallback;
+  const column = cellIndex % GAME_ART_COLUMNS;
+  const row = Math.floor(cellIndex / GAME_ART_COLUMNS);
+  const position = `${roundTo(column * 100 / (GAME_ART_COLUMNS - 1), 3)}% ${roundTo(row * 100 / (GAME_ART_ROWS - 1), 3)}%`;
+  const accessibility = label ? `role="img" aria-label="${escapeHtml(label)}"` : 'aria-hidden="true"';
+  return `<span class="game-sprite ${extraClass}" data-art="${escapeHtml(artKey)}" style="background-position:${position}" ${accessibility}></span>`;
+}
+
+/** Equipment art: the 3D render of that exact item (shop tiers, earned gear, medal charms), else the drawn icon. */
+function buildEquipmentArt(item, { extraClass = '' } = {}) {
+  return buildGameSprite(item.key, { fallback: buildGearArt(item.slot, getEquipmentColor(item)), extraClass });
+}
+
+function getEquipmentColor(item) {
+  if (!item) return '#9aa3b0';
+  if (item.tier) return item.tier.color;
+  return item.key.startsWith('medalCharm') ? MEDAL_COLORS[item.key.replace('medalCharm', '').toLowerCase()].base : '#7cc6b5';
+}
+
+/** The Equipment panel: power, the six slots, and consumables. */
+function buildEquipmentHtml() {
+  const game = appData.settings.game;
+  const profile = computeCombatProfile();
+  const withoutGear = computeCombatProfile({ bonuses: { attack: 0, defence: 0, health: 0, speed: 0, healing: 0 } });
+  const slotTiles = EQUIPMENT_SLOTS.map(slot => {
+    const item = game.equipped[slot.key] ? describeEquipment(game.equipped[slot.key]) : null;
+    return `<button type="button" class="gear-slot ${item ? 'filled' : 'empty'}" data-action="open-equipment-slot" data-value="${slot.key}" aria-label="${slot.label}: ${item ? escapeHtml(item.name) : 'empty'}">
+      <span class="gear-art">${item ? buildEquipmentArt(item) : `<span class="gear-empty" aria-hidden="true">${slot.icon}</span>`}</span>
+      <span class="gear-slot-label">${slot.label}</span>
+      <span class="gear-slot-name">${item ? `${escapeHtml(item.name)} +${item.bonus}` : 'Empty'}</span>
+    </button>`;
+  }).join('');
+  return `<section class="game-panel" data-equipment><h2 class="panel-strip">Equipment</h2><div class="game-panel-body">
+    <div class="power-row"><span>⚔️ Power <strong data-power>${formatNumber(profile.power)}</strong></span><span class="muted">${profile.power > withoutGear.power ? `gear adds ${formatNumber(profile.power - withoutGear.power)}` : 'no gear yet'}</span></div>
+    <div class="combat-numbers">
+      <span>❤️ ${formatNumber(profile.health)} health</span><span>🗡️ ${formatNumber(profile.attack)} attack</span><span>🛡️ ${formatNumber(profile.defence)} defence</span>
+      <span>⚡ ${formatNumber(profile.speed)} speed</span><span>🌿 ${formatNumber(profile.healing, 1)} healing</span><span>🍀 ${formatNumber(profile.criticalChance * 100, 1)}% critical</span>
+    </div>
+    <div class="gear-grid">${slotTiles}</div>
+    <div class="consumable-row">${CONSUMABLES.map(consumable => `<span class="consumable"><span class="consumable-name">${buildGameSprite(consumable.key, { fallback: consumable.icon })} ${escapeHtml(consumable.name)} ×${game.consumables[consumable.key]}</span><button type="button" class="chip" data-action="buy-consumable" data-value="${consumable.key}">${formatNumber(consumable.price)} gold</button></span>`).join('')}</div>
+    <p class="hint" style="margin-top:6px">Your stats make about two thirds of your power and gear the rest, so training matters most. Better tiers unlock as you level up.</p>
+  </div></section>`;
+}
+
+/** One slot: what you own (tap to equip), the shop tiers (locked ones say when they unlock) and gear you can earn. */
+function openEquipmentSlotSheet(slotKey) {
+  const game = appData.settings.game;
+  const slot = EQUIPMENT_SLOTS.find(item => item.key === slotKey);
+  if (!slot) return;
+  const owned = listOwnedEquipment().filter(item => item.slot === slotKey);
+  const ownedKeys = new Set(owned.map(item => item.key));
+  const equippedItem = game.equipped[slotKey] ? describeEquipment(game.equipped[slotKey]) : null;
+  const balance = computeCoinBalance().balance;
+  const compare = item => {
+    const difference = item.bonus - (equippedItem ? equippedItem.bonus : 0);
+    return difference > 0 ? `<span class="income-text">+${difference} vs now</span>` : difference < 0 ? `<span class="muted">${difference} vs now</span>` : '';
+  };
+  const ownedRows = owned.map(item => `
+    <div class="entry-row gear-row">
+      <span class="entry-icon gear-icon">${buildEquipmentArt(item)}</span>
+      <span class="entry-text"><span class="entry-name">${escapeHtml(item.name)} ${game.equipped[slotKey] === item.key ? '<span class="badge">equipped</span>' : ''}</span><span class="entry-detail">+${item.bonus} ${escapeHtml(slot.effect)} · ${item.source === 'shop' ? 'bought' : item.source === 'drop' ? 'won in the dungeon' : 'earned in real life'} ${compare(item)}</span></span>
+      <button type="button" class="chip" data-action="equip-item" data-value="${item.key}">${game.equipped[slotKey] === item.key ? 'Take off' : 'Equip'}</button>
+    </div>`).join('');
+  const shopRows = EQUIPMENT_TIERS.filter(tier => tier.price).map(tier => {
+    const item = describeEquipment(`${slotKey}-${tier.key}`);
+    if (ownedKeys.has(item.key)) return '';
+    const unlocked = isTierUnlocked(tier);
+    return `<div class="entry-row gear-row ${unlocked ? '' : 'locked'}">
+      <span class="entry-icon gear-icon">${unlocked ? buildEquipmentArt(item) : buildGameSprite(item.key, { fallback: '🔒', extraClass: 'sprite-locked' })}</span>
+      <span class="entry-text"><span class="entry-name">${escapeHtml(item.name)}</span><span class="entry-detail">+${item.bonus} ${escapeHtml(slot.effect)} · ${unlocked ? `${formatNumber(tier.price)} gold` : `unlocks at level ${tier.unlockLevel}`} ${unlocked ? compare(item) : ''}</span></span>
+      ${unlocked ? `<button type="button" class="chip" data-action="buy-equipment" data-value="${item.key}" ${balance < tier.price ? 'aria-disabled="true"' : ''}>${balance >= tier.price ? 'Buy' : `${formatNumber(tier.price - balance)} to go`}</button>` : ''}
+    </div>`;
+  }).join('');
+  const earnable = ACHIEVEMENT_GEAR.filter(gear => gear.slot === slotKey && !ownedKeys.has(gear.key)).map(gear => `<div class="entry-row gear-row locked"><span class="entry-icon gear-icon">${buildGameSprite(gear.key, { fallback: '🏅', extraClass: 'sprite-locked' })}</span><span class="entry-text"><span class="entry-name">${escapeHtml(gear.name)}</span><span class="entry-detail">+${gear.bonus} · not sold: ${escapeHtml(gear.how)}</span></span></div>`).join('');
+  openSheet(`
+    <div class="sheet-form">
+      ${buildSheetHeader(`${slot.icon} ${slot.label}`)}
+      <div class="sheet-body">
+        <p class="hint" style="margin:0">Boosts ${escapeHtml(slot.effect)}. You have ${formatNumber(balance)} gold.</p>
+        ${ownedRows ? `<div class="field-label">Yours</div><div class="entry-list">${ownedRows}</div>` : ''}
+        ${shopRows ? `<div class="field-label">Shop</div><div class="entry-list">${shopRows}</div>` : ''}
+        ${earnable ? `<div class="field-label">Earn in real life</div><div class="entry-list">${earnable}</div>` : ''}
+        <p class="hint">Legendary gear comes only from the Level 25 capstone, and bosses in the dungeon drop gear for your tier.</p>
+      </div>
+      <div class="sheet-footer"><button type="button" class="primary-button" data-action="close-sheet">Done</button></div>
+    </div>`, () => sheet.style.setProperty('--sheet-accent', 'var(--game)'));
+}
+
+/* ---------- The dungeon: one autobattle run a day ---------- */
+
+/** The highest floor you may enter: your level (the tower after the capstone keeps going). */
+function getDungeonFloorLimit() {
+  const game = appData.settings.game;
+  return game.capstoneCompletedOn ? Math.max(DUNGEON_FLOORS, game.dungeon.highestFloor + 1) : Math.min(DUNGEON_FLOORS, game.level);
+}
+
+/** The typical stat for a floor's player: 0 on floor 1 (a starter floor anyone can clear), then about 9 on floor 2 rising to about 83 on floor 25. */
+function getTypicalStatForFloor(floor) {
+  return floor <= 1 ? 0 : Math.min(90, 3 + 3.2 * floor);
+}
+
+/** The typical player for a floor: stats that grow with the level, and that level's gear tier in every slot. Enemies are tuned against it. */
+function buildTypicalProfile(floor) {
+  const statValue = getTypicalStatForFloor(floor);
+  const stats = Object.fromEntries(GAME_STAT_KEYS.map(key => [key, { value: key === 'luck' ? 0 : statValue, isHidden: key === 'luck' }]));
+  const tier = [...EQUIPMENT_TIERS].reverse().find(item => item.unlockLevel <= Math.min(floor, 24)) || EQUIPMENT_TIERS[0];
+  const bonuses = { attack: 0, defence: 0, health: 0, speed: 0, healing: 0 };
+  if (floor > 1) for (const slot of EQUIPMENT_SLOTS) for (const [effectKey, scale] of Object.entries(slot.effects)) bonuses[effectKey] += tier.bonus * scale;
+  return computeCombatProfile({ stats, bonuses });
+}
+
+function getDungeonBoss(floor, dateKey) {
+  const monthlyEvent = MONTHLY_EVENTS[Number(dateKey.slice(5, 7))];
+  const eventBossKey = monthlyEvent ? DUNGEON_EVENT_BOSSES[monthlyEvent.key] : null;
+  return DUNGEON_BOSSES.find(boss => boss.key === eventBossKey) || DUNGEON_BOSSES[(floor - 1) % DUNGEON_BOSSES.length];
+}
+
+/** The enemies of a floor, scaled against the typical player for that floor (tower floors keep growing). */
+function buildFloorEnemies(floor, dateKey) {
+  const typical = buildTypicalProfile(floor);
+  const towerScale = floor > DUNGEON_FLOORS ? 1 + 0.06 * (floor - DUNGEON_FLOORS) : 1;
+  const damageAgainst = defence => Math.max(1, typical.attack - defence * 0.6);
+  const mobs = Array.from({ length: DUNGEON_MOBS_PER_FLOOR }, (unused, mobIndex) => {
+    const mob = DUNGEON_MOBS[(floor * 3 + mobIndex) % DUNGEON_MOBS.length];
+    const defence = DUNGEON_DIFFICULTY.mobDefenceShare * typical.attack * towerScale;
+    return { ...mob, isBoss: false, defence, health: Math.round(DUNGEON_DIFFICULTY.mobHits * damageAgainst(defence) * towerScale), attack: (typical.defence * 0.6 + DUNGEON_DIFFICULTY.mobDamageShare * typical.health) * towerScale, speed: typical.speed * 0.9, healing: 0, criticalChance: 0.05 };
+  });
+  const boss = getDungeonBoss(floor, dateKey);
+  const bossDefence = boss.defence * DUNGEON_DIFFICULTY.bossDefenceScale * typical.attack * towerScale;
+  const bossEnemy = {
+    name: boss.name, icon: boss.icon, isBoss: true, bossKey: boss.key, defence: bossDefence,
+    health: Math.round(boss.health * DUNGEON_DIFFICULTY.bossHealthScale * damageAgainst(bossDefence) * towerScale),
+    attack: (typical.defence * 0.6 + boss.attack * DUNGEON_DIFFICULTY.bossDamageScale * typical.health) * towerScale,
+    speed: typical.speed * (boss.speedScale || 1), comboEvery: boss.comboEvery || 4, healing: 0,
+    criticalChance: boss.criticalChance || 0.05, poison: boss.poison ? boss.poison * typical.health * towerScale : 0, survivalRounds: boss.survivalRounds || null
+  };
+  return { mobs, boss: bossEnemy };
+}
+
+/**
+ * One fight, seeded so it replays the same way. The faster side acts first and gets an extra hit every few turns if faster;
+ * damage = max(1, attack − 0.6 × defence), × 1.5 on a critical hit, with some random spread (DUNGEON_DIFFICULTY.variance). Both sides heal their healing each round; poison
+ * can't be blocked. A potion heals 40% once when you drop under a third. The Marathon Wraith gives up after its rounds.
+ */
+function simulateFight(player, enemy, random, state) {
+  const log = [];
+  let playerHealth = state.health;
+  let enemyHealth = enemy.health;
+  const hit = (attacker, defender) => {
+    const isCritical = random() < attacker.criticalChance;
+    const damage = Math.max(1, attacker.attack - defender.defence * 0.6) * (isCritical ? 1.5 : 1) * (1 - DUNGEON_DIFFICULTY.variance + 2 * DUNGEON_DIFFICULTY.variance * random());
+    return { damage: Math.round(damage), isCritical };
+  };
+  const playerFirst = player.speed >= enemy.speed;
+  for (let round = 1; round <= DUNGEON_MAXIMUM_ROUNDS; round += 1) {
+    const order = playerFirst ? ['player', 'enemy'] : ['enemy', 'player'];
+    for (const side of order) {
+      if (playerHealth <= 0 || enemyHealth <= 0) break;
+      const isFaster = side === 'player' ? player.speed > enemy.speed : enemy.speed > player.speed;
+      const hits = isFaster && round % (side === 'player' ? 4 : enemy.comboEvery) === 0 ? 2 : 1;
+      for (let hitIndex = 0; hitIndex < hits; hitIndex += 1) {
+        if (side === 'player') {
+          const { damage, isCritical } = hit(player, enemy);
+          enemyHealth -= damage;
+          if (round <= 3 || isCritical || enemyHealth <= 0) log.push(`You hit ${enemy.name} for ${damage}${isCritical ? ' (critical!)' : ''}${hitIndex ? ' (combo)' : ''}.`);
+        } else {
+          const { damage, isCritical } = hit(enemy, player);
+          playerHealth -= damage;
+          if (round <= 3 || isCritical || playerHealth <= 0) log.push(`${enemy.name} hits you for ${damage}${isCritical ? ' (critical!)' : ''}${hitIndex ? ' (combo)' : ''}.`);
+        }
+      }
+    }
+    if (enemyHealth <= 0) return { won: true, rounds: round, health: Math.max(1, playerHealth), log: [...log, `${enemy.icon} ${enemy.name} is defeated in ${round} rounds.`] };
+    if (enemy.poison) playerHealth -= enemy.poison;
+    if (playerHealth > 0 && playerHealth < player.health / 3 && state.potions > 0) {
+      state.potions -= 1;
+      state.potionsUsed += 1;
+      playerHealth = Math.min(player.health, playerHealth + 0.4 * player.health);
+      log.push('🧪 You drink a potion.');
+    }
+    if (playerHealth <= 0) {
+      if (enemy.isBoss && state.revives > 0) {
+        state.revives -= 1;
+        state.revivesUsed += 1;
+        playerHealth = player.health / 2;
+        log.push('🪶 The revive feather brings you back!');
+      } else {
+        return { won: false, rounds: round, health: 0, enemyHealthLeft: Math.max(0, enemyHealth), log: [...log, `You fall to ${enemy.name} in round ${round}.`] };
+      }
+    }
+    playerHealth = Math.min(player.health, playerHealth + player.healing);
+    if (enemy.survivalRounds && round >= enemy.survivalRounds) return { won: true, rounds: round, health: Math.max(1, playerHealth), log: [...log, `${enemy.icon} ${enemy.name} runs out of breath after ${round} rounds. You outlasted it!`] };
+  }
+  return { won: false, rounds: DUNGEON_MAXIMUM_ROUNDS, health: Math.max(0, playerHealth), enemyHealthLeft: enemyHealth, log: [...log, `${enemy.name} outlasts you.`] };
+}
+
+/** One floor: 3 monsters and the boss, health carrying over (with 25% back after each win). */
+function simulateFloor(player, floor, dateKey, state) {
+  const { mobs, boss } = buildFloorEnemies(floor, dateKey);
+  const random = createSeededRandom(`${formatDailySeed(dateKey)}|dungeon|${floor}`);
+  const log = [`— Floor ${floor} —`];
+  for (const enemy of [...mobs, boss]) {
+    const result = simulateFight(player, enemy, random, state);
+    log.push(...result.log);
+    if (!result.won) return { cleared: false, lostTo: enemy, log, enemyHealthLeft: result.enemyHealthLeft };
+    state.health = Math.min(player.health, result.health + DUNGEON_HEAL_BETWEEN_FIGHTS * player.health);
+  }
+  return { cleared: true, boss, log };
+}
+
+/** A whole run: floor after floor from where you are up to your limit, until a loss. Nothing is saved here. */
+function simulateDungeonRun({ player, startFloor, floorLimit, dateKey, potions = 0, revives = 0 }) {
+  const state = { health: player.health, potions, revives, potionsUsed: 0, revivesUsed: 0 };
+  const floors = [];
+  let floor = startFloor;
+  for (; floor <= floorLimit; floor += 1) {
+    const result = simulateFloor(player, floor, dateKey, state);
+    floors.push({ floor, ...result });
+    if (!result.cleared) break;
+  }
+  const clearedFloors = floors.filter(item => item.cleared).map(item => item.floor);
+  return { floors, clearedFloors, lastFloor: floors.length ? floors[floors.length - 1].floor : startFloor, lost: floors.length > 0 && !floors[floors.length - 1].cleared, state };
+}
+
+/** Gold for a day's run: 5 plus 2 per floor reached, up to 50, if you won at least one fight. */
+function computeDungeonRunGold(run) {
+  const wonAnything = run.clearedFloors.length > 0 || run.floors.some(item => item.log.some(line => line.includes('is defeated')));
+  return wonAnything ? Math.min(DUNGEON_RUN_GOLD_LARGEST, 5 + 2 * run.lastFloor) : 0;
+}
+
+/** The loss coach: the smallest rise in the boss's key number that would have won the same (seeded) fight. */
+function findWinningNumber(player, floor, dateKey, needKey) {
+  const fightOnly = profile => simulateFloor(profile, floor, dateKey, { health: profile.health, potions: 0, revives: 0, potionsUsed: 0, revivesUsed: 0 }).cleared;
+  const base = player[needKey];
+  for (let step = 1; step <= 60; step += 1) {
+    const raised = needKey === 'healing' ? roundTo(base + step * 0.5, 1) : Math.round(base * (1 + step * 0.03)) + step;
+    if (fightOnly({ ...player, [needKey]: raised })) return raised;
+  }
+  return null;
+}
+
+function buildLossAdvice(player, floor, dateKey, lostTo) {
+  const game = appData.settings.game;
+  const boss = lostTo.isBoss ? DUNGEON_BOSSES.find(item => item.key === lostTo.bossKey) : null;
+  const needKey = boss ? boss.needKey : 'attack';
+  const needLabel = boss ? boss.needLabel : 'Attack';
+  const habit = boss ? boss.habit : 'a little more of every habit this week';
+  const needed = findWinningNumber(player, floor, dateKey, needKey);
+  const slotKey = boss ? boss.slot : 'weapon';
+  const equipped = game.equipped[slotKey] ? describeEquipment(game.equipped[slotKey]) : null;
+  const ownedKeys = new Set(listOwnedEquipment().map(item => item.key));
+  const nextItem = EQUIPMENT_TIERS.filter(tier => tier.price && isTierUnlocked(tier)).map(tier => describeEquipment(`${slotKey}-${tier.key}`))
+    .find(item => !ownedKeys.has(item.key) && item.bonus > (equipped ? equipped.bonus : 0));
+  const goldShort = nextItem ? Math.max(0, nextItem.tier.price - computeCoinBalance().balance) : null;
+  const have = needKey === 'healing' ? formatNumber(player[needKey], 1) : formatNumber(player[needKey]);
+  return {
+    needKey, needLabel, needed, have,
+    text: `${lostTo.name}: ${needed !== null ? `you need ${needLabel} ${needKey === 'healing' ? formatNumber(needed, 1) : formatNumber(needed)} (you have ${have})` : `you need more ${needLabel} (you have ${have})`}. Your route: ${habit}${nextItem ? `, or the ${nextItem.name} (${goldShort > 0 ? `${formatNumber(goldShort)} more gold` : 'you can buy it now'})` : ''}.`
+  };
+}
+
+/** Today's run: once a day. Saves the result, pays the gold once, records cleared floors and boss drops. */
+function startDungeonRun({ useElixir = false } = {}) {
+  const game = appData.settings.game;
+  const todayKey = getTodayKey();
+  if (!game.startedOn || game.injuryMode || isJourneyPausedNow()) { showToast('The dungeon is paused while your journey is paused'); return null; }
+  if (game.dungeon.runsByDate[todayKey]) { showToast('One run a day: come back tomorrow'); return null; }
+  if (useElixir && game.consumables.elixir < 1) useElixir = false;
+  const player = computeCombatProfile({ statMultiplier: useElixir ? 1.05 : 1 });
+  const floorLimit = getDungeonFloorLimit();
+  const startFloor = Math.min(game.dungeon.highestFloor + 1, floorLimit);
+  const run = simulateDungeonRun({ player, startFloor, floorLimit, dateKey: todayKey, potions: game.consumables.potion, revives: game.consumables.revive });
+  const gold = computeDungeonRunGold(run);
+  const drops = [];
+  for (const floor of run.clearedFloors) {
+    if (floor > game.dungeon.highestFloor) {
+      game.dungeon.highestFloor = floor;
+      game.dungeon.bossWins = [...game.dungeon.bossWins, { floor, date: todayKey }];
+      const drop = pickBossDrop(floor, todayKey);
+      if (drop) { game.inventory = [...game.inventory, { id: createId(), itemKey: drop.key, acquiredOn: todayKey, source: 'drop' }]; drops.push(drop); }
+    }
+  }
+  game.consumables = { potion: run.state.potions, elixir: game.consumables.elixir - (useElixir ? 1 : 0), revive: run.state.revives };
+  const lostFloor = run.lost ? run.floors[run.floors.length - 1] : null;
+  const advice = lostFloor ? buildLossAdvice(player, lostFloor.floor, todayKey, lostFloor.lostTo) : null;
+  const log = run.floors.flatMap(floor => floor.log).slice(-36);
+  game.dungeon.runsByDate = { ...game.dungeon.runsByDate, [todayKey]: { startFloor, floorReached: run.lastFloor, gold, won: !run.lost, log, drops: drops.map(item => item.key), advice: advice ? advice.text : '', potionsUsed: run.state.potionsUsed, revivesUsed: run.state.revivesUsed } };
+  if (gold > 0) awardBonusCoins(`dungeon-${todayKey}`, todayKey, gold, `Dungeon run (floor ${run.lastFloor})`);
+  saveData();
+  renderActiveView();
+  openDungeonResultSheet(todayKey);
+  return run;
+}
+
+/** A boss always drops gear for your tier: a slot you don't own yet at that tier (the same floor gives the same drop). */
+function pickBossDrop(floor, dateKey) {
+  const tier = [...EQUIPMENT_TIERS].reverse().find(item => item.price && item.unlockLevel <= floor) || EQUIPMENT_TIERS[0];
+  const ownedKeys = new Set(listOwnedEquipment().map(item => item.key));
+  const candidates = EQUIPMENT_SLOTS.map(slot => describeEquipment(`${slot.key}-${tier.key}`)).filter(item => !ownedKeys.has(item.key));
+  if (!candidates.length) return null;
+  const random = createSeededRandom(`${formatDailySeed(dateKey)}|drop|${floor}`);
+  return candidates[Math.floor(random() * candidates.length)];
+}
+
+function buildDungeonHtml() {
+  const game = appData.settings.game;
+  const todayKey = getTodayKey();
+  const todayRun = game.dungeon.runsByDate[todayKey];
+  const floorLimit = getDungeonFloorLimit();
+  const nextFloor = Math.min(game.dungeon.highestFloor + 1, floorLimit);
+  const boss = getDungeonBoss(nextFloor, todayKey);
+  const isPaused = game.injuryMode || isJourneyPausedNow();
+  const floorStrip = Array.from({ length: Math.min(DUNGEON_FLOORS, Math.max(floorLimit, game.dungeon.highestFloor)) }, (unused, floorIndex) => {
+    const floor = floorIndex + 1;
+    const state = floor <= game.dungeon.highestFloor ? 'cleared' : floor <= floorLimit ? 'open' : 'locked';
+    return `<span class="floor-dot ${state}" title="Floor ${floor}: ${state}">${state === 'cleared' ? '✓' : floor}</span>`;
+  }).join('');
+  return `<section class="game-panel" data-dungeon><h2 class="panel-strip">Dungeon</h2><div class="game-panel-body">
+    <p class="hint" style="margin:0 0 6px">Floors cleared: <strong>${formatNumber(game.dungeon.highestFloor)}</strong> of ${game.capstoneCompletedOn ? 'the endless tower' : DUNGEON_FLOORS} · open up to floor ${formatNumber(floorLimit)} (your level)</p>
+    <div class="floor-strip">${floorStrip}</div>
+    ${todayRun
+      ? `<p style="margin:8px 0 4px">${todayRun.won ? '🏆' : '💤'} Today's run: ${todayRun.won ? `cleared up to floor ${todayRun.floorReached}` : `reached floor ${todayRun.floorReached}`} · +${formatNumber(todayRun.gold)} gold</p>
+         <button type="button" class="secondary-button" data-action="open-dungeon-result" data-value="${todayKey}">See the fight</button>
+         <p class="hint" style="margin-top:6px">One run a day: the next one opens tomorrow.</p>`
+      : isPaused ? '<p class="hint" style="margin-top:8px">Paused while your journey is paused (injury mode or Game mode off). Nothing is lost.</p>'
+      : `<div class="next-boss">${buildGameSprite(`boss-${boss.key}`, { extraClass: 'boss-portrait' })}<p style="margin:8px 0 4px">Next: floor ${nextFloor}, guarded by ${boss.icon} <strong>${escapeHtml(boss.name)}</strong> (needs ${escapeHtml(boss.needLabel)})</p></div>
+         <div class="button-grid"><button type="button" class="primary-button" data-action="start-dungeon-run">⚔️ Today's run</button>${game.consumables.elixir > 0 ? '<button type="button" class="secondary-button" data-action="start-dungeon-run-elixir">⚗️ Run with an elixir</button>' : ''}</div>
+         <p class="hint" style="margin-top:6px">An autobattle with your stats and gear, the same fight all day. Win gold once a day (up to ${DUNGEON_RUN_GOLD_LARGEST}), and bosses drop gear. Losing costs nothing.</p>`}
+  </div></section>`;
+}
+
+function openDungeonResultSheet(dateKey) {
+  const run = appData.settings.game.dungeon.runsByDate[dateKey];
+  if (!run) return;
+  const dropNames = (run.drops || []).map(itemKey => describeEquipment(itemKey)).filter(Boolean).map(item => item.name);
+  const lastFloor = run.floorReached ? buildFloorEnemies(run.floorReached, dateKey) : null;
+  const lineup = lastFloor && gameArtStatus === 'ready'
+    ? `<div class="floor-lineup" aria-label="Floor ${run.floorReached}: ${escapeHtml(joinWithAnd([...lastFloor.mobs.map(mob => mob.name), lastFloor.boss.name]))}">${lastFloor.mobs.map(mob => buildGameSprite(`mob-${mob.key}`, { extraClass: 'lineup-mob' })).join('')}${buildGameSprite(`boss-${lastFloor.boss.bossKey}`, { extraClass: 'lineup-boss' })}</div>`
+    : '';
+  openSheet(`
+    <div class="sheet-form">
+      ${buildSheetHeader(run.won ? '🏆 Run complete' : '💤 Run over')}
+      <div class="sheet-body">
+        ${lineup}
+        <p style="margin:0"><strong>${run.won ? `Cleared to floor ${run.floorReached}` : `Fell on floor ${run.floorReached}`}</strong> · +${formatNumber(run.gold)} gold${run.potionsUsed ? ` · ${run.potionsUsed} potion${run.potionsUsed === 1 ? '' : 's'} used` : ''}${run.revivesUsed ? ' · revive used' : ''}</p>
+        ${dropNames.length ? `<p class="income-text" style="margin:0">Boss drop: ${escapeHtml(joinWithAnd(dropNames))}!</p>` : ''}
+        ${run.advice ? `<div class="loss-coach"><strong>Next step</strong><p style="margin:4px 0 0">${escapeHtml(run.advice)}</p></div>` : ''}
+        <ol class="fight-log">${(run.log || []).map((line, lineIndex) => `<li style="--order:${lineIndex}">${escapeHtml(line)}</li>`).join('')}</ol>
+        <p class="hint">Losing never costs gold, gear, stats or levels. Your real-life habits are what make the next run go further.</p>
+      </div>
+      <div class="sheet-footer"><button type="button" class="primary-button" data-action="close-sheet">Done</button></div>
+    </div>`, () => sheet.style.setProperty('--sheet-accent', 'var(--game)'));
 }
 
 function buildInventoryHtml() {
@@ -11892,29 +12765,14 @@ function buildInventoryHtml() {
   const todayKey = getTodayKey();
   const week = summarizeCoinsSince(addDays(todayKey, -7));
   const month = summarizeCoinsSince(addDays(todayKey, -30));
-  const treats = getTreats();
   const recentRedemptions = [...game.coins.redemptions].reverse().slice(0, 5);
   return `
     <section class="game-panel" data-inventory><h2 class="panel-strip">Inventory</h2><div class="game-panel-body">
-      <div class="coin-balance"><span class="coin-icon">${buildItemArt('chest', { extraClass: 'item-float' })}${buildItemArt('coin')}</span><span><strong data-coin-balance>${formatNumber(balance)}</strong> coins</span></div>
-      <p class="hint" style="margin:4px 0 8px">Earned ${formatNumber(week.total)} in the last 7 days and ${formatNumber(month.total)} in the last 30.${game.startedOn ? ' Today counts once it is over.' : ' Coins start with your journey.'}</p>
+      <div class="coin-balance"><span class="coin-icon">${buildItemArt('chest', { extraClass: 'item-float' })}${buildItemArt('coin')}</span><span><strong data-coin-balance>${formatNumber(balance)}</strong> gold</span></div>
+      <p class="hint" style="margin:4px 0 8px">Earned ${formatNumber(week.total)} in the last 7 days and ${formatNumber(month.total)} in the last 30.${game.startedOn ? ' Today counts once it is over.' : ' Gold starts with your journey.'}</p>
       ${month.sources.length ? `<div class="coin-sources">${month.sources.map(item => `<span class="status-chip">${escapeHtml(item.source)} ${formatNumber(item.coins)}</span>`).join('')}</div>` : ''}
-      <div class="field-label" style="margin-top:12px">Treat shop</div>
-      <div class="entry-list">${[...treats].sort((first, second) => Number(Boolean(second.isMonthly)) - Number(Boolean(first.isMonthly))).map(treat => {
-        const monthlyRedemption = findMonthlyRedemption(treat);
-        const redeemButton = monthlyRedemption
-          ? `<span class="chip" aria-disabled="true">✓ ${escapeHtml(formatShortDate(monthlyRedemption.date))}</span>`
-          : `<button type="button" class="chip" data-action="open-redeem" data-value="${treat.id}" ${balance < treat.price ? 'aria-disabled="true"' : ''}>${balance >= treat.price ? 'Redeem' : `${formatNumber(treat.price - balance)} to go`}</button>`;
-        return `
-        <div class="entry-row treat-row ${treat.isMonthly ? 'monthly-treat' : ''}">
-          <span class="entry-icon">${escapeHtml(treat.icon)}</span>
-          <span class="entry-text"><span class="entry-name">${escapeHtml(treat.name)}${treat.isMonthly ? ' <span class="badge">monthly</span>' : ''}</span><span class="entry-detail">${formatNumber(treat.price)} coins${treat.calories !== null ? ` · ${formatNumber(treat.calories)} kcal` : ''}${treat.realCost ? ` · ${escapeHtml(appData.settings.currencySymbol)}${formatNumber(treat.realCost, 2)}` : ''}${monthlyRedemption ? ' · enjoyed this month, back on the 1st' : treat.isMonthly ? ` · save up: ${formatNumber(Math.min(balance, treat.price))} of ${formatNumber(treat.price)}` : ''}</span></span>
-          ${redeemButton}
-          <button type="button" class="icon-button small" data-action="edit-treat" data-value="${treat.id}" aria-label="Edit ${escapeHtml(treat.name)}">✏️</button>
-        </div>`;
-      }).join('')}</div>
-      <div class="button-grid" style="margin-top:8px"><button type="button" class="secondary-button" data-action="new-treat">+ Add a treat</button><button type="button" class="secondary-button" data-action="open-coin-rules">Coin rules</button></div>
-      ${recentRedemptions.length ? `<div class="field-label" style="margin-top:12px">Recent treats</div><div class="entry-list">${recentRedemptions.map(redemption => `<div class="entry-row"><span class="entry-icon">${escapeHtml(redemption.icon)}</span><span class="entry-text"><span class="entry-name">${escapeHtml(redemption.name)}</span><span class="entry-detail">${escapeHtml(formatMediumDate(redemption.date))} · −${formatNumber(redemption.price)} coins</span></span><button type="button" class="chip" data-action="undo-redemption" data-value="${redemption.id}">Undo</button></div>`).join('')}</div>` : ''}
+      <div class="button-grid" style="margin-top:8px"><button type="button" class="secondary-button" data-action="open-coin-rules">Gold rules</button></div>
+      ${recentRedemptions.length ? `<div class="field-label" style="margin-top:12px">Recent spending</div><div class="entry-list">${recentRedemptions.map(redemption => `<div class="entry-row"><span class="entry-icon">${escapeHtml(redemption.icon)}</span><span class="entry-text"><span class="entry-name">${escapeHtml(redemption.name)}</span><span class="entry-detail">${escapeHtml(formatMediumDate(redemption.date))} · −${formatNumber(redemption.price)} gold</span></span><button type="button" class="chip" data-action="undo-redemption" data-value="${redemption.id}">Undo</button></div>`).join('')}</div>` : ''}
     </div></section>`;
 }
 
@@ -11980,7 +12838,7 @@ function collectFunctionalTestResults() {
   return results.sort((first, second) => (first.date < second.date ? -1 : first.date > second.date ? 1 : 0));
 }
 
-/** Awards medals for every tier your tests reached: cardio (FRIEND) and, from 65, chair stand and 6-minute walk. Permanent; one-time coin bonus each. */
+/** Awards medals for every tier your tests reached: cardio (FRIEND) and, from 65, chair stand and 6-minute walk. Permanent; one-time gold bonus each. */
 function refreshMedals() {
   const game = appData.settings.game;
   if (!game.enabled) return [];
@@ -12514,10 +13372,6 @@ function describeRarity(density) {
   return density >= 0.9 ? { key: 'epic', label: 'Epic' } : density >= 0.82 ? { key: 'rare', label: 'Rare' } : { key: 'common', label: 'Common' };
 }
 
-/** Wildcard price: rises with calories, falls with nutrient density (e.g. a soft-serve cone ≈ 25 coins). */
-function priceWildcard(nutrients, density) {
-  return Math.max(5, Math.round(nutrients[MEAL_NUTRIENT_INDEX.calories] * 0.08 + 10 * (1 - density)));
-}
 
 
 function getRedrawPrice(dateKey = getTodayKey()) {
@@ -12553,10 +13407,6 @@ function isWildcardAllowed(wildcard, goals) {
   return !(appData.settings.healthProfile.dietRestrictions.includes('lowSodium') && sodium > goals.sodium / 2);
 }
 
-function getWildcardPrice(wildcard, goals) {
-  const nutrients = wildcard.nutrients.map(amount => (amount * wildcard.grams) / 100);
-  return priceWildcard(nutrients, computeNutrientDensity(nutrients, goals));
-}
 
 /**
  * How healthy one usual portion of an ingredient is: how much of the day's fibre, vitamins and minerals it gives (each capped at
@@ -12570,7 +13420,7 @@ function scoreIngredientHealth(ingredient, goals) {
 }
 
 let ingredientRewardCache = { key: '', rewards: null };
-/** Coins for a healthy pick: in each round, the healthiest third of the ingredients earn 2 coins, the middle third 1, the rest 0. */
+/** Points for a healthy pick: in each round, the healthiest third of the ingredients score 2, the middle third 1, the rest 0 (see getHealthyMealGold). */
 function getIngredientReward(ingredient, goals) {
   const cacheKey = JSON.stringify(goals);
   if (ingredientRewardCache.key !== cacheKey) {
@@ -12608,7 +13458,7 @@ function isDraftBuildComplete(build) {
   return choices.some(choice => choice.role === 'fastFood') || choices.length >= DRAFT_ROUNDS.length;
 }
 
-/** The cards for the current round: three healthy ingredients (with their coins) and, if one fits, a junk card that costs coins. */
+/** The cards for the current round: three healthy ingredients (with their points) and, if one fits, a free junk card that scores nothing. */
 function dealDraftRound(build = getActiveDraftBuild(), goals = getDailyNutrientGoals()) {
   const round = DRAFT_ROUNDS[build.choices.length];
   if (!round) return null;
@@ -12630,12 +13480,12 @@ function dealDraftRound(build = getActiveDraftBuild(), goals = getDailyNutrientG
     const allowed = keys.map(key => MEAL_WILDCARDS_BY_KEY.get(key)).filter(wildcard => wildcard && isWildcardAllowed(wildcard, goals));
     if (!allowed.length) return null;
     const wildcard = allowed[Math.floor(random() * allowed.length)];
-    return { kind: 'wildcard', key: wildcard.key, wildcard, price: getWildcardPrice(wildcard, goals) };
+    return { kind: 'wildcard', key: wildcard.key, wildcard };
   };
   return { round, roundIndex: build.choices.length, style, cards, junk: pickWildcard(DRAFT_ROUND_WILDCARD_KEYS[round.role]), fastFood: build.choices.length === 0 ? pickWildcard(DRAFT_FAST_FOOD_KEYS) : null };
 }
 
-/** The finished meal for a complete build, with its coins (healthy picks) and price (junk picks). */
+/** The finished meal for a complete build, with its points (healthy picks score 0–2 each; junk scores 0) and the gold they will earn. */
 function buildDraftMealFromChoices(build = getActiveDraftBuild(), goals = getDailyNutrientGoals()) {
   if (!isDraftBuildComplete(build)) return null;
   const choices = resolveDraftChoices(build);
@@ -12646,21 +13496,14 @@ function buildDraftMealFromChoices(build = getActiveDraftBuild(), goals = getDai
   const meal = isFastFood
     ? { kind: 'meal', style, methodKey, name: wildcards[0].name, parts: [{ ingredient: { key: wildcards[0].key, name: wildcards[0].name.toLowerCase(), role: 'wildcard', traits: ['unknown'], nutrients: wildcards[0].nutrients }, grams: wildcards[0].grams }], nutrients: wildcards[0].nutrients.map(amount => (amount * wildcards[0].grams) / 100) }
     : assembleDraftMeal({ style, methodKey, protein: healthy('protein'), vegetables: healthy('vegetable') ? [healthy('vegetable')] : [], carb: healthy('carb'), sauce: healthy('sauce'), wildcards }, getDraftMealTargets(build.date));
-  const reward = choices.filter(choice => choice.kind === 'ingredient').reduce((total, choice) => total + getIngredientReward(choice.item, goals), 0);
-  const price = wildcards.reduce((total, wildcard) => total + getWildcardPrice(wildcard, goals), 0);
+  const mealPoints = choices.filter(choice => choice.kind === 'ingredient').reduce((total, choice) => total + getIngredientReward(choice.item, goals), 0);
   const density = computeNutrientDensity(meal.nutrients, goals);
   const gaps = findNutrientGaps(build.date);
-  // judgeDraftMeal only gives the notes (salty, saturated fat) here: the price comes from the junk picks.
+  // judgeDraftMeal only gives the notes (salty, saturated fat): meals never cost gold.
   const { reasons } = judgeDraftMeal(meal.nutrients, goals);
-  return { ...meal, isFastFood, reward, price, reasons, density, rarity: describeRarity(density), coversGaps: gaps.filter(key => meal.nutrients[MEAL_NUTRIENT_INDEX[key]] >= goals[key] * 0.3) };
+  return { ...meal, isFastFood, mealPoints, gold: getHealthyMealGold(mealPoints), reasons, density, rarity: describeRarity(density), coversGaps: gaps.filter(key => meal.nutrients[MEAL_NUTRIENT_INDEX[key]] >= goals[key] * 0.3) };
 }
 
-/** Coins the draft can still pay today (healthy picks pay for breakfast, lunch and dinner, up to the daily draft limit). */
-function getDraftCoinsLeftToday(dateKey = getTodayKey()) {
-  const game = appData.settings.game;
-  const earned = game.coins.bonusAwards.filter(award => award.id.startsWith('draft-') && award.date === dateKey).reduce((total, award) => total + award.coins, 0);
-  return Math.max(0, game.coinRules.draftDailyCap - earned);
-}
 
 function saveDraftBuild(build) {
   appData.settings.game.draft.build = build;
@@ -12674,15 +13517,12 @@ function chooseDraftCard(cardValue) {
   const deal = dealDraftRound(build);
   if (!deal) return;
   const [kind, key] = cardValue.split(':');
-  const goals = getDailyNutrientGoals();
   if (kind === 'ingredient' && deal.cards.some(card => card.key === key)) {
     saveDraftBuild({ ...build, choices: [...build.choices, { role: deal.round.role, kind: 'ingredient', key }] });
     return;
   }
   const wildcardCard = kind === 'fastFood' ? deal.fastFood : kind === 'wildcard' ? deal.junk : null;
   if (!wildcardCard || wildcardCard.key !== key) return;
-  const priceSoFar = resolveDraftChoices(build).filter(choice => choice.kind === 'wildcard').reduce((total, choice) => total + getWildcardPrice(choice.item, goals), 0);
-  if (priceSoFar + wildcardCard.price > computeCoinBalance().balance) { showToast(`${formatNumber(priceSoFar + wildcardCard.price - computeCoinBalance().balance)} more coins needed`); return; }
   saveDraftBuild({ ...build, choices: [...build.choices, { role: kind === 'fastFood' ? 'fastFood' : deal.round.role, kind: 'wildcard', key }] });
 }
 
@@ -12702,20 +13542,20 @@ function restartDraftBuild() {
   saveDraftBuild({ ...build, restarts: build.restarts + 1, redraws: 0, choices: [] });
 }
 
-/** A redraw deals new cards for the current round; it costs coins (5, 10, 15 … up to 25 a day). */
+/** A redraw deals new cards for the current round; it costs gold (5, 10, 15 … up to 25 a day). */
 function redrawDraftRound() {
   const game = appData.settings.game;
   const todayKey = getTodayKey();
   const price = getRedrawPrice(todayKey);
-  if (computeCoinBalance().balance < price) { showToast(`A redraw costs ${price} coins`); return; }
+  if (computeCoinBalance().balance < price) { showToast(`A redraw costs ${price} gold`); return; }
   game.draft.redrawCountByDate = { ...game.draft.redrawCountByDate, [todayKey]: (game.draft.redrawCountByDate[todayKey] || 0) + 1 };
   game.coins.redemptions = [...game.coins.redemptions, { id: createId(), date: todayKey, name: 'Redraw', icon: '🔄', price, kind: 'other', linkedFoodId: null, linkedMoneyId: null, treatId: null }];
   const build = getActiveDraftBuild();
   saveDraftBuild({ ...build, redraws: build.redraws + 1 });
-  showToast(`New cards dealt · −${price} coins`);
+  showToast(`New cards dealt · −${price} gold`);
 }
 
-/** "Eat this": logs the built meal for this meal time, pays its healthy-pick coins and charges its junk picks. One per meal time. */
+/** "Eat this": logs the built meal for this meal time and stores its points; its gold is added once the day is over. One per meal time. */
 function eatDraftMeal() {
   const game = appData.settings.game;
   const build = getActiveDraftBuild();
@@ -12724,34 +13564,24 @@ function eatDraftMeal() {
   const todayKey = getTodayKey();
   const slot = build.slot;
   if (slot !== 'Snack' && game.draft.picks.some(pick => pick.date === todayKey && pick.slot === slot)) { showToast(`You already had ${slot.toLowerCase()} from the draft`); return; }
-  if (meal.price > computeCoinBalance().balance) { showToast(`${formatNumber(meal.price - computeCoinBalance().balance)} more coins needed`); return; }
   const entryId = createId();
   appData.food.push({ id: entryId, date: todayKey, createdAt: new Date().toISOString(), name: meal.name.slice(0, 80), calories: Math.round(meal.nutrients[MEAL_NUTRIENT_INDEX.calories]), protein: roundTo(meal.nutrients[MEAL_NUTRIENT_INDEX.protein], 1), meal: slot, servings: 1, savedFoodId: null, usdaFdcId: null, databaseFoodKey: null, portionLabel: meal.isFastFood ? MEAL_WILDCARDS_BY_KEY.get(meal.parts[0].ingredient.key).portionLabel.slice(0, 60) : 'Draft meal', portionGrams: null });
-  const pick = { id: createId(), date: todayKey, slot, entryId, mealName: meal.name, isWildcard: meal.isFastFood, nutrients: meal.nutrients.map(amount => roundTo(amount, 3)) };
+  const pick = { id: createId(), date: todayKey, slot, entryId, mealName: meal.name, isWildcard: meal.isFastFood, mealPoints: meal.mealPoints, nutrients: meal.nutrients.map(amount => roundTo(amount, 3)) };
   game.draft.picks = [...game.draft.picks, pick];
-  let redemptionId = null;
-  if (meal.price > 0) {
-    redemptionId = createId();
-    game.coins.redemptions = [...game.coins.redemptions, { id: redemptionId, date: todayKey, name: meal.name.slice(0, 40), icon: '🍽️', price: meal.price, kind: 'food', linkedFoodId: entryId, linkedMoneyId: null, treatId: null }];
-  }
-  const coins = slot === 'Snack' ? 0 : Math.min(meal.reward, getDraftCoinsLeftToday(todayKey));
-  if (coins > 0) awardBonusCoins(`draft-${pick.id}`, todayKey, coins, `Healthy picks: ${meal.name.slice(0, 60)}`);
   game.draft.build = null;
   saveData();
   closeSheet();
   renderActiveView();
-  const coinText = [coins ? `+${coins} coins` : '', meal.price ? `−${meal.price} coins` : ''].filter(Boolean).join(' · ');
-  showToast(`Logged for ${slot.toLowerCase()}: ${formatNumber(meal.nutrients[MEAL_NUTRIENT_INDEX.calories])} kcal${coinText ? ` · ${coinText}` : ''}`, { label: 'Undo', onClick: () => undoDraftPick(pick.id, redemptionId) });
+  const goldText = slot !== 'Snack' && meal.gold ? ` · +${meal.gold} gold tomorrow` : '';
+  showToast(`Logged for ${slot.toLowerCase()}: ${formatNumber(meal.nutrients[MEAL_NUTRIENT_INDEX.calories])} kcal${goldText}`, { label: 'Undo', onClick: () => undoDraftPick(pick.id) });
 }
 
-function undoDraftPick(pickId, redemptionId) {
+function undoDraftPick(pickId) {
   const game = appData.settings.game;
   const pick = game.draft.picks.find(item => item.id === pickId);
   if (!pick) return;
   game.draft.picks = game.draft.picks.filter(item => item.id !== pickId);
   appData.food = appData.food.filter(entry => entry.id !== pick.entryId);
-  if (redemptionId) game.coins.redemptions = game.coins.redemptions.filter(item => item.id !== redemptionId);
-  game.coins.bonusAwards = game.coins.bonusAwards.filter(award => award.id !== `draft-${pickId}`);
   saveData();
   renderActiveView();
   showToast('Meal undone');
@@ -12769,7 +13599,7 @@ function buildDraftHtml() {
   const slot = build.slot;
   const balance = computeCoinBalance().balance;
   const eatenPick = slot !== 'Snack' ? game.draft.picks.find(pick => pick.date === todayKey && pick.slot === slot) : null;
-  const lead = `<p class="hint cabinet-lead" style="margin:0 0 8px">${buildItemArt('bowl', { extraClass: 'item-float' })}<span>Build your ${escapeHtml(slot.toLowerCase())} one pick at a time. Healthier ingredients earn coins (breakfast, lunch and dinner, up to ${formatNumber(game.coinRules.draftDailyCap)} a day); junk cards cost coins, like the treat shop.</span></p>`;
+  const lead = `<p class="hint cabinet-lead" style="margin:0 0 8px">${buildItemArt('bowl', { extraClass: 'item-float' })}<span>Build your ${escapeHtml(slot.toLowerCase())} one pick at a time. Healthier picks make a healthier meal: breakfast, lunch and dinner earn ${formatNumber(game.coinRules.healthyMealLower)}–${formatNumber(game.coinRules.healthyMealTop)} gold once the day is over (on days you eat enough). Junk is free but earns nothing.</span></p>`;
   const footer = `<p class="hint" style="margin-top:8px">Nutrition from USDA FoodData Central survey foods; amounts are estimates ${cite('usdaFndds')}. Diet and allergy filters use tags for typical recipes, so always check labels.</p>`;
   if (eatenPick) {
     return `<section class="game-panel" data-draft><h2 class="panel-strip">Today's draft</h2><div class="game-panel-body">${lead}
@@ -12781,11 +13611,11 @@ function buildDraftHtml() {
   const chosenHtml = choices.length ? `<div class="draft-chosen">${choices.map(choice => `<span class="status-chip ${choice.kind === 'wildcard' ? 'junk-chip' : ''}">${choice.kind === 'wildcard' ? choice.item.icon : (DRAFT_ROUNDS.find(round => round.role === choice.role) || DRAFT_ROUNDS[0]).icon} ${escapeHtml(choice.kind === 'wildcard' ? choice.item.name : choice.item.name)}</span>`).join('')}</div>` : '';
   if (isDraftBuildComplete(build)) {
     const meal = buildDraftMealFromChoices(build);
-    const coinsToday = slot === 'Snack' ? 0 : Math.min(meal.reward, getDraftCoinsLeftToday(todayKey));
-    const rewardText = slot === 'Snack' ? 'Snacks earn no draft coins' : coinsToday < meal.reward ? `+${formatNumber(coinsToday)} coins (today's draft limit)` : `+${formatNumber(meal.reward)} coins`;
+
+    const rewardText = slot === 'Snack' ? 'Snacks earn no meal gold' : meal.gold ? `+${formatNumber(meal.gold)} gold` : 'No gold (junk)';
     return `<section class="game-panel" data-draft><h2 class="panel-strip">Today's draft</h2><div class="game-panel-body">${lead}${chosenHtml}
       <button type="button" class="draft-card draft-meal-summary rarity-${meal.rarity.key}" data-action="open-draft-card" data-draft-summary>
-        <span class="draft-card-top"><span class="draft-rarity">${escapeHtml(meal.isFastFood ? 'Fast food' : `${meal.rarity.label} meal`)}</span><span class="draft-price">${escapeHtml(rewardText)}${meal.price ? ` · −${formatNumber(meal.price)}` : ''}</span></span>
+        <span class="draft-card-top"><span class="draft-rarity">${escapeHtml(meal.isFastFood ? 'Fast food' : `${meal.rarity.label} meal`)}</span><span class="draft-price">${escapeHtml(rewardText)}</span></span>
         <span class="draft-card-icon" aria-hidden="true">${meal.isFastFood ? MEAL_WILDCARDS_BY_KEY.get(choices[0].key).icon : style.icon}</span>
         <span class="draft-card-name">${escapeHtml(meal.name)}</span>
         <span class="draft-card-stats">${formatNumber(meal.nutrients[MEAL_NUTRIENT_INDEX.calories])} kcal · ${formatNumber(meal.nutrients[MEAL_NUTRIENT_INDEX.protein])} g protein · tap for nutrition</span>
@@ -12798,13 +13628,13 @@ function buildDraftHtml() {
   const deal = dealDraftRound(build, goals);
   const cardHtml = card => card.kind === 'ingredient'
     ? `<button type="button" class="draft-card draft-ingredient" data-action="choose-draft-card" data-value="ingredient:${card.key}">
-        <span class="draft-card-top"><span class="draft-rarity">${deal.round.icon} ${escapeHtml(deal.round.label)}</span><span class="draft-price">${card.reward ? `${buildItemArt('coin', { label: 'coins' })} +${card.reward}` : '0 coins'}</span></span>
+        <span class="draft-card-top"><span class="draft-rarity">${deal.round.icon} ${escapeHtml(deal.round.label)}</span><span class="draft-price">${card.reward ? `${'★'.repeat(card.reward)} healthy` : 'fine'}</span></span>
         <span class="draft-card-name">${escapeHtml(card.ingredient.name)}</span>
         <span class="draft-card-stats">${escapeHtml(describeIngredientPortion(card.ingredient))}</span>
         ${card.coversGaps.length ? `<span class="gap-badge">Covers your gap: ${escapeHtml(joinWithAnd(card.coversGaps.map(key => MEAL_NUTRIENTS[MEAL_NUTRIENT_INDEX[key]].label.toLowerCase())))}</span>` : ''}
       </button>`
-    : `<button type="button" class="draft-card draft-junk rarity-wildcard" data-action="choose-draft-card" data-value="${card === deal.fastFood ? 'fastFood' : 'wildcard'}:${card.key}" ${card.price > balance ? 'aria-disabled="true"' : ''}>
-        <span class="draft-card-top"><span class="draft-rarity">${card === deal.fastFood ? 'Fast food instead' : 'Junk'}</span><span class="draft-price">${buildItemArt('coin', { label: 'coins' })} −${formatNumber(card.price)}</span></span>
+    : `<button type="button" class="draft-card draft-junk rarity-wildcard" data-action="choose-draft-card" data-value="${card === deal.fastFood ? 'fastFood' : 'wildcard'}:${card.key}">
+        <span class="draft-card-top"><span class="draft-rarity">${card === deal.fastFood ? 'Fast food instead' : 'Junk'}</span><span class="draft-price">free · 0 gold</span></span>
         <span class="draft-card-icon" aria-hidden="true">${card.wildcard.icon}</span>
         <span class="draft-card-name">${escapeHtml(card.wildcard.name)}</span>
         <span class="draft-card-stats">${escapeHtml(card.wildcard.portionLabel)}</span>
@@ -12815,7 +13645,7 @@ function buildDraftHtml() {
     <div class="draft-cards">${deal.cards.map(cardHtml).join('') || '<div class="empty-line">Nothing fits your diet and allergies in this style. Start over for a new style, or check Settings › Health profile.</div>'}${deal.junk ? cardHtml(deal.junk) : ''}${deal.fastFood ? cardHtml(deal.fastFood) : ''}</div>
     <div class="button-grid" style="margin-top:8px">
       <button type="button" class="secondary-button" data-action="surprise-draft">🎲 Surprise me</button>
-      <button type="button" class="secondary-button" data-action="redraw-draft" ${balance < getRedrawPrice(todayKey) ? 'aria-disabled="true"' : ''}>🔄 Redraw (${getRedrawPrice(todayKey)} coins)</button>
+      <button type="button" class="secondary-button" data-action="redraw-draft" ${balance < getRedrawPrice(todayKey) ? 'aria-disabled="true"' : ''}>🔄 Redraw (${getRedrawPrice(todayKey)} gold)</button>
       ${choices.length ? '<button type="button" class="secondary-button" data-action="restart-draft">Start over</button>' : ''}
     </div>
     ${footer}</div></section>`;
@@ -12839,7 +13669,7 @@ function openDraftCardSheet() {
       ${buildSheetHeader(`${meal.isFastFood ? '🍔 Fast food' : `${meal.style.icon} ${meal.rarity.label} meal`}`)}
       <div class="sheet-body">
         <h3 style="margin:0">${escapeHtml(meal.name)}</h3>
-        <p class="hint" style="margin:0">${meal.reward ? `Healthy picks: +${formatNumber(meal.reward)} coins. ` : ''}${meal.price ? `Junk picks: −${formatNumber(meal.price)} coins. ` : ''}${meal.reasons.length ? `Note: ${escapeHtml(meal.reasons.join(', '))}.` : 'Under half your daily sodium limit, and saturated fat under 10% of its calories.'}</p>
+        <p class="hint" style="margin:0">Meal score ${formatNumber(meal.mealPoints)} of 8: ${meal.gold ? `+${formatNumber(meal.gold)} gold` : 'no gold'}${build.slot === 'Snack' ? ' (snacks earn no meal gold)' : ', added once the day is over'}. ${meal.reasons.length ? `Note: ${escapeHtml(meal.reasons.join(', '))}.` : 'Under half your daily sodium limit, and saturated fat under 10% of its calories.'}</p>
         <div class="field-label">Ingredients</div><div class="hint">${meal.parts.map(part => `${escapeHtml(part.ingredient.name)} ${formatNumber(part.grams)} g`).join(' · ')}${meal.isFastFood ? '' : ` · ${escapeHtml(COOKING_METHODS[meal.methodKey].label.toLowerCase())}`}</div>
         <div class="nutrient-list">${rows}</div>
         <p class="hint">% of your daily goal for your age and sex ${cite('dga2020')}. Values are estimates from USDA FoodData Central survey foods ${cite('usdaFndds')}. Vitamin D is not shown.</p>
@@ -12954,11 +13784,11 @@ function evaluateCapstone(todayKey = getTodayKey()) {
     checks.push({ key: 'weight', label: `Weight in the healthy range (BMI 18.5–${upper})`, detail: bodyMassIndex ? `BMI ${formatNumber(bodyMassIndex, 1)}` : 'needs a height and a weigh-in', isMet: bodyMassIndex !== null && bodyMassIndex >= 18.5 && bodyMassIndex <= upper });
   }
   // 3. Strength: your Level 25 standards (100 on the Strength stat).
-  const strength = computeGameStats(todayKey).strength.value;
+  const strength = computeLevel25Strength(todayKey).value;
   checks.push({ key: 'strength', label: isOlderAdult ? 'Your functional tests 50% better than your start' : isMinor ? '40 push-ups in one set' : 'Strength standards: 40 push-ups and bench, squat and deadlift standards', detail: strength === null ? 'no data yet' : `Strength ${strength} of 100`, isMet: strength === 100 });
   // 4. Endurance: 5 km at 6:00 per km or faster in the last 30 days (65+: 150 cardio minutes a week instead).
   if (isOlderAdult) {
-    const endurance = computeGameStats(todayKey).endurance;
+    const endurance = computeGameStats(todayKey).endurance; // weeklyMinutes comes from the raw stat
     checks.push({ key: 'endurance', label: '150 minutes of cardio a week', detail: `${formatNumber(endurance.weeklyMinutes || 0)} a week`, isMet: (endurance.weeklyMinutes || 0) >= 150 });
   } else {
     const fastFive = appData.workouts.some(entry => entry.date >= startKey && entry.date <= todayKey && entry.muscleGroup === 'Cardio' && entry.distanceKilometers >= 5 && getEntryPaceMinutesPerKilometer(entry) <= GAME_LEVEL_25_STANDARDS.fiveKilometerPaceMinutesPerKilometer);
@@ -13005,6 +13835,7 @@ const MEDAL_COLORS = {
 };
 
 function buildItemArt(itemKey, { label = '', extraClass = '', tier = 'gold' } = {}) {
+  if (itemKey === 'coin' && gameArtStatus === 'ready') return buildGameSprite('gold', { label, extraClass: `item-art ${extraClass}` });
   const outline = ITEM_OUTLINE;
   const accessibility = label ? `role="img" aria-label="${escapeHtml(label)}"` : 'aria-hidden="true"';
   const shapes = {
@@ -13043,7 +13874,27 @@ function buildItemArt(itemKey, { label = '', extraClass = '', tier = 'gold' } = 
       <path d="M44 30h12a24 24 0 0 1-21 23.8A24 24 0 0 0 44 30z" fill="#cfc8b8"/>
       <path d="M12 30c2-8 9-13 20-13s18 5 20 13z" fill="#f08a3c" stroke="${outline}" stroke-width="2.5" stroke-linejoin="round"/>
       <circle cx="24" cy="24" r="4" fill="#3fae5a" stroke="${outline}" stroke-width="2"/><circle cx="36" cy="22" r="4" fill="#e2504f" stroke="${outline}" stroke-width="2"/>
-      <path d="M14 36c3 6 8 10 14 11" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" fill="none"/>`
+      <path d="M14 36c3 6 8 10 14 11" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" fill="none"/>`,
+    dumbbell: `<rect x="18" y="28" width="28" height="8" rx="2" fill="#9aa3b0" stroke="${outline}" stroke-width="2.5"/>
+      <rect x="18" y="32" width="28" height="4" fill="#6b7482"/>
+      <rect x="6" y="16" width="10" height="32" rx="3" fill="#2f62c4" stroke="${outline}" stroke-width="2.5"/>
+      <rect x="13" y="20" width="7" height="24" rx="2" fill="#5b93ea" stroke="${outline}" stroke-width="2.5"/>
+      <rect x="48" y="16" width="10" height="32" rx="3" fill="#2f62c4" stroke="${outline}" stroke-width="2.5"/>
+      <rect x="44" y="20" width="7" height="24" rx="2" fill="#5b93ea" stroke="${outline}" stroke-width="2.5"/>
+      <path d="M9 21v9M23 30h16" stroke="#e6edf7" stroke-width="2.5" stroke-linecap="round"/>`,
+    mat: `<path d="M24 34h32a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H24z" fill="#7cc6b5" stroke="${outline}" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M24 50h32a4 4 0 0 0 4-4v6a4 4 0 0 1-4 4H24z" fill="#4fa391"/>
+      <circle cx="22" cy="38" r="17" fill="#7cc6b5" stroke="${outline}" stroke-width="2.5"/>
+      <path d="M37 45a17 17 0 0 1-30 0 17 17 0 0 0 30 0z" fill="#4fa391"/>
+      <circle cx="22" cy="38" r="10" fill="#5fb3a1" stroke="${outline}" stroke-width="2.5"/>
+      <circle cx="22" cy="38" r="4" fill="#2d6b5d" stroke="${outline}" stroke-width="2"/>
+      <path d="M10 30a14 14 0 0 1 9-8M30 40h22" stroke="#e8fff9" stroke-width="3" stroke-linecap="round" fill="none"/>`,
+    sneaker: `<path d="M6 44c0-6 2-14 6-18l8 3c4-3 7-6 9-10l6 2c3 8 9 12 17 14 5 1 7 4 7 9z" fill="#e2504f" stroke="${outline}" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M6 44h53v5a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z" fill="#f4f1ea" stroke="${outline}" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M6 49h53" stroke="#cfc8b8" stroke-width="3"/>
+      <path d="M23 28l5 3M27 24l5 3M31 20l4 3" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M40 34c5 3 10 5 14 5" stroke="#a83332" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <path d="M11 30c1-2 2-3 3-4" stroke="#ffd0cf" stroke-width="3" stroke-linecap="round" fill="none"/>`
   };
   return `<svg class="item-art ${extraClass}" viewBox="0 0 64 64" ${accessibility}>${shapes[itemKey] || shapes.star}</svg>`;
 }
@@ -13125,7 +13976,7 @@ const viewRenderers = {
 
 function renderActiveView() {
   hideTooltip();
-  if (isGameModeOn()) { refreshJourney(); refreshMilestones(); const medalsChanged = refreshMedals().length > 0; const capstoneReached = refreshCapstone(); if (medalsChanged || capstoneReached) saveData(); if (capstoneReached) setTimeout(() => showToast('🏆 Healthiest Self reached! +500 coins'), 300); }
+  if (isGameModeOn()) { refreshJourney(); refreshMilestones(); const medalsChanged = refreshMedals().length > 0; const capstoneReached = refreshCapstone(); if (medalsChanged || capstoneReached) saveData(); if (capstoneReached) setTimeout(() => showToast('🏆 Healthiest Self reached! +500 gold'), 300); }
   lineChartRegistry.clear();
   viewRenderers[activeView]();
   if (isGameModeOn() && QUESTS_VIEWS.includes(activeView)) views[activeView].insertAdjacentHTML('afterbegin', buildQuestsHeaderHtml());
@@ -13203,9 +14054,15 @@ const clickActions = {
   'open-fitness-test': () => openFitnessTestSheet(),
   'open-functional-test': () => openFunctionalTestSheet(),
   'save-trophy-picture': () => saveTrophyPicture(),
-  'open-redeem': value => openRedeemSheet(value),
-  'edit-treat': value => openTreatEditorSheet(value),
-  'new-treat': () => openTreatEditorSheet(),
+  'log-daily-mission': missionKey => logDailyMission(missionKey),
+  'swap-rest-day': () => swapRestDay(),
+  'open-equipment-slot': slotKey => openEquipmentSlotSheet(slotKey),
+  'buy-equipment': itemKey => buyEquipment(itemKey),
+  'equip-item': itemKey => equipItem(itemKey),
+  'buy-consumable': consumableKey => buyConsumable(consumableKey),
+  'start-dungeon-run': () => startDungeonRun(),
+  'start-dungeon-run-elixir': () => startDungeonRun({ useElixir: true }),
+  'open-dungeon-result': dateKey => openDungeonResultSheet(dateKey),
   'open-coin-rules': () => openCoinRulesSheet(),
   'undo-redemption': value => undoRedemption(value),
   'toggle-equip': value => toggleEquipTrophy(value),
