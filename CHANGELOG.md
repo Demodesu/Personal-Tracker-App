@@ -2,6 +2,13 @@
 
 All notable changes to Daily Tracker. The version is also shown at the bottom of the app (tap it for "What's new").
 
+## 3.3.0 · 2026-12-21 · Your character and real fights
+- Tidier screens: the PRs tab is now Train (today's workout first, then your personal records), and the Level tab has three parts: Today (missions, dungeon, events, meal draft), Character and Collection. The part you pick is remembered.
+- Weekly review: on Mondays, Today shows last week at a glance (food, protein, weight trend, training, money, gold) with one suggestion for the week ahead. Earlier weeks are under Stats › Weekly review.
+- Your character in 3D (Game mode): an original anime athlete made in Blender, with a new outfit every 5 levels and the Healthiest Self kit at 25. It wears the gear you equip. Choose skin tone, hairstyle and hair colour under Customise.
+- The dungeon is now a real fight: your character battles each monster and the boss of the floor, with health bars, damage numbers, critical hits, combos, potions and revives, turn by turn. Pause, 2× or 4× speed, or skip to the end; the full log and advice are under Results.
+- Stretches are no longer counted as strength days in the weekly activity card.
+
 ## 3.2.1 · 2026-12-21 · Support Daily Tracker
 - Support Daily Tracker: a ☕ button at the bottom of every page shows a QR code and a link to buymeacoffee.com/demodesu. It's optional, and the app sends nothing there.
 - The README has a Support section with the same link and QR code, and both start with a note from the developer.

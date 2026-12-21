@@ -689,6 +689,14 @@
   .exercise-list-ignore { flex: none; width: 36px; height: 36px; border: 0; border-radius: 12px; background: transparent; font-size: 16px; opacity: 0.55; cursor: pointer; }
   .exercise-list-ignore:active { background: var(--surface-muted); opacity: 1; }
   .exercise-list-footer { display: flex; justify-content: flex-end; margin-top: 6px; }
+  .level-sections { margin: 4px 0 12px; }
+  .weekly-review-rows { display: flex; flex-direction: column; gap: 10px; }
+  .weekly-review-row { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.4; }
+  .weekly-review-icon { font-size: 20px; width: 26px; text-align: center; flex: none; }
+  .weekly-review-tip { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--surface-muted); font-size: 14px; line-height: 1.45; }
+  .week-picker { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .section-heading { margin: 22px 4px 8px; font-size: 20px; font-weight: 800; letter-spacing: -0.01em; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .section-heading span { font-size: 13px; font-weight: 600; color: var(--text-secondary); }
   .workout-row { gap: 4px; }
   .workout-row .exercise-list-main { gap: 10px; }
   .workout-row .entry-name { overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
@@ -868,6 +876,65 @@
   .gear-slot .gear-art { width: 40px; height: 40px; display: grid; place-items: center; font-size: 26px; }
   .gear-slot .gear-art .item-art { width: 40px; height: 40px; }
   .gear-slot .gear-empty { opacity: 0.45; }
+  .avatar-button { overflow: visible; }
+  .avatar-button .avatar-figure { position: absolute; inset: 0; width: auto; height: auto; overflow: hidden; border-radius: 14px; font-size: 34px; }
+  .avatar-button .avatar-figure .character-layer { width: 150%; height: 150%; inset: auto; left: -25%; top: -6%; }
+  .avatar-button .character-fallback { position: static; width: 100%; height: 100%; font-size: 34px; }
+  .character-panel { display: flex; gap: 14px; align-items: center; }
+  .character-stage { flex: none; display: grid; place-items: center; width: 150px; height: 150px; border-radius: 18px; background: radial-gradient(circle at 50% 65%, color-mix(in srgb, var(--game) 22%, var(--surface)) 0 45%, transparent 70%), var(--surface-muted); }
+  .character-stage .character-large { width: 150px; height: 150px; font-size: 64px; }
+  .character-preview { margin: 0 auto; width: 190px; height: 190px; }
+  .character-preview .character-large { width: 190px; height: 190px; }
+  .character-panel-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 14px; }
+  .character-panel-text .secondary-button { margin-top: 6px; align-self: flex-start; padding: 10px 16px; }
+  .swatch-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .swatch-button { width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--surface); background: var(--swatch); box-shadow: 0 0 0 1px var(--separator); cursor: pointer; }
+  .swatch-button.selected { box-shadow: 0 0 0 3px var(--game); }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+  .battle-stage { position: relative; height: 300px; border-radius: 18px; overflow: hidden; color: #fff;
+    background: radial-gradient(ellipse at 50% 112%, #6b5a8f 0 30%, transparent 62%), linear-gradient(180deg, #2b2440 0%, #3c3156 55%, #4a3d63 56%, #2d2540 100%); }
+  .battle-stage::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 42%; background: repeating-linear-gradient(90deg, rgba(255,255,255,0.05) 0 2px, transparent 2px 46px); }
+  .battle-banner { position: absolute; top: 10px; left: 12px; right: 12px; text-align: center; font-size: 13px; font-weight: 800; letter-spacing: 0.02em; text-shadow: 0 1px 2px rgba(0,0,0,0.6); }
+  .battle-side { position: absolute; top: 38px; bottom: 12px; width: 48%; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .battle-player { left: 0; }
+  .battle-enemy { right: 0; }
+  .battle-health { display: grid; grid-template-columns: 1fr auto; grid-template-areas: 'name number' 'bar bar'; gap: 2px 6px; width: 86%; font-size: 11px; font-weight: 800; }
+  .battle-name { grid-area: name; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .battle-number { grid-area: number; font-variant-numeric: tabular-nums; }
+  .battle-bar { grid-area: bar; height: 8px; border-radius: 4px; background: rgba(0,0,0,0.45); overflow: hidden; }
+  .battle-bar > span { display: block; height: 100%; background: #5ed38a; transition: width 0.35s ease; }
+  .battle-bar.enemy > span { background: #ff7a6b; }
+  .battle-actor { position: relative; flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
+  .battle-actor .battle-figure { position: absolute; left: 50%; bottom: -14px; width: 180px; height: 180px; margin-left: -90px; font-size: 80px; }
+  .battle-actor .character-fallback.battle-figure { position: static; margin: 0; width: auto; height: auto; }
+  .battle-enemy .battle-actor .game-sprite { width: 112px; height: 112px; }
+  .battle-enemy .battle-actor.boss .game-sprite { width: 150px; height: 150px; }
+  .battle-emoji { font-size: 72px; line-height: 1; }
+  .battle-floaters { position: absolute; inset: 0; pointer-events: none; }
+  .battle-floater { position: absolute; top: 46%; font-size: 20px; font-weight: 900; text-shadow: 0 2px 0 rgba(0,0,0,0.55); animation: battle-float 1.05s ease-out forwards; white-space: nowrap; }
+  .battle-floater.player { left: 14%; }
+  .battle-floater.enemy { right: 12%; }
+  .battle-floater.damage { color: #fff; }
+  .battle-floater.critical { color: #ffd84a; font-size: 24px; }
+  .battle-floater.poison { color: #b6f28a; }
+  .battle-floater.heal { color: #7cf0a8; font-size: 16px; }
+  .battle-floater.small { font-size: 13px; top: 56%; }
+  .battle-controls { display: flex; gap: 8px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
+  .battle-player .lunge { animation: battle-lunge-right 0.32s ease-out; }
+  .battle-enemy .lunge { animation: battle-lunge-left 0.32s ease-out; }
+  .struck { animation: battle-struck 0.32s ease-out; }
+  .enter { animation: battle-enter 0.5s ease-out; }
+  .battle-actor.defeated { opacity: 0; transform: translateY(12px) scale(0.85); transition: opacity 0.6s ease, transform 0.6s ease; }
+  @keyframes battle-float { 0% { opacity: 0; transform: translateY(8px) scale(0.8); } 15% { opacity: 1; transform: translateY(0) scale(1.1); } 100% { opacity: 0; transform: translateY(-46px) scale(1); } }
+  @keyframes battle-lunge-right { 50% { transform: translateX(26px); } }
+  @keyframes battle-lunge-left { 50% { transform: translateX(-26px); } }
+  @keyframes battle-struck { 0%, 100% { transform: none; filter: none; } 30% { transform: translateX(6px); filter: brightness(2.2); } 60% { transform: translateX(-4px); } }
+  @keyframes battle-enter { from { opacity: 0; transform: translateX(30px); } }
+  @media (prefers-reduced-motion: reduce) { .battle-player .lunge, .battle-enemy .lunge, .struck, .enter { animation: none; } .battle-floater { animation-duration: 0.01s; animation-delay: 0.6s; } }
+  @media (max-width: 360px) { .battle-stage { height: 270px; } .battle-actor .battle-figure { width: 150px; height: 150px; margin-left: -75px; bottom: -12px; } .battle-enemy .battle-actor .game-sprite { width: 96px; height: 96px; } .battle-enemy .battle-actor.boss .game-sprite { width: 124px; height: 124px; } }
+  .character-figure { position: relative; display: inline-block; flex: none; width: 1em; height: 1em; vertical-align: middle; }
+  .character-layer { position: absolute; inset: 0; background-image: url('character.webp'); background-repeat: no-repeat; }
+  .character-fallback { display: inline-grid; place-items: center; font-size: 0.6em; width: 1.67em; height: 1.67em; }
   .game-sprite { display: inline-block; flex: none; width: 1em; height: 1em; vertical-align: -0.2em; background: url('game-art.webp') no-repeat; background-size: 800% 800%; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.18)); }
   .game-sprite.item-art { width: 1.15em; height: 1.15em; }
   .gear-slot .gear-art .game-sprite { width: 52px; height: 52px; }
@@ -1101,8 +1168,18 @@
    ===================================================================== */
 
 // App version: bump this (and the cache name in sw.js) with every update, and add an entry to VERSION_HISTORY.
-const APP_VERSION = '3.2.1';
+const APP_VERSION = '3.3.0';
 const VERSION_HISTORY = [
+  {
+    version: '3.3.0', date: '2026-12-21', title: 'Your character and real fights',
+    changes: [
+      'Tidier screens: the PRs tab is now Train (today\'s workout first, then your personal records), and the Level tab has three parts: Today (missions, dungeon, events, meal draft), Character and Collection. The part you pick is remembered.',
+      'Weekly review: on Mondays, Today shows last week at a glance (food, protein, weight trend, training, money, gold) with one suggestion for the week ahead. Earlier weeks are under Stats › Weekly review.',
+      'Your character in 3D (Game mode): an original anime athlete made in Blender, with a new outfit every 5 levels and the Healthiest Self kit at 25. It wears the gear you equip. Choose skin tone, hairstyle and hair colour under Customise.',
+      'The dungeon is now a real fight: your character battles each monster and the boss of the floor, with health bars, damage numbers, critical hits, combos, potions and revives, turn by turn. Pause, 2× or 4× speed, or skip to the end; the full log and advice are under Results.',
+      'Stretches are no longer counted as strength days in the weekly activity card.'
+    ]
+  },
   {
     version: '3.2.1', date: '2026-12-21', title: 'Support Daily Tracker',
     changes: [
@@ -1738,6 +1815,33 @@ const CONSUMABLES = [
   { key: 'elixir', name: 'Elixir', icon: '⚗️', price: 50, how: '+5% to all stats for one dungeon run.' },
   { key: 'revive', name: 'Revive feather', icon: '🪶', price: 80, how: 'A second chance against a boss: back up with half your health.' }
 ];
+/**
+ * 3D character (character.webp): stackable layers rendered in Blender with one camera, so they line up when drawn on top
+ * of each other: the body (outfit for your journey stage × skin tone), hair (style × colour) and each piece of gear, in
+ * four poses. Per pose the sheet holds 24 bodies, then 8 hair layers, then 44 gear layers (CHARACTER_LAYERS_PER_POSE).
+ */
+const CHARACTER_FILE = 'character.webp';
+const CHARACTER_COLUMNS = 16;
+const CHARACTER_POSES = ['idle', 'ready', 'attack', 'hit'];
+const CHARACTER_STAGES = [
+  { key: 'foundations', fromLevel: 1, outfit: 'Track jacket' }, { key: 'builder', fromLevel: 6, outfit: 'Training tee and wristbands' },
+  { key: 'athlete', fromLevel: 11, outfit: 'Sports kit' }, { key: 'advanced', fromLevel: 16, outfit: 'Hoodie and gloves' },
+  { key: 'elite', fromLevel: 21, outfit: 'Gold-trimmed kit' }, { key: 'healthiest', fromLevel: 25, outfit: 'Healthiest Self kit' }
+];
+const CHARACTER_SKIN_TONES = [
+  { key: 'tone1', label: 'Light', color: '#f8d7bd' }, { key: 'tone2', label: 'Medium light', color: '#e8b48c' },
+  { key: 'tone3', label: 'Medium dark', color: '#b97b52' }, { key: 'tone4', label: 'Dark', color: '#7a4c32' }
+];
+const CHARACTER_HAIR_STYLES = [{ key: 'short', label: 'Short' }, { key: 'long', label: 'Ponytail' }];
+const CHARACTER_HAIR_COLOURS = [
+  { key: 'brown', label: 'Brown', color: '#5a3b2e' }, { key: 'black', label: 'Black', color: '#2a2430' },
+  { key: 'blonde', label: 'Blonde', color: '#e8b85a' }, { key: 'red', label: 'Red', color: '#c0533f' }
+];
+const CHARACTER_GEAR_KEYS = [...EQUIPMENT_SLOTS.flatMap(slot => EQUIPMENT_TIERS.map(tier => `${slot.key}-${tier.key}`)), ...ACHIEVEMENT_GEAR.map(gear => gear.key)];
+const CHARACTER_LAYERS_PER_POSE = CHARACTER_STAGES.length * CHARACTER_SKIN_TONES.length + CHARACTER_HAIR_STYLES.length * CHARACTER_HAIR_COLOURS.length + CHARACTER_GEAR_KEYS.length;
+const CHARACTER_ROWS = Math.ceil((CHARACTER_POSES.length * CHARACTER_LAYERS_PER_POSE) / CHARACTER_COLUMNS);
+/** Gear is drawn in this order on top of the body and hair (the weapon last, in front). */
+const CHARACTER_GEAR_ORDER = ['shield', 'armour', 'boots', 'charm', 'helmet', 'weapon'];
 /** Every shop item's key is "slot-tier", e.g. "weapon-iron". */
 function describeEquipment(itemKey) {
   const achievement = ACHIEVEMENT_GEAR.find(item => item.key === itemKey);
@@ -1776,6 +1880,29 @@ const DUNGEON_MOBS_PER_FLOOR = 3;
 const DUNGEON_HEAL_BETWEEN_FIGHTS = 0.25;
 const DUNGEON_MAXIMUM_ROUNDS = 40;
 const DUNGEON_RUN_GOLD_LARGEST = 50;
+/**
+ * The animated replay's turn record (for the floor a run ended on). Each turn is a short array:
+ * s start [enemy index, your health, its health] · p you hit [damage, critical, combo, its health] · e it hits [damage, critical,
+ * combo, your health] · x poison [damage, your health] · o potion [your health] · r revive [your health] · h healing [amount,
+ * your health] · b rest between fights [your health] · w won [d defeated / o outlasted] · l lost [f fell / t time ran out].
+ */
+const DUNGEON_EVENT_CODES = { s: 3, p: 4, e: 4, x: 2, o: 1, r: 1, h: 2, b: 1, w: 1, l: 1 };
+const DUNGEON_EVENTS_KEPT = 3000;
+
+/** A stored replay: known turn codes with the right number of values, sensible enemies; anything else is dropped. */
+function sanitizeDungeonBattle(battle) {
+  if (!battle || typeof battle !== 'object' || !Array.isArray(battle.events) || !Array.isArray(battle.enemies)) return null;
+  const floor = Math.round(Number(battle.floor));
+  const playerHealth = Number(battle.playerHealth);
+  if (!(floor > 0) || !(playerHealth > 0)) return null;
+  const enemies = battle.enemies.filter(enemy => enemy && typeof enemy === 'object').slice(0, 6).map(enemy => ({
+    key: String(enemy.key ?? '').slice(0, 40), name: String(enemy.name ?? '').slice(0, 40), isBoss: enemy.isBoss === true, health: Math.max(0, Math.round(Number(enemy.health)) || 0)
+  }));
+  const events = battle.events.filter(event => Array.isArray(event) && Object.hasOwn(DUNGEON_EVENT_CODES, event[0]) && event.length === DUNGEON_EVENT_CODES[event[0]] + 1)
+    .filter(event => (['w', 'l'].includes(event[0]) ? ['d', 'o', 'f', 't'].includes(event[1]) : event.slice(1).every(value => Number.isFinite(value))))
+    .slice(0, DUNGEON_EVENTS_KEPT);
+  return enemies.length && events.length ? { floor, playerHealth: Math.round(playerHealth), enemies, events } : null;
+}
 /** Enemy tuning against the typical player of each floor (set by the balance simulation in the tests). */
 const DUNGEON_DIFFICULTY = { mobHits: 3, mobDamageShare: 0.09, mobDefenceShare: 0.15, bossDamageScale: 1.5, bossHealthScale: 1, bossDefenceScale: 0.5, variance: 0.3 };
 const DUNGEON_MOBS = [
@@ -1865,11 +1992,11 @@ const ACCOUNTS = [{ name: 'Cash', icon: '💵' }, { name: 'Card', icon: '💳' }
 const DEFAULT_CATEGORY_ICON = '🏷️';
 const SAVE_METHODS = ['file', 'download', 'share', 'copy'];
 // Bookkeeping settings that don't count as "your data" when deciding whether there are unsaved changes.
-const SAVE_BOOKKEEPING_KEYS = ['lastBackupAt', 'lastSavedAt', 'lastSavedFingerprint', 'lastSavedFileName', 'lastSaveMethod', 'unsavedChangeCount', 'categoriesMigrated', 'lastSeenVersion', 'hiddenPageTips', 'autoSaveToFile', 'workoutPlans'];
+const SAVE_BOOKKEEPING_KEYS = ['lastBackupAt', 'lastSavedAt', 'lastSavedFingerprint', 'lastSavedFileName', 'lastSaveMethod', 'unsavedChangeCount', 'categoriesMigrated', 'lastSeenVersion', 'hiddenPageTips', 'autoSaveToFile', 'workoutPlans', 'weeklyReviewDismissedFor'];
 /** Short "what this page does" text shown under each page's title (defined early: settings loading checks these names). */
 const PAGE_TIPS = {
   food: 'Log food and exercise here; + adds anything. The ring shows calories left, Energy balance your deficit.',
-  records: 'Today\'s workout, with how-to animations, and your best lifts. Tap a column title to sort the table.',
+  records: 'Today\'s workout with how-to animations, then your personal records. Tap a column title to sort.',
   money: 'Log income and spending with +. Daily, Calendar and Monthly show where your money goes.',
   weight: 'Weigh in every few days at the same time of day. The calculator works out your calorie goal.',
   stats: 'Trends for everything you log. Pick a section and a period; ⬇ exports to Excel or CSV.',
@@ -2208,6 +2335,7 @@ function createDefaultSettings() {
     hiddenPageTips: [],
     autoSaveToFile: false, // keep the saved file updated by itself (only where the browser can write to a chosen file)
     ignoredExercises: [],
+    weeklyReviewDismissedFor: null, // the Monday of the last weekly review you closed
     workoutStyle: 'bodyweight',   // today's workout: bodyweight, free weights or compound (kept as the next day's default)
     workoutPlans: {},             // dateKey → the workout list kept that day, so its daily mission is judged on it later
     healthProfile: createDefaultHealthProfile(),
@@ -2394,7 +2522,7 @@ function createDefaultGameSettings() {
     paceMonths: 24,
     level: 1,
     levelHistory: [],
-    character: { name: 'You', avatar: GAME_AVATARS[0], equippedMedalIds: [] },
+    character: { name: 'You', avatar: GAME_AVATARS[0], equippedMedalIds: [], skinTone: 'tone2', hairStyle: 'short', hairColour: 'brown' },
     baseline: null,
     currentRun: null,
     injuryMode: false,
@@ -2511,7 +2639,10 @@ function sanitizeGameSettings(game) {
     character: {
       name: String(character.name ?? defaults.character.name).trim().slice(0, 20) || defaults.character.name,
       avatar: GAME_AVATARS.includes(character.avatar) ? character.avatar : defaults.character.avatar,
-      equippedMedalIds: Array.isArray(character.equippedMedalIds) ? character.equippedMedalIds.filter(id => typeof id === 'string').slice(0, 3) : []
+      equippedMedalIds: Array.isArray(character.equippedMedalIds) ? character.equippedMedalIds.filter(id => typeof id === 'string').slice(0, 3) : [],
+      skinTone: CHARACTER_SKIN_TONES.some(tone => tone.key === character.skinTone) ? character.skinTone : defaults.character.skinTone,
+      hairStyle: CHARACTER_HAIR_STYLES.some(style => style.key === character.hairStyle) ? character.hairStyle : defaults.character.hairStyle,
+      hairColour: CHARACTER_HAIR_COLOURS.some(colour => colour.key === character.hairColour) ? character.hairColour : defaults.character.hairColour
     },
     baseline: baseline ? {
       date: baseline.date,
@@ -2597,6 +2728,7 @@ function sanitizeGameSettings(game) {
             log: runIndex >= runs.length - 7 && Array.isArray(run.log) ? run.log.filter(line => typeof line === 'string').map(line => line.slice(0, 160)).slice(-40) : [],
             drops: Array.isArray(run.drops) ? run.drops.filter(itemKey => describeEquipment(itemKey)).slice(0, 10) : [],
             advice: String(run.advice ?? '').slice(0, 400),
+            battle: runIndex >= runs.length - 7 ? sanitizeDungeonBattle(run.battle) : null,
             potionsUsed: Math.max(0, Math.round(Number(run.potionsUsed)) || 0), revivesUsed: Math.max(0, Math.round(Number(run.revivesUsed)) || 0)
           }]))
       };
@@ -2662,6 +2794,7 @@ function sanitizeSettings(settings) {
     gettingStartedDismissed: settings.gettingStartedDismissed === true,
     recommendedEatsHidden: settings.recommendedEatsHidden === true,
     ignoredExercises: sanitizeIgnoredExercises(settings.ignoredExercises),
+    weeklyReviewDismissedFor: isValidDateKey(settings.weeklyReviewDismissedFor) ? settings.weeklyReviewDismissedFor : null,
     workoutStyle: WORKOUT_STYLE_KEYS.includes(settings.workoutStyle) ? settings.workoutStyle : 'bodyweight',
     workoutPlans: sanitizeWorkoutPlans(settings.workoutPlans),
     healthProfile: sanitizeHealthProfile(settings.healthProfile),
@@ -4153,6 +4286,7 @@ function renderTodayView() {
     ${buildDayStrip('today')}
     <div class="${consumeSlideClass()}">
       ${buildGettingStartedHtml()}
+      ${buildWeeklyReviewHtml()}
       ${ringCard}
       ${recommendedEatsCard}
       ${buildEnergyBalanceHtml()}
@@ -8085,7 +8219,7 @@ function computeWeeklyActivity(todayKey = getTodayKey()) {
   const strengthDates = new Set();
   for (const entry of appData.workouts) {
     if (entry.date < startKey || entry.date > todayKey) continue;
-    if (entry.muscleGroup !== 'Cardio') { strengthDates.add(entry.date); continue; }
+    if (entry.muscleGroup !== 'Cardio') { if (!isStretchExercise(entry.exerciseName)) strengthDates.add(entry.date); continue; }
     if (!entry.duration) continue;
     const activityRate = entry.activityKey ? getActivityRate(entry.activityKey, entry.date) : null;
     const metabolicEquivalent = activityRate ? activityRate.metabolicEquivalent : null;
@@ -8101,6 +8235,120 @@ function computeWeeklyActivity(todayKey = getTodayKey()) {
     strengthDays: strengthDates.size,
     strengthDaysGoal: isMinor ? 3 : 2
   };
+}
+
+/* ---------- Weekly review: last full week (Monday to Sunday) at a glance, with one suggestion for the week ahead ---------- */
+
+/** True for the library's stretches (logged as "Other"; they are not strength training). */
+function isStretchExercise(exerciseName) {
+  const exerciseKey = normalizeExerciseKey(exerciseName);
+  return EXERCISE_LIBRARY.some(exercise => exercise.split === 'stretch' && normalizeExerciseKey(exercise.name) === exerciseKey);
+}
+
+/** Everything the review shows for the week that starts on mondayKey (from your logs only). */
+function computeWeeklyReview(mondayKey) {
+  const settings = appData.settings;
+  const sundayKey = addDays(mondayKey, 6);
+  const inWeek = (entry, startKey = mondayKey, endKey = sundayKey) => entry.date >= startKey && entry.date <= endKey;
+  const weekFood = appData.food.filter(entry => inWeek(entry));
+  const caloriesByDate = sumByDate(weekFood, entry => entry.calories);
+  const proteinByDate = sumByDate(weekFood.filter(entry => entry.protein !== null), entry => entry.protein);
+  const foodDays = caloriesByDate.size;
+  const goalForDate = dateKey => settings.calorieGoal + getExerciseCreditForDate(dateKey);
+  const averageOf = (startKey, endKey) => {
+    const weights = appData.bodyWeights.filter(entry => inWeek(entry, startKey, endKey)).map(entry => entry.weight);
+    return weights.length ? { average: averageValues(weights), count: weights.length } : null;
+  };
+  const weight = averageOf(mondayKey, sundayKey);
+  const previousWeight = averageOf(addDays(mondayKey, -7), addDays(mondayKey, -1));
+  const trainingDays = listDateKeys(mondayKey, sundayKey).filter(dateKey => getWorkoutSplit(dateKey) !== 'rest');
+  const workoutsFinished = trainingDays.filter(dateKey => {
+    const plan = getWorkoutPlan(dateKey);
+    const logged = new Set(appData.workouts.filter(entry => entry.date === dateKey).map(entry => normalizeExerciseKey(entry.exerciseName)));
+    return plan.exercises.length > 0 && plan.exercises.every(exercise => logged.has(normalizeExerciseKey(exercise.name)));
+  }).length;
+  const weekWorkouts = appData.workouts.filter(entry => inWeek(entry));
+  const spent = appData.money.filter(entry => inWeek(entry) && entry.moneyType === 'expense').reduce((total, entry) => total + entry.amount, 0);
+  const weeklyBudget = settings.monthlyBudget > 0 ? (settings.monthlyBudget * 7) / 30.44 : 0;
+  const gold = settings.game.enabled && settings.game.startedOn
+    ? computeDailyCoins().filter(day => day.dateKey >= mondayKey && day.dateKey <= sundayKey).reduce((total, day) => total + day.total, 0) : null;
+  return {
+    mondayKey, sundayKey, foodDays,
+    averageCalories: foodDays ? sumValues([...caloriesByDate.values()]) / foodDays : null,
+    daysWithinGoal: settings.calorieGoal > 0 ? [...caloriesByDate.entries()].filter(([dateKey, calories]) => calories <= goalForDate(dateKey)).length : null,
+    averageProtein: proteinByDate.size ? sumValues([...proteinByDate.values()]) / proteinByDate.size : null,
+    weight, previousWeight,
+    workoutDays: new Set(weekWorkouts.map(entry => entry.date)).size,
+    trainingDays: trainingDays.length, workoutsFinished,
+    activity: computeWeeklyActivity(sundayKey),
+    spent, weeklyBudget, hasMoney: appData.money.some(entry => inWeek(entry)),
+    gold,
+    hasAnything: weekFood.length > 0 || weekWorkouts.length > 0 || weight !== null || appData.money.some(entry => inWeek(entry))
+  };
+}
+
+/** One kind, specific suggestion for the week ahead: the first thing on this list that applies (this app's choices). */
+function suggestForWeek(review) {
+  const settings = appData.settings;
+  if (review.foodDays < 4) return 'Try logging food on at least 5 days this week. A rough entry still counts and makes every number here more useful.';
+  if (settings.proteinGoal && review.averageProtein !== null && review.averageProtein < settings.proteinGoal * 0.8) return 'Protein was on the low side: add a protein food to two meals a day (eggs, tofu, chicken, fish, yoghurt or beans).';
+  if (review.trainingDays && review.workoutsFinished < Math.ceil(review.trainingDays / 2)) return 'Finish today\'s workout on one more day than last week. Start with the easiest step of each exercise; it all counts.';
+  if (review.activity.activeMinutes < review.activity.minutesGoal * 0.6) return `Add a few short walks: ${review.activity.ageBandInfo && review.activity.ageBandInfo.isMinor ? 'an hour of play or sport a day' : '3 walks of 10 minutes on 5 days reach 150 minutes'}.`;
+  if (review.weeklyBudget && review.spent > review.weeklyBudget) return 'Spending was above your weekly share of the budget: have a look at your biggest category on the Money tab.';
+  return 'A solid week. Keep the same rhythm, and take your rest days: they are part of training.';
+}
+
+function buildWeeklyReviewRowsHtml(review) {
+  const settings = appData.settings;
+  const rows = [];
+  rows.push(['🍽️', 'Food', review.foodDays
+    ? `Logged on ${review.foodDays} of 7 days · ${formatNumber(review.averageCalories)} kcal a day on average${settings.calorieGoal > 0 ? ` (goal ${formatNumber(settings.calorieGoal)}) · within goal on ${pluralize(review.daysWithinGoal, 'day')}` : ''}`
+    : 'Nothing logged']);
+  if (review.averageProtein !== null) rows.push(['🥩', 'Protein', `${formatNumber(review.averageProtein)} g a day on average${settings.proteinGoal ? ` (goal ${formatNumber(settings.proteinGoal)} g)` : ''}`]);
+  if (review.weight) {
+    const change = review.previousWeight ? review.weight.average - review.previousWeight.average : null;
+    rows.push(['⚖️', 'Weight', `${review.weight.count === 1 ? '1 weigh-in' : `Average of ${review.weight.count} weigh-ins`}: ${formatWeight(review.weight.average)}${change !== null ? ` (${formatSigned(change, 1)} ${settings.weightUnit} on the week before)` : ''}`]);
+  }
+  rows.push(['💪', 'Training', `Exercise on ${pluralize(review.workoutDays, 'day')}${review.trainingDays ? ` · today's workout finished on ${review.workoutsFinished} of ${pluralize(review.trainingDays, 'training day')}` : ''} · ${formatNumber(review.activity.activeMinutes)} of ${formatNumber(review.activity.minutesGoal)} active minutes`]);
+  if (review.hasMoney || review.weeklyBudget) rows.push(['💰', 'Money', `Spent ${formatMoney(review.spent)}${review.weeklyBudget ? ` (weekly share of your budget: ${formatMoney(review.weeklyBudget)})` : ''}`]);
+  if (review.gold !== null) rows.push(['🪙', 'Gold', `${formatNumber(review.gold)} gold earned`]);
+  return `<div class="weekly-review-rows">${rows.map(([icon, label, text]) => `<div class="weekly-review-row"><span class="weekly-review-icon" aria-hidden="true">${icon}</span><span><strong>${escapeHtml(label)}</strong><br><span class="muted">${escapeHtml(text)}</span></span></div>`).join('')}</div>
+    <div class="weekly-review-tip"><strong>For this week:</strong> ${escapeHtml(suggestForWeek(review))}</div>`;
+}
+
+/** The card on Today for the week that just ended, until you tap Done (it comes back next Monday). */
+function buildWeeklyReviewHtml() {
+  if (selectedDayKey !== getTodayKey()) return '';
+  const mondayKey = addDays(getWeekStartKey(getTodayKey()), -7);
+  if (appData.settings.weeklyReviewDismissedFor === mondayKey) return '';
+  const review = computeWeeklyReview(mondayKey);
+  if (!review.hasAnything) return '';
+  return buildCard('📅 Your week', `
+    ${buildWeeklyReviewRowsHtml(review)}
+    <div class="button-grid" style="margin-top:10px"><button type="button" class="secondary-button" data-action="open-weekly-review" data-value="${addDays(mondayKey, -7)}">Earlier weeks</button><button type="button" class="primary-button" data-action="dismiss-weekly-review" data-value="${mondayKey}">Done</button></div>`,
+    'weekly-review', escapeHtml(`${formatShortDate(mondayKey)} – ${formatShortDate(review.sundayKey)}`));
+}
+
+function openWeeklyReviewSheet(mondayKey = addDays(getWeekStartKey(getTodayKey()), -7)) {
+  const review = computeWeeklyReview(mondayKey);
+  const newestMonday = addDays(getWeekStartKey(getTodayKey()), -7);
+  openSheet(`
+    <div class="sheet-form">
+      ${buildSheetHeader('📅 Weekly review')}
+      <div class="sheet-body">
+        <div class="week-picker"><button type="button" class="chip" data-action="open-weekly-review" data-value="${addDays(mondayKey, -7)}" aria-label="Week before">◀</button><strong>${escapeHtml(`${formatMediumDate(mondayKey)} – ${formatMediumDate(review.sundayKey)}`)}</strong><button type="button" class="chip" data-action="open-weekly-review" data-value="${addDays(mondayKey, 7)}" aria-label="Week after" ${mondayKey >= newestMonday ? 'disabled' : ''}>▶</button></div>
+        ${review.hasAnything ? buildWeeklyReviewRowsHtml(review) : '<p class="hint">Nothing logged that week.</p>'}
+        <p class="hint" style="margin-top:8px">From your own logs. Active minutes follow the WHO guidelines for your age ${cite('who2020')}; the suggestion is this app's pick of one thing to try.</p>
+      </div>
+      <div class="sheet-footer"><button type="button" class="primary-button" data-action="close-sheet">Done</button></div>
+    </div>`);
+}
+
+function dismissWeeklyReview(mondayKey) {
+  if (!isValidDateKey(mondayKey)) return;
+  appData.settings.weeklyReviewDismissedFor = mondayKey;
+  saveData();
+  renderActiveView();
 }
 
 /** The "This week vs WHO guidelines" card in the PRs screen (shown once you've logged any exercise). */
@@ -8698,14 +8946,25 @@ function openIgnoredExercisesSheet() {
   });
 }
 
+/** "Push day · 2 of 5 done" (or a rest day) under the Train title. */
+function describeTrainSubtitle() {
+  const todayKey = getTodayKey();
+  const plan = getWorkoutPlan(todayKey);
+  if (plan.split === 'rest') return 'Rest day · easy stretches if you like';
+  const loggedKeys = new Set(appData.workouts.filter(entry => entry.date === todayKey).map(entry => normalizeExerciseKey(entry.exerciseName)));
+  const doneCount = plan.exercises.filter(exercise => loggedKeys.has(normalizeExerciseKey(exercise.name))).length;
+  return `${WORKOUT_SPLITS[plan.split].label} day · ${doneCount} of ${plan.exercises.length} done`;
+}
+
 function renderRecordsView() {
   const allRecords = buildAllExerciseRecords();
   if (!allRecords.length) {
     views.records.innerHTML = `
-      ${buildViewHeader('Personal records')}
+      ${buildViewHeader('Train', describeTrainSubtitle())}
       ${buildPageTip('records')}
       ${buildExerciseListHtml()}
       ${buildWeeklyActivityHtml()}
+      <h2 class="section-heading">Personal records</h2>
       ${buildEmptyState('🏆', 'No PRs yet', 'Log exercises with weight and reps, and your personal records show up here automatically.',
         '<button type="button" class="primary-button" style="flex:none" data-action="add-workout">Log an exercise</button>')}`;
     return;
@@ -8719,10 +8978,11 @@ function renderRecordsView() {
   if (recordsMuscleGroup && !musclesPresent.some(group => group.name === recordsMuscleGroup)) recordsMuscleGroup = '';
   const totalPrCount = sumValues(allRecords.map(exerciseRecords => Math.max(0, exerciseRecords.timeline.length - 1)));
   views.records.innerHTML = `
-    ${buildViewHeader('Personal records', `${pluralize(allRecords.length, 'exercise')} · ${pluralize(totalPrCount, 'PR')} set`)}
+    ${buildViewHeader('Train', describeTrainSubtitle())}
     ${buildPageTip('records')}
     ${buildExerciseListHtml()}
     ${buildWeeklyActivityHtml()}
+    <h2 class="section-heading">Personal records <span>${pluralize(allRecords.length, 'exercise')} · ${pluralize(totalPrCount, 'PR')} set</span></h2>
     ${recentPrs.length ? buildCard('🏆 Recent PRs', `<div class="entry-list">${recentPrs.map((event, eventIndex) => `
       <button type="button" class="entry-row animate-in" style="--order: ${eventIndex}" data-action="open-exercise-records" data-value="${escapeHtml(event.exerciseRecords.exerciseKey)}">
         <span class="entry-icon">${findMuscleGroupIcon(event.exerciseRecords.muscleGroup)}</span>
@@ -9728,6 +9988,7 @@ function renderStatsView() {
     ${buildViewHeader('Stats', `${period.label} · ${formatShortDate(period.startKey)} – ${formatShortDate(period.endKey)}`,
       `<button type="button" class="icon-button" data-action="open-export" aria-label="Export data">${ICONS.download}</button>`)}
     ${buildPageTip('stats')}
+    <div class="quick-actions" style="margin-bottom:10px"><button type="button" class="chip" data-action="open-weekly-review">📅 Weekly review</button></div>
     <div class="controls-stack">
       ${buildSegmented('statsSection', [
         { value: 'food', label: 'Food' }, { value: 'workouts', label: 'Workout' }, { value: 'money', label: 'Money' }, { value: 'weight', label: 'Weight' }
@@ -11520,10 +11781,10 @@ const GAME_STAT_DEFINITIONS = [
 
 function buildGameStripHtml() {
   const game = appData.settings.game;
-  if (!game.startedOn) return `<div class="game-strip"><span>⭐ Level 1</span><button type="button" class="link-button" data-action="switch-view" data-value="level">Start your journey</button></div>`;
+  if (!game.startedOn) return `<div class="game-strip"><span>⭐ Level 1</span><button type="button" class="link-button" data-action="open-level-section" data-value="today">Start your journey</button></div>`;
   const run = game.currentRun;
   const doneCount = run ? run.missions.filter(mission => mission.status === 'done').length : MISSIONS_PER_RUN;
-  return `<div class="game-strip"><span>⭐ Level ${game.level} · ${escapeHtml(getGameLevelTitle(game.level))} · ${buildItemArt('coin', { label: 'gold' })} ${formatNumber(computeCoinBalance().balance)}</span><button type="button" class="link-button" data-action="switch-view" data-value="level">Missions ${doneCount} of ${MISSIONS_PER_RUN}</button></div>`;
+  return `<div class="game-strip"><span>⭐ Level ${game.level} · ${escapeHtml(getGameLevelTitle(game.level))} · ${buildItemArt('coin', { label: 'gold' })} ${formatNumber(computeCoinBalance().balance)}</span><button type="button" class="link-button" data-action="open-level-section" data-value="today">Missions ${doneCount} of ${MISSIONS_PER_RUN}</button></div>`;
 }
 
 function buildGameStatusChipsHtml() {
@@ -11826,6 +12087,7 @@ function buildJourneyHtml() {
 
 function renderLevelView() {
   const game = appData.settings.game;
+  const levelSection = getLevelSection();
   const stats = computeGameStats();
   const run = game.currentRun;
   const todayKey = getTodayKey();
@@ -11851,7 +12113,7 @@ function renderLevelView() {
     ${buildViewHeader('Level', '', '')}
     ${buildPageTip('level')}
     <section class="game-panel character-header">
-      <button type="button" class="avatar-button" data-action="open-game-settings" aria-label="Character settings">${escapeHtml(game.character.avatar)}<span class="level-badge" aria-hidden="true">${buildItemArt('star')}<span>${game.level}</span></span></button>
+      <button type="button" class="avatar-button" data-action="open-character-sheet" aria-label="Your character">${buildCharacterFigure({ extraClass: 'avatar-figure' })}<span class="level-badge" aria-hidden="true">${buildItemArt('star')}<span>${game.level}</span></span></button>
       <div class="character-text">
         <div class="character-name">${escapeHtml(game.character.name)}</div>
         <div class="character-level">Level ${game.level} · ${escapeHtml(game.level >= MAXIMUM_LEVEL ? 'Healthiest Self' : getGameLevelTitle(game.level))} ${buildEquippedHtml()}</div>
@@ -11860,20 +12122,28 @@ function renderLevelView() {
       </div>
     </section>
     ${buildGameStatusChipsHtml()}
+    ${buildSegmented('levelSection', LEVEL_SECTIONS, levelSection, 'set-level-section', 'level-sections')}
+    <div class="level-section" data-level-section="today" ${levelSection === 'today' ? '' : 'hidden'}>
+    ${game.startedOn ? buildDailyMissionsHtml() : ''}
+    ${game.startedOn ? buildDungeonHtml() : ''}
+    <section class="game-panel"><h2 class="panel-strip">Mission log</h2>${missionPanel}</section>
+    ${game.startedOn ? buildMonthlyEventHtml() : ''}
+    ${buildDraftHtml()}
+    ${buildNutritionPanelHtml()}
+    </div>
+    <div class="level-section" data-level-section="character" ${levelSection === 'character' ? '' : 'hidden'}>
+    ${buildCharacterPanelHtml()}
     <section class="game-panel"><h2 class="panel-strip">Stats</h2><div class="game-panel-body stat-list">${GAME_STAT_DEFINITIONS.filter(definition => !(stats[definition.key] || {}).isHidden).map(definition => buildStatRowHtml(definition, stats)).join('')}
       <p class="hint" style="margin-top:8px">Stats come from your last 30 days compared with your own start and your age group. They grow at most 8 a week and never drop below 30% of your best. Tap one to see how it works.</p></div></section>
     ${game.startedOn ? buildEquipmentHtml() : ''}
-    ${game.startedOn ? buildDungeonHtml() : ''}
-    ${game.startedOn ? buildDailyMissionsHtml() : ''}
-    <section class="game-panel"><h2 class="panel-strip">Mission log</h2>${missionPanel}</section>
-    ${game.startedOn ? buildMonthlyEventHtml() : ''}
-    ${buildCapstoneHtml()}
-    ${buildDraftHtml()}
-    ${buildNutritionPanelHtml()}
     ${buildInventoryHtml()}
+    ${buildCapstoneHtml()}
+    <section class="game-panel"><h2 class="panel-strip">Journey</h2><div class="game-panel-body">${buildJourneyHtml()}</div></section>
+    </div>
+    <div class="level-section" data-level-section="collection" ${levelSection === 'collection' ? '' : 'hidden'}>
     ${buildMedalsHtml()}
     ${buildTrophyCabinetHtml()}
-    <section class="game-panel"><h2 class="panel-strip">Journey</h2><div class="game-panel-body">${buildJourneyHtml()}</div></section>
+    </div>
     <p class="hint" style="text-align:center;margin:12px 0"><button type="button" class="link-button" data-action="open-game-settings">⚙️ Game settings</button></p>`;
   if (pendingLevelUp) { const levelUp = pendingLevelUp; pendingLevelUp = null; setTimeout(() => openLevelUpSheet(levelUp), 150); }
 }
@@ -12125,6 +12395,62 @@ function maybeOpenSetupSheet() {
   if (lastAskedValue === '1' || lastAskedValue === getTodayKey() || sheetIsOpen) return;
   if (appData.settings.game.modeChosen && !getMissingSetupItems().length) return;
   openSetupSheet();
+}
+
+/** The Character section's first panel: your 3D character in your outfit and gear. */
+function buildCharacterPanelHtml() {
+  const game = appData.settings.game;
+  const stage = getCharacterStage();
+  const nextStage = CHARACTER_STAGES.find(item => item.fromLevel > game.level && !game.capstoneCompletedOn);
+  return `<section class="game-panel" data-character-panel><h2 class="panel-strip">Your character</h2><div class="game-panel-body character-panel">
+    <div class="character-stage">${buildCharacterFigure({ extraClass: 'character-large', label: `${game.character.name} in the ${stage.outfit.toLowerCase()}` })}</div>
+    <div class="character-panel-text">
+      <strong>${escapeHtml(game.character.name)}</strong>
+      <span class="muted">Outfit: ${escapeHtml(stage.outfit)}${nextStage ? ` · next at level ${nextStage.fromLevel}` : ''}</span>
+      <span class="muted">Wears the gear you equip below.</span>
+      <button type="button" class="secondary-button" data-action="open-character-sheet">Customise</button>
+    </div>
+  </div></section>`;
+}
+
+/** Name, skin tone and hair, with a live preview. (The emoji avatar stays as the fallback picture.) */
+function openCharacterSheet() {
+  const game = appData.settings.game;
+  const swatches = (options, selectedKey, dataName) => options.map(option => `<button type="button" class="swatch-button ${option.key === selectedKey ? 'selected' : ''}" data-${dataName}="${option.key}" style="--swatch:${option.color}" aria-label="${escapeHtml(option.label)}" aria-pressed="${option.key === selectedKey}"></button>`).join('');
+  const chips = (options, selectedKey, dataName) => options.map(option => `<button type="button" class="chip ${option.key === selectedKey ? 'selected' : ''}" data-${dataName}="${option.key}" aria-pressed="${option.key === selectedKey}">${escapeHtml(option.label)}</button>`).join('');
+  openSheet(`
+    <div class="sheet-form">
+      ${buildSheetHeader('🧑 Your character')}
+      <div class="sheet-body">
+        <div class="character-stage character-preview" data-character-preview>${buildCharacterFigure({ extraClass: 'character-large' })}</div>
+        <label class="field"><span class="field-label">Name</span><input class="input" data-character-name maxlength="20" value="${escapeHtml(game.character.name)}" autocomplete="off"></label>
+        <div class="field"><span class="field-label">Skin tone</span><div class="swatch-row">${swatches(CHARACTER_SKIN_TONES, game.character.skinTone, 'skin-tone')}</div></div>
+        <div class="field"><span class="field-label">Hair</span><div class="chip-row">${chips(CHARACTER_HAIR_STYLES, game.character.hairStyle, 'hair-style')}</div></div>
+        <div class="field"><span class="field-label">Hair colour</span><div class="swatch-row">${swatches(CHARACTER_HAIR_COLOURS, game.character.hairColour, 'hair-colour')}</div></div>
+        <p class="hint" style="margin:0">Your outfit changes every 5 levels, and your character wears the gear you equip.</p>
+      </div>
+      <div class="sheet-footer"><button type="button" class="primary-button" data-action="close-sheet">Done</button></div>
+    </div>`, sheetElement => {
+    sheet.style.setProperty('--sheet-accent', 'var(--game)');
+    const update = changes => {
+      appData.settings.game = sanitizeGameSettings({ ...appData.settings.game, character: { ...appData.settings.game.character, ...changes } });
+      saveData();
+      renderActiveView();
+      sheetElement.querySelector('[data-character-preview]').innerHTML = buildCharacterFigure({ extraClass: 'character-large' });
+    };
+    sheetElement.querySelector('[data-character-name]').addEventListener('change', event => update({ name: event.target.value }));
+    for (const [dataName, field] of [['skinTone', 'skinTone'], ['hairStyle', 'hairStyle'], ['hairColour', 'hairColour']]) {
+      for (const button of sheetElement.querySelectorAll(`[data-${dataName.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`)}]`)) {
+        button.addEventListener('click', () => {
+          update({ [field]: button.dataset[dataName] });
+          for (const other of sheetElement.querySelectorAll(`[data-${dataName.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`)}]`)) {
+            other.classList.toggle('selected', other === button);
+            other.setAttribute('aria-pressed', String(other === button));
+          }
+        });
+      }
+    }
+  });
 }
 
 function openGameSettingsSheet() {
@@ -12848,6 +13174,75 @@ function buildGearArt(slotKey, color = '#c97a3a') {
   return `<svg class="item-art" viewBox="0 0 64 64" aria-hidden="true">${shapes[slotKey] || shapes.charm}</svg>`;
 }
 
+/* ---------- The 3D character: stacked layers from character.webp (the emoji avatar is the fallback) ---------- */
+
+let characterArtStatus = 'idle';   // idle → loading → ready, or missing
+
+function loadCharacterArt() {
+  if (characterArtStatus !== 'idle') return;
+  characterArtStatus = 'loading';
+  const image = new Image();
+  image.onload = () => {
+    characterArtStatus = 'ready';
+    if (!sheetIsOpen) renderActiveView();
+  };
+  image.onerror = () => { characterArtStatus = 'missing'; };
+  image.src = CHARACTER_FILE;
+}
+
+/** The outfit stage for a level: a new outfit every 5 levels, the Healthiest Self kit at 25 (or after the capstone). */
+function getCharacterStage(level = appData.settings.game.level) {
+  if (appData.settings.game.capstoneCompletedOn) return CHARACTER_STAGES[CHARACTER_STAGES.length - 1];
+  return [...CHARACTER_STAGES].reverse().find(stage => level >= stage.fromLevel) || CHARACTER_STAGES[0];
+}
+
+/** Where a layer sits in character.webp, from the same order the Blender script writes. */
+function findCharacterLayerIndex(layer, poseKey) {
+  const poseIndex = CHARACTER_POSES.indexOf(poseKey);
+  if (poseIndex === -1) return -1;
+  const bodyCount = CHARACTER_STAGES.length * CHARACTER_SKIN_TONES.length;
+  const hairCount = CHARACTER_HAIR_STYLES.length * CHARACTER_HAIR_COLOURS.length;
+  let offset = -1;
+  if (layer.type === 'body') {
+    const stageIndex = CHARACTER_STAGES.findIndex(stage => stage.key === layer.stage);
+    const toneIndex = CHARACTER_SKIN_TONES.findIndex(tone => tone.key === layer.skinTone);
+    if (stageIndex !== -1 && toneIndex !== -1) offset = stageIndex * CHARACTER_SKIN_TONES.length + toneIndex;
+  } else if (layer.type === 'hair') {
+    const styleIndex = CHARACTER_HAIR_STYLES.findIndex(style => style.key === layer.hairStyle);
+    const colourIndex = CHARACTER_HAIR_COLOURS.findIndex(colour => colour.key === layer.hairColour);
+    if (styleIndex !== -1 && colourIndex !== -1) offset = bodyCount + styleIndex * CHARACTER_HAIR_COLOURS.length + colourIndex;
+  } else if (layer.type === 'gear') {
+    const gearIndex = CHARACTER_GEAR_KEYS.indexOf(layer.itemKey);
+    if (gearIndex !== -1) offset = bodyCount + hairCount + gearIndex;
+  }
+  return offset === -1 ? -1 : poseIndex * CHARACTER_LAYERS_PER_POSE + offset;
+}
+
+/** The layers for a look: body, hair, then the equipped gear in drawing order. */
+function listCharacterLayers({ skinTone, hairStyle, hairColour, stage, equipped = {} }) {
+  const gear = CHARACTER_GEAR_ORDER.map(slotKey => equipped[slotKey]).filter(Boolean).map(itemKey => ({ type: 'gear', itemKey }));
+  return [{ type: 'body', stage, skinTone }, { type: 'hair', hairStyle, hairColour }, ...gear];
+}
+
+/**
+ * Your character in a pose, wearing your gear (or a preview look). Falls back to the emoji avatar until character.webp has
+ * loaded, or if it's missing. Size it with font-size or width on the outer element.
+ */
+function buildCharacterFigure({ pose = 'idle', look = null, extraClass = '', label = '' } = {}) {
+  const game = appData.settings.game;
+  const character = game.character;
+  const accessibility = label ? `role="img" aria-label="${escapeHtml(label)}"` : 'aria-hidden="true"';
+  if (characterArtStatus === 'idle') loadCharacterArt();
+  if (characterArtStatus !== 'ready') return `<span class="character-figure character-fallback ${extraClass}" ${accessibility}>${escapeHtml(character.avatar)}</span>`;
+  const layers = listCharacterLayers(look || { skinTone: character.skinTone, hairStyle: character.hairStyle, hairColour: character.hairColour, stage: getCharacterStage().key, equipped: game.equipped });
+  const layerHtml = layers.map(layer => findCharacterLayerIndex(layer, pose)).filter(index => index !== -1).map(index => {
+    const column = index % CHARACTER_COLUMNS;
+    const row = Math.floor(index / CHARACTER_COLUMNS);
+    return `<span class="character-layer" style="background-size:${CHARACTER_COLUMNS * 100}% ${CHARACTER_ROWS * 100}%;background-position:${roundTo((column * 100) / (CHARACTER_COLUMNS - 1), 4)}% ${roundTo((row * 100) / (CHARACTER_ROWS - 1), 4)}%"></span>`;
+  }).join('');
+  return `<span class="character-figure ${extraClass}" data-pose="${pose}" ${accessibility}>${layerHtml}</span>`;
+}
+
 let gameArtStatus = 'idle';   // idle → loading → ready, or missing (then the SVG and emoji art stay)
 
 /** Starts loading the sprite sheet the first time game art is drawn; redraws the screen once it is ready. */
@@ -13016,6 +13411,10 @@ function simulateFight(player, enemy, random, state) {
   const log = [];
   let playerHealth = state.health;
   let enemyHealth = enemy.health;
+  // Optional turn record for the animated replay (compact arrays; see DUNGEON_EVENT_CODES).
+  const record = state.events || null;
+  const recordHealth = value => Math.max(0, Math.round(value));
+  if (record) record.push(['s', state.enemyIndex || 0, recordHealth(playerHealth), recordHealth(enemyHealth)]);
   const hit = (attacker, defender) => {
     const isCritical = random() < attacker.criticalChance;
     const damage = Math.max(1, attacker.attack - defender.defence * 0.6) * (isCritical ? 1.5 : 1) * (1 - DUNGEON_DIFFICULTY.variance + 2 * DUNGEON_DIFFICULTY.variance * random());
@@ -13032,21 +13431,30 @@ function simulateFight(player, enemy, random, state) {
         if (side === 'player') {
           const { damage, isCritical } = hit(player, enemy);
           enemyHealth -= damage;
+          if (record) record.push(['p', damage, isCritical ? 1 : 0, hitIndex ? 1 : 0, recordHealth(enemyHealth)]);
           if (round <= 3 || isCritical || enemyHealth <= 0) log.push(`You hit ${enemy.name} for ${damage}${isCritical ? ' (critical!)' : ''}${hitIndex ? ' (combo)' : ''}.`);
         } else {
           const { damage, isCritical } = hit(enemy, player);
           playerHealth -= damage;
+          if (record) record.push(['e', damage, isCritical ? 1 : 0, hitIndex ? 1 : 0, recordHealth(playerHealth)]);
           if (round <= 3 || isCritical || playerHealth <= 0) log.push(`${enemy.name} hits you for ${damage}${isCritical ? ' (critical!)' : ''}${hitIndex ? ' (combo)' : ''}.`);
         }
       }
     }
-    if (enemyHealth <= 0) return { won: true, rounds: round, health: Math.max(1, playerHealth), log: [...log, `${enemy.icon} ${enemy.name} is defeated in ${round} rounds.`] };
-    if (enemy.poison) playerHealth -= enemy.poison;
+    if (enemyHealth <= 0) {
+      if (record) record.push(['w', 'd']);
+      return { won: true, rounds: round, health: Math.max(1, playerHealth), log: [...log, `${enemy.icon} ${enemy.name} is defeated in ${round} rounds.`] };
+    }
+    if (enemy.poison) {
+      playerHealth -= enemy.poison;
+      if (record) record.push(['x', Math.round(enemy.poison), recordHealth(playerHealth)]);
+    }
     if (playerHealth > 0 && playerHealth < player.health / 3 && state.potions > 0) {
       state.potions -= 1;
       state.potionsUsed += 1;
       playerHealth = Math.min(player.health, playerHealth + 0.4 * player.health);
       log.push('🧪 You drink a potion.');
+      if (record) record.push(['o', recordHealth(playerHealth)]);
     }
     if (playerHealth <= 0) {
       if (enemy.isBoss && state.revives > 0) {
@@ -13054,13 +13462,21 @@ function simulateFight(player, enemy, random, state) {
         state.revivesUsed += 1;
         playerHealth = player.health / 2;
         log.push('🪶 The revive feather brings you back!');
+        if (record) record.push(['r', recordHealth(playerHealth)]);
       } else {
+        if (record) record.push(['l', 'f']);
         return { won: false, rounds: round, health: 0, enemyHealthLeft: Math.max(0, enemyHealth), log: [...log, `You fall to ${enemy.name} in round ${round}.`] };
       }
     }
+    const healthBeforeHealing = playerHealth;
     playerHealth = Math.min(player.health, playerHealth + player.healing);
-    if (enemy.survivalRounds && round >= enemy.survivalRounds) return { won: true, rounds: round, health: Math.max(1, playerHealth), log: [...log, `${enemy.icon} ${enemy.name} runs out of breath after ${round} rounds. You outlasted it!`] };
+    if (record && Math.round(playerHealth) > Math.round(healthBeforeHealing)) record.push(['h', Math.round(playerHealth - healthBeforeHealing), recordHealth(playerHealth)]);
+    if (enemy.survivalRounds && round >= enemy.survivalRounds) {
+      if (record) record.push(['w', 'o']);
+      return { won: true, rounds: round, health: Math.max(1, playerHealth), log: [...log, `${enemy.icon} ${enemy.name} runs out of breath after ${round} rounds. You outlasted it!`] };
+    }
   }
+  if (record) record.push(['l', 't']);
   return { won: false, rounds: DUNGEON_MAXIMUM_ROUNDS, health: Math.max(0, playerHealth), enemyHealthLeft: enemyHealth, log: [...log, `${enemy.name} outlasts you.`] };
 }
 
@@ -13069,18 +13485,31 @@ function simulateFloor(player, floor, dateKey, state) {
   const { mobs, boss } = buildFloorEnemies(floor, dateKey);
   const random = createSeededRandom(`${formatDailySeed(dateKey)}|dungeon|${floor}`);
   const log = [`— Floor ${floor} —`];
-  for (const enemy of [...mobs, boss]) {
-    const result = simulateFight(player, enemy, random, state);
-    log.push(...result.log);
-    if (!result.won) return { cleared: false, lostTo: enemy, log, enemyHealthLeft: result.enemyHealthLeft };
-    state.health = Math.min(player.health, result.health + DUNGEON_HEAL_BETWEEN_FIGHTS * player.health);
+  const enemies = [...mobs, boss];
+  const events = state.recordTurns ? [] : null;
+  const battle = events ? {
+    floor, playerHealth: Math.round(player.health), events,
+    enemies: enemies.map(enemy => ({ key: enemy.isBoss ? enemy.bossKey : enemy.key, name: enemy.name, isBoss: enemy.isBoss, health: Math.round(enemy.health) }))
+  } : null;
+  try {
+    for (const [enemyIndex, enemy] of enemies.entries()) {
+      if (events) { state.events = events; state.enemyIndex = enemyIndex; }
+      const result = simulateFight(player, enemy, random, state);
+      log.push(...result.log);
+      if (!result.won) return { cleared: false, lostTo: enemy, log, enemyHealthLeft: result.enemyHealthLeft, battle };
+      state.health = Math.min(player.health, result.health + DUNGEON_HEAL_BETWEEN_FIGHTS * player.health);
+      if (events && enemyIndex < enemies.length - 1) events.push(['b', Math.round(state.health)]);
+    }
+    return { cleared: true, boss, log, battle };
+  } finally {
+    delete state.events;
+    delete state.enemyIndex;
   }
-  return { cleared: true, boss, log };
 }
 
 /** A whole run: floor after floor from where you are up to your limit, until a loss. Nothing is saved here. */
 function simulateDungeonRun({ player, startFloor, floorLimit, dateKey, potions = 0, revives = 0 }) {
-  const state = { health: player.health, potions, revives, potionsUsed: 0, revivesUsed: 0 };
+  const state = { health: player.health, potions, revives, potionsUsed: 0, revivesUsed: 0, recordTurns: true };
   const floors = [];
   let floor = startFloor;
   for (; floor <= floorLimit; floor += 1) {
@@ -13154,11 +13583,12 @@ function startDungeonRun({ useElixir = false } = {}) {
   const lostFloor = run.lost ? run.floors[run.floors.length - 1] : null;
   const advice = lostFloor ? buildLossAdvice(player, lostFloor.floor, todayKey, lostFloor.lostTo) : null;
   const log = run.floors.flatMap(floor => floor.log).slice(-36);
-  game.dungeon.runsByDate = { ...game.dungeon.runsByDate, [todayKey]: { startFloor, floorReached: run.lastFloor, gold, won: !run.lost, log, drops: drops.map(item => item.key), advice: advice ? advice.text : '', potionsUsed: run.state.potionsUsed, revivesUsed: run.state.revivesUsed } };
+  const battle = run.floors.length ? run.floors[run.floors.length - 1].battle : null;
+  game.dungeon.runsByDate = { ...game.dungeon.runsByDate, [todayKey]: { startFloor, floorReached: run.lastFloor, gold, won: !run.lost, log, drops: drops.map(item => item.key), advice: advice ? advice.text : '', battle, potionsUsed: run.state.potionsUsed, revivesUsed: run.state.revivesUsed } };
   if (gold > 0) awardBonusCoins(`dungeon-${todayKey}`, todayKey, gold, `Dungeon run (floor ${run.lastFloor})`);
   saveData();
   renderActiveView();
-  openDungeonResultSheet(todayKey);
+  openDungeonReplaySheet(todayKey);
   return run;
 }
 
@@ -13190,13 +13620,195 @@ function buildDungeonHtml() {
     <div class="floor-strip">${floorStrip}</div>
     ${todayRun
       ? `<p style="margin:8px 0 4px">${todayRun.won ? '🏆' : '💤'} Today's run: ${todayRun.won ? `cleared up to floor ${todayRun.floorReached}` : `reached floor ${todayRun.floorReached}`} · +${formatNumber(todayRun.gold)} gold</p>
-         <button type="button" class="secondary-button" data-action="open-dungeon-result" data-value="${todayKey}">See the fight</button>
+         <button type="button" class="secondary-button" data-action="open-dungeon-replay" data-value="${todayKey}">See the fight</button>
          <p class="hint" style="margin-top:6px">One run a day: the next one opens tomorrow.</p>`
       : isPaused ? '<p class="hint" style="margin-top:8px">Paused while your journey is paused (injury mode or Game mode off). Nothing is lost.</p>'
       : `<div class="next-boss">${buildGameSprite(`boss-${boss.key}`, { extraClass: 'boss-portrait' })}<p style="margin:8px 0 4px">Next: floor ${nextFloor}, guarded by ${boss.icon} <strong>${escapeHtml(boss.name)}</strong> (needs ${escapeHtml(boss.needLabel)})</p></div>
          <div class="button-grid"><button type="button" class="primary-button" data-action="start-dungeon-run">⚔️ Today's run</button>${game.consumables.elixir > 0 ? '<button type="button" class="secondary-button" data-action="start-dungeon-run-elixir">⚗️ Run with an elixir</button>' : ''}</div>
          <p class="hint" style="margin-top:6px">An autobattle with your stats and gear, the same fight all day. Win gold once a day (up to ${DUNGEON_RUN_GOLD_LARGEST}), and bosses drop gear. Losing costs nothing.</p>`}
   </div></section>`;
+}
+
+/* ---------- The animated replay: your character against the floor's monsters and boss, turn by turn ---------- */
+
+/** How long each turn shows at normal speed (milliseconds). Long fights are sped up to about DUNGEON_REPLAY_LONGEST. */
+const DUNGEON_REPLAY_TIMINGS = { s: 1000, p: 650, e: 650, x: 450, o: 700, r: 1000, h: 260, b: 600, w: 1000, l: 1300 };
+const DUNGEON_REPLAY_LONGEST = 60000;
+let dungeonReplay = null;   // { timer, eventIndex, speed, isPaused, battle, element }
+
+function buildEnemyArt(enemy) {
+  const fallback = enemy.isBoss ? (DUNGEON_BOSSES.find(boss => boss.key === enemy.key) || {}).icon : (DUNGEON_MOBS.find(mob => mob.key === enemy.key) || {}).icon;
+  return buildGameSprite(enemy.isBoss ? `boss-${enemy.key}` : `mob-${enemy.key}`, { fallback: `<span class="battle-emoji">${fallback || '👾'}</span>`, label: enemy.name });
+}
+
+function openDungeonReplaySheet(dateKey) {
+  const run = appData.settings.game.dungeon.runsByDate[dateKey];
+  if (!run || !run.battle) { openDungeonResultSheet(dateKey); return; }
+  const battle = run.battle;
+  const reducesMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  openSheet(`
+    <div class="sheet-form" data-battle-sheet>
+      ${buildSheetHeader(`⚔️ Floor ${battle.floor}`)}
+      <div class="sheet-body">
+        <div class="battle-stage" data-battle-stage>
+          <div class="battle-banner" data-battle-banner>Floor ${battle.floor}</div>
+          <div class="battle-side battle-player">
+            <div class="battle-health"><span class="battle-name">${escapeHtml(appData.settings.game.character.name)}</span><span class="battle-bar"><span data-player-bar style="width:100%"></span></span><span class="battle-number" data-player-number>${formatNumber(battle.playerHealth)}</span></div>
+            <div class="battle-actor" data-player-actor>${buildCharacterFigure({ pose: 'ready', extraClass: 'battle-figure', label: 'You' })}</div>
+          </div>
+          <div class="battle-side battle-enemy">
+            <div class="battle-health"><span class="battle-name" data-enemy-name></span><span class="battle-bar enemy"><span data-enemy-bar style="width:100%"></span></span><span class="battle-number" data-enemy-number></span></div>
+            <div class="battle-actor" data-enemy-actor></div>
+          </div>
+          <div class="battle-floaters" data-battle-floaters aria-hidden="true"></div>
+          <p class="visually-hidden" aria-live="polite" data-battle-announce></p>
+        </div>
+        <div class="battle-controls">
+          <button type="button" class="chip" data-battle-control="play">${reducesMotion ? 'Play' : 'Pause'}</button>
+          <button type="button" class="chip" data-battle-control="speed">1×</button>
+          <button type="button" class="chip" data-battle-control="skip">Skip to the end</button>
+        </div>
+        <p class="hint" style="margin:6px 0 0">${run.startFloor < battle.floor ? `Floors ${run.startFloor}–${battle.floor - 1} cleared on the way. ` : ''}The same seeded fight as your result; tap Results for the full log and advice.</p>
+      </div>
+      <div class="sheet-footer"><button type="button" class="primary-button" data-action="open-dungeon-result" data-value="${dateKey}">Results</button></div>
+    </div>`, sheetElement => {
+    sheet.style.setProperty('--sheet-accent', 'var(--game)');
+    const stage = sheetElement.querySelector('[data-battle-stage]');
+    const baseLength = battle.events.reduce((total, event) => total + DUNGEON_REPLAY_TIMINGS[event[0]], 0);
+    dungeonReplay = { timer: null, eventIndex: 0, speed: 1, pace: Math.max(1, baseLength / DUNGEON_REPLAY_LONGEST), isPaused: reducesMotion, battle, element: stage, enemyHealth: 1, enemy: null };
+    showBattleEvent(dungeonReplay, ['s', 0, battle.playerHealth, battle.enemies[0].health], true);
+    sheetElement.querySelector('[data-battle-control="play"]').addEventListener('click', event => {
+      dungeonReplay.isPaused = !dungeonReplay.isPaused;
+      event.currentTarget.textContent = dungeonReplay.isPaused ? 'Play' : 'Pause';
+      if (!dungeonReplay.isPaused) scheduleBattleStep(dungeonReplay, 0);
+    });
+    sheetElement.querySelector('[data-battle-control="speed"]').addEventListener('click', event => {
+      dungeonReplay.speed = dungeonReplay.speed === 1 ? 2 : dungeonReplay.speed === 2 ? 4 : 1;
+      event.currentTarget.textContent = `${dungeonReplay.speed}×`;
+    });
+    sheetElement.querySelector('[data-battle-control="skip"]').addEventListener('click', () => skipBattleReplay(dungeonReplay));
+    if (!dungeonReplay.isPaused) scheduleBattleStep(dungeonReplay, 700);
+  });
+}
+
+function scheduleBattleStep(replay, delay) {
+  clearTimeout(replay.timer);
+  replay.timer = setTimeout(() => {
+    if (!replay.element.isConnected || replay !== dungeonReplay || replay.isPaused) return;
+    if (replay.eventIndex >= replay.battle.events.length) return;
+    const event = replay.battle.events[replay.eventIndex];
+    replay.eventIndex += 1;
+    showBattleEvent(replay, event, false);
+    scheduleBattleStep(replay, DUNGEON_REPLAY_TIMINGS[event[0]] / replay.pace / replay.speed);
+  }, delay);
+}
+
+/** Shows the last state straight away (health bars, who won) without playing every turn. */
+function skipBattleReplay(replay) {
+  clearTimeout(replay.timer);
+  const events = replay.battle.events;
+  const lastStart = events.map(event => event[0]).lastIndexOf('s');
+  for (let index = replay.eventIndex; index < events.length; index += 1) {
+    if (events[index][0] === 's' && index === lastStart) showBattleEvent(replay, events[index], true);
+    else if (index >= lastStart) showBattleEvent(replay, events[index], true);
+  }
+  replay.eventIndex = events.length;
+  const playButton = replay.element.closest('.sheet').querySelector('[data-battle-control="play"]');
+  if (playButton) { playButton.textContent = 'Play'; replay.isPaused = true; }
+}
+
+function addBattleFloater(replay, side, text, kind) {
+  const floater = document.createElement('span');
+  floater.className = `battle-floater ${side} ${kind}`;
+  floater.textContent = text;
+  replay.element.querySelector('[data-battle-floaters]').append(floater);
+  setTimeout(() => floater.remove(), 1100);
+}
+
+function setBattleHealth(replay, side, value, maximum) {
+  const bar = replay.element.querySelector(side === 'player' ? '[data-player-bar]' : '[data-enemy-bar]');
+  const number = replay.element.querySelector(side === 'player' ? '[data-player-number]' : '[data-enemy-number]');
+  bar.style.width = `${Math.max(0, Math.min(100, (value / Math.max(1, maximum)) * 100))}%`;
+  number.textContent = formatNumber(Math.max(0, value));
+}
+
+function setPlayerPose(replay, poseKey, duration = 0) {
+  const actor = replay.element.querySelector('[data-player-actor]');
+  actor.innerHTML = buildCharacterFigure({ pose: poseKey, extraClass: 'battle-figure', label: 'You' });
+  if (duration) setTimeout(() => { if (actor.isConnected && replay === dungeonReplay) actor.innerHTML = buildCharacterFigure({ pose: 'ready', extraClass: 'battle-figure', label: 'You' }); }, duration);
+}
+
+function pulse(element, className) {
+  element.classList.remove(className);
+  void element.offsetWidth;
+  element.classList.add(className);
+}
+
+/** One turn on the stage. quiet = jump there without floaters or movement (start-up and Skip). */
+function showBattleEvent(replay, event, quiet) {
+  const stage = replay.element;
+  const battle = replay.battle;
+  const playerActor = stage.querySelector('[data-player-actor]');
+  const enemyActor = stage.querySelector('[data-enemy-actor]');
+  const announce = text => { stage.querySelector('[data-battle-announce]').textContent = text; };
+  const [code] = event;
+  if (code === 's') {
+    const enemy = battle.enemies[event[1]] || battle.enemies[0];
+    replay.enemy = enemy;
+    stage.querySelector('[data-enemy-name]').textContent = enemy.name;
+    enemyActor.innerHTML = buildEnemyArt(enemy);
+    enemyActor.classList.toggle('boss', enemy.isBoss);
+    enemyActor.classList.remove('defeated');
+    playerActor.classList.remove('defeated');
+    setBattleHealth(replay, 'player', event[2], battle.playerHealth);
+    setBattleHealth(replay, 'enemy', event[3], enemy.health);
+    stage.querySelector('[data-battle-banner]').textContent = `Floor ${battle.floor} · ${enemy.isBoss ? 'Boss' : `Fight ${event[1] + 1} of ${battle.enemies.length}`}: ${enemy.name}`;
+    if (!quiet) { pulse(enemyActor, 'enter'); announce(`${enemy.name} appears.`); }
+    setPlayerPose(replay, 'ready');
+  } else if (code === 'p') {
+    setBattleHealth(replay, 'enemy', event[4], replay.enemy.health);
+    if (!quiet) {
+      setPlayerPose(replay, 'attack', 320);
+      pulse(playerActor, 'lunge');
+      pulse(enemyActor, 'struck');
+      addBattleFloater(replay, 'enemy', `−${formatNumber(event[1])}${event[2] ? ' Critical!' : ''}${event[3] ? ' Combo' : ''}`, event[2] ? 'critical' : 'damage');
+      announce(`You hit for ${event[1]}.`);
+    }
+  } else if (code === 'e') {
+    setBattleHealth(replay, 'player', event[4], battle.playerHealth);
+    if (!quiet) {
+      setPlayerPose(replay, 'hit', 320);
+      pulse(enemyActor, 'lunge');
+      pulse(playerActor, 'struck');
+      addBattleFloater(replay, 'player', `−${formatNumber(event[1])}${event[2] ? ' Critical!' : ''}${event[3] ? ' Combo' : ''}`, event[2] ? 'critical' : 'damage');
+      announce(`${replay.enemy.name} hits you for ${event[1]}.`);
+    }
+  } else if (code === 'x') {
+    setBattleHealth(replay, 'player', event[2], battle.playerHealth);
+    if (!quiet) addBattleFloater(replay, 'player', `☠ −${formatNumber(event[1])}`, 'poison');
+  } else if (code === 'o') {
+    setBattleHealth(replay, 'player', event[1], battle.playerHealth);
+    if (!quiet) { addBattleFloater(replay, 'player', '🧪 Potion!', 'heal'); announce('You drink a potion.'); }
+  } else if (code === 'r') {
+    setBattleHealth(replay, 'player', event[1], battle.playerHealth);
+    playerActor.classList.remove('defeated');
+    if (!quiet) { addBattleFloater(replay, 'player', '🪶 Back up!', 'heal'); announce('The revive feather brings you back.'); }
+  } else if (code === 'h') {
+    setBattleHealth(replay, 'player', event[2], battle.playerHealth);
+    if (!quiet) addBattleFloater(replay, 'player', `+${formatNumber(event[1])}`, 'heal small');
+  } else if (code === 'b') {
+    setBattleHealth(replay, 'player', event[1], battle.playerHealth);
+    if (!quiet) addBattleFloater(replay, 'player', 'Catch your breath', 'heal');
+  } else if (code === 'w') {
+    enemyActor.classList.add('defeated');
+    stage.querySelector('[data-battle-banner]').textContent = event[1] === 'o' ? `${replay.enemy.name} runs out of breath!` : `${replay.enemy.name} is defeated!`;
+    if (!quiet) { setPlayerPose(replay, 'attack', 500); announce(stage.querySelector('[data-battle-banner]').textContent); }
+  } else if (code === 'l') {
+    playerActor.classList.add('defeated');
+    setPlayerPose(replay, 'hit');
+    stage.querySelector('[data-battle-banner]').textContent = event[1] === 't' ? `${replay.enemy.name} outlasts you. Run over` : `You fall to ${replay.enemy.name}. Run over`;
+    if (!quiet) announce(stage.querySelector('[data-battle-banner]').textContent);
+  }
 }
 
 function openDungeonResultSheet(dateKey) {
@@ -13212,6 +13824,7 @@ function openDungeonResultSheet(dateKey) {
       ${buildSheetHeader(run.won ? '🏆 Run complete' : '💤 Run over')}
       <div class="sheet-body">
         ${lineup}
+        ${run.battle ? `<button type="button" class="secondary-button" data-action="open-dungeon-replay" data-value="${dateKey}">⚔️ Watch the fight</button>` : ''}
         <p style="margin:0"><strong>${run.won ? `Cleared to floor ${run.floorReached}` : `Fell on floor ${run.floorReached}`}</strong> · +${formatNumber(run.gold)} gold${run.potionsUsed ? ` · ${run.potionsUsed} potion${run.potionsUsed === 1 ? '' : 's'} used` : ''}${run.revivesUsed ? ' · revive used' : ''}</p>
         ${dropNames.length ? `<p class="income-text" style="margin:0">Boss drop: ${escapeHtml(joinWithAnd(dropNames))}!</p>` : ''}
         ${run.advice ? `<div class="loss-coach"><strong>Next step</strong><p style="margin:4px 0 0">${escapeHtml(run.advice)}</p></div>` : ''}
@@ -14364,17 +14977,20 @@ function buildItemArt(itemKey, { label = '', extraClass = '', tier = 'gold' } = 
 
 const TAB_ICONS = {
   food: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8 2.5v3M16 2.5v3M4 9.5h16M8.5 14.5l2.2 2.2 4.8-4.8"/></svg>',
-  records: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20.5h7M10 17h4"/></svg>',
+  records: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 8v8M17.5 8v8M3.5 10v4M20.5 10v4M6.5 12h11"/></svg>',
   money: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M15.5 14.5h2.5"/><path d="M7 6l8-3 1.2 3"/></svg>',
   weight: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M8.5 10a5 5 0 0 1 7 0M12 10l1.5-2"/></svg>',
   stats: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-8M12 20V5M19 20v-11M3 20h18"/></svg>',
   quests: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/></svg>',
   level: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9L3.5 9.7l5.9-.8z"/></svg>'
 };
-const CLASSIC_TABS = [{ value: 'food', label: 'Today' }, { value: 'records', label: 'PRs' }, { value: 'money', label: 'Money' }, { value: 'weight', label: 'Weight' }, { value: 'stats', label: 'Stats' }];
+const CLASSIC_TABS = [{ value: 'food', label: 'Today' }, { value: 'records', label: 'Train' }, { value: 'money', label: 'Money' }, { value: 'weight', label: 'Weight' }, { value: 'stats', label: 'Stats' }];
 const GAME_TABS = [{ value: 'quests', label: 'Quests' }, { value: 'weight', label: 'Weight' }, { value: 'stats', label: 'Stats' }, { value: 'level', label: 'Level' }];
-const QUESTS_SUB_TABS = [{ value: 'food', label: 'Calories' }, { value: 'records', label: 'PRs' }, { value: 'money', label: 'Money' }];
+const QUESTS_SUB_TABS = [{ value: 'food', label: 'Calories' }, { value: 'records', label: 'Train' }, { value: 'money', label: 'Money' }];
 const LAST_QUESTS_VIEW_KEY = 'dailyTracker.lastQuestsView';
+/** The Level tab in three parts, so "what do I do today" is one short screen. */
+const LEVEL_SECTIONS = [{ value: 'today', label: 'Today' }, { value: 'character', label: 'Character' }, { value: 'collection', label: 'Collection' }];
+const LAST_LEVEL_SECTION_KEY = 'dailyTracker.lastLevelSection';
 const WELCOME_SEEN_KEY = 'dailyTracker.welcomeSeen';
 const HIDE_FLAGGED_FOODS_KEY = 'dailyTracker.hideFlaggedFoods';
 
@@ -14393,6 +15009,28 @@ function isGameModeOn() {
 /** The bottom-bar tab a screen belongs to: with Game mode on, Calories, PRs and Money all sit under Quests. */
 function getTabForView(viewName) {
   return isGameModeOn() && QUESTS_VIEWS.includes(viewName) ? 'quests' : viewName;
+}
+
+function getLevelSection() {
+  const savedSection = readDevicePreference(LAST_LEVEL_SECTION_KEY);
+  return LEVEL_SECTIONS.some(section => section.value === savedSection) ? savedSection : 'today';
+}
+
+function setLevelSection(sectionValue) {
+  if (!LEVEL_SECTIONS.some(section => section.value === sectionValue)) return;
+  writeDevicePreference(LAST_LEVEL_SECTION_KEY, sectionValue);
+  if (activeView === 'level') {
+    for (const sectionElement of views.level.querySelectorAll('[data-level-section]')) sectionElement.hidden = sectionElement.dataset.levelSection !== sectionValue;
+    for (const button of views.level.querySelectorAll('.level-sections button')) button.classList.toggle('active', button.dataset.value === sectionValue);
+    updateSegmentedIndicators(views.level);
+  }
+}
+
+/** Opens the Level tab on one of its parts (e.g. Character for the equipment). */
+function openLevelSection(sectionValue) {
+  writeDevicePreference(LAST_LEVEL_SECTION_KEY, sectionValue);
+  if (activeView === 'level') setLevelSection(sectionValue);
+  else setView('level');
 }
 
 function getLastQuestsView() {
@@ -14422,7 +15060,7 @@ function buildQuestsHeaderHtml() {
   const subTabs = buildSegmented('questsSubTab', QUESTS_SUB_TABS, activeView, 'switch-view', 'quests-sub-tabs');
   const movedTip = appData.settings.game.movedTipSeen ? '' : `
     <div class="page-tip moved-tip">
-      <p>We moved things: Today is now <strong>Quests › Calories</strong>, PRs is <strong>Quests › PRs</strong> and Money is <strong>Quests › Money</strong>. Everything is still here.</p>
+      <p>We moved things: Today is now <strong>Quests › Calories</strong>, your workout and PRs are <strong>Quests › Train</strong> and Money is <strong>Quests › Money</strong>. Everything is still here.</p>
       <button type="button" class="page-tip-close" data-action="dismiss-moved-tip" aria-label="Dismiss">×</button>
     </div>`;
   return `<div class="quests-header">${buildGameStripHtml()}${subTabs}${movedTip}</div>`;
@@ -14526,6 +15164,7 @@ const clickActions = {
   'start-dungeon-run': () => startDungeonRun(),
   'start-dungeon-run-elixir': () => startDungeonRun({ useElixir: true }),
   'open-dungeon-result': dateKey => openDungeonResultSheet(dateKey),
+  'open-dungeon-replay': dateKey => openDungeonReplaySheet(dateKey),
   'open-coin-rules': () => openCoinRulesSheet(),
   'undo-redemption': value => undoRedemption(value),
   'toggle-equip': value => toggleEquipTrophy(value),
@@ -14547,6 +15186,11 @@ const clickActions = {
   'open-health-profile': () => openHealthProfileSheet(),
   'open-changelog': () => openChangelogSheet(),
   'open-support': () => openSupportSheet(),
+  'open-character-sheet': () => openCharacterSheet(),
+  'open-weekly-review': mondayKey => openWeeklyReviewSheet(isValidDateKey(mondayKey) ? mondayKey : undefined),
+  'dismiss-weekly-review': mondayKey => dismissWeeklyReview(mondayKey),
+  'set-level-section': sectionValue => setLevelSection(sectionValue),
+  'open-level-section': sectionValue => openLevelSection(sectionValue),
   'open-exercise-records': value => openExerciseRecordsSheet(value),
   'records-sort': value => changeRecordsSort(value),
   'log-listed-exercise': exerciseName => openWorkoutSheet(null, exerciseName),

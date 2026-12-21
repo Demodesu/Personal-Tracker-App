@@ -46,18 +46,21 @@ Scan it with your phone's camera. In the app, tap **☕ Support Daily Tracker** 
 - ⚖️ **Energy balance** on Today: your calorie deficit or surplus for the day, the last 7 days and since you started, roughly what it means in body weight, and what your scale actually did.
 - 🍽️ Food name dropdown: My foods and foods you've logged before, with your last calories and protein.
 - 💪 Exercise name dropdown (your exercises with your last session, plus common ones), and rename or merge an exercise everywhere.
-- 🏆 **PRs** tab: a sortable table (tap any column) of every exercise's heaviest set, estimated 1-rep max and progress since you started, with rep maxes (1, 3, 5, 8, 10, 12 reps) and the full PR history per exercise. A PR is a set heavier than ever, or more reps than ever at that weight or heavier (for bodyweight exercises, more reps than ever). A lighter session never counts against you: progress is your best compared with your first.
+- 🏆 **Train** tab (personal records): a sortable table (tap any column) of every exercise's heaviest set, estimated 1-rep max and progress since you started, with rep maxes (1, 3, 5, 8, 10, 12 reps) and the full PR history per exercise. A PR is a set heavier than ever, or more reps than ever at that weight or heavier (for bodyweight exercises, more reps than ever). A lighter session never counts against you: progress is your best compared with your first.
 - 💾 Save / restore your data as a `.json` file, and export to Excel or CSV.
 - 🧮 Body & calorie calculator (BMI, body fat, BMR, daily calories, protein) based on published formulas, with references in the app. Set your goal as a weekly pace (slider) or a target body fat % / weight by a date.
 - 🔥 Calories burned from steps and workouts (all 1,111 activities of the 2024 Compendium, searchable, plus automatic weight-training estimates), optionally added to your daily food goal.
 - 🔎 Search 9,728 foods (5,287 from USDA FoodData Central, 2,854 from the UK's CoFID and 1,587 from the Australian Food Composition Database) and log them by portion.
 - 🍽️ Recommended eats: with calories left, healthy ideas that fit (e.g. 1 Cavendish banana, roughly 100–120 g, for 95–114 kcal), protein-rich first when you still need protein.
-- 📋 **Today's workout** (PRs tab): Push and Pull days take turns, with 4 exercises (always one for the legs) plus a stretch, chosen from a 43-exercise beginner library. Pick today's style: bodyweight, free weights or compound. Each exercise has a 3D how-to animation, step-by-step instructions and an easier version; beginner steps come first (wall push-ups before knee push-ups before push-ups). Tap 🚫 to swap one out; your injuries and age are respected.
+- 📋 **Today's workout** (Train tab): Push and Pull days take turns, with 4 exercises (always one for the legs) plus a stretch, chosen from a 43-exercise beginner library. Pick today's style: bodyweight, free weights or compound. Each exercise has a 3D how-to animation, step-by-step instructions and an easier version; beginner steps come first (wall push-ups before knee push-ups before push-ups). Tap 🚫 to swap one out; your injuries and age are respected.
 - 📒 My foods & recipes (log by servings), saved meals, workout routines, and copying any previous day.
 - 🧑 **First-run setup**: what to call you, age, weight, goals, diet and allergies, and whether you want to just track or play. Change any of it later in Settings → My details.
 - 🎮 **Game mode** (optional, switch it on or off any time; nothing is deleted): Quests (Calories, PRs, Money), Weight, Stats and a **Level** tab with a character sheet of six stats from your own logs, three missions a month toward Level 25, a trophy cabinet of 26 permanent milestones, gold you earn from missions and healthy meals and spend on equipment, a daily dungeon run, cardio fitness medals compared with published research, and a daily meal draft where you build each meal from USDA ingredients with full nutrient stats.
 - 🩺 **Health profile**: diet, allergies, ingredients to avoid and injuries shape the suggestions (Recommended eats, food search flags with an option to hide them, the exercise list with lower-load ideas, and the meal draft). Age-aware rules for under-18s and over-65s, and a weekly card that compares your logged activity with the WHO guidelines for your age. Information only, never blocking.
 - ⚔️ **RPG** (Game mode): real-life habits build six stats; gold from missions and healthy meals buys gear; one dungeon autobattle a day with bosses that each need a different strength. Losing never costs anything and tells you what to train.
+- 📅 **Weekly review**: on Mondays, Today shows last week at a glance (food, protein, weight trend, training, money and gold) with one suggestion for the week ahead; earlier weeks are under Stats.
+- 🧑 **Your 3D character** (Game mode): an original anime athlete with a new outfit every 5 levels, wearing the gear you equip. Pick skin tone, hairstyle and hair colour.
+- ⚔️ **Animated dungeon fights** (Game mode): watch your character battle each monster and the floor's boss turn by turn, with health bars, damage numbers, critical hits, potions and revives (pause, speed up or skip).
 - 🗡️ **3D game art** (Game mode): every piece of gear in all six tiers, the potions, the gold coin, the dungeon bosses and monsters are toon-shaded 3D models made in Blender, in one small image file that works offline.
 - 🃏 **Build your meal** (Game mode, optional): pick a protein, vegetable, carb and finish from dealt cards. Healthier meals earn 3–10 gold as a bonus; skipping it never costs you anything, and junk is free but earns nothing.
 - 🎯 **Daily missions**: today's workout (+10 gold for every exercise and the stretch), one small exercise (5 push-ups, a 1 km walk…, harder every 5 levels and weighted by age) and one habit, a new set each day seeded by the date, +5 gold each. 2–3 seeded rest days a week. Monthly missions (+40 each, +100 per level), an optional boss mission (+100) and monthly events.
@@ -88,6 +91,7 @@ Open the link in **Chrome** → menu (⋮) → **Add to Home screen** / **Instal
 - `index.html`: the whole app
 - `manifest.webmanifest`, `icon.svg` and the PNG icons: home-screen name and icon (`icon.svg` is the editable artwork)
 - `game-art.webp`: the 3D game art (one sprite sheet of 61 renders). Optional: without it the app falls back to its drawn icons
+- `character.webp`: your 3D character (304 stackable layers: outfits, skin tones, hair, gear and four poses). Optional: without it the emoji avatar shows
 - `exercise-moves.webp`: the 3D how-to animations (6 frames for each of the 43 exercises). Optional: without it the workout shows icons
 - `sw.js`: offline cache (does not contain your data)
 - `buymeacoffee-qr.svg`: the QR code for the support link shown above (the app draws its own copy, so it isn't needed to run the app)
@@ -169,7 +173,7 @@ $$\text{kcal} = \frac{\text{kcal per 100 g} \times \text{portion (g)} \times \te
 
 $$\text{kcal per portion} = \frac{\sum \text{ingredient kcal}}{\text{portions}}, \qquad \text{kcal logged} = \text{kcal per serving} \times \text{servings}$$
 
-**Estimated one-rep max** in the PRs tab and workout stats (Epley, 1985), for sets of up to 12 reps (a single rep counts as its own weight)
+**Estimated one-rep max** in the Train tab and workout stats (Epley, 1985), for sets of up to 12 reps (a single rep counts as its own weight)
 
 $$\text{1RM} = \text{weight} \times \left(1 + \frac{\text{reps}}{30}\right)$$
 
