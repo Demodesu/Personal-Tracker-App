@@ -2,6 +2,52 @@
 
 All notable changes to Daily Tracker. The version is also shown at the bottom of the app (tap it for "What's new").
 
+## 4.6.0 · 2026-12-22 · Friends, a 3D world and no end in sight
+- Friend battles: show each other a QR card, scan it, and both phones play the same animated fight, with your characters and pets. No internet or account needed, and you can also send your card in a message. Everyone fights at the same level, so beginners have a real chance.
+- A 3D map for your distance: every landmark is now a little 3D model on a winding road, with a pin where you are. In the tracker too.
+- And beyond: past the last landmark the walk goes on to space, the Moon, the Sun and the middle of the galaxy, with real distances and a small step to reach every 250 km.
+- Endless mode after Level 25 ("Staying healthy" in the tracker): each month of steady habits earns a star, and every star makes you 1% stronger, without an end. It rewards keeping going, resting included, never doing more or weighing less.
+
+## 4.5.0 · 2026-12-22 · A friend, a map and a monster book
+- Pet companion: a cat, a dog or a fox that grows with the days you log. It cheers when you land a critical hit or beat a monster, naps on rest days, and is never sick or sad when you take a break. Choose one under Level › Character.
+- World walk ("Distance so far" in the tracker): your real walking and running distance on a map with 12 landmarks, from the Golden Gate Bridge to the Great Barrier Reef. Steps count too.
+- Class quests: an optional quest each week from your class's two stats, with the same gold for every class. In the tracker it's "This week" under My focus. With an injury to avoid, it turns into something gentle.
+- Monster book: every monster you beat gets a page with its joke and one small habit that beats it in real life, each from US government health advice that you can open.
+
+## 4.4.0 · 2026-12-22 · One app, two ways to use it
+- One app, two ways to use it: the plain tracker now shows the same goals, focus, progress and milestones as Game mode, in everyday words. Missions are "goals", your class is "my focus", your level is a "stage".
+- Your journey keeps growing in the tracker. Switch back to Game mode and it shows the gold, levels and milestones you earned meanwhile. Nothing is lost either way.
+- Easier to read: the plain tracker uses larger text and fewer gym and nutrition terms. Choose the text size for either mode in Settings.
+- Skill paths ("Next steps" in the tracker): see what comes after each exercise, from wall push-ups to the new decline push-up, on the Train page.
+- Ingredient book ("Foods I've tried" in the tracker): 60 wholesome foods that tick themselves when you log them, with milestones at 10, 25, 50 and all. Foods your diet or allergies rule out are left out.
+
+## 4.3.0 · 2026-12-22 · Classes, attack effects and daily quotes
+- Classes: pick two stats to focus on and they are your class for as long as you like. Strength and Defence make a Knight, Strength and Speed a Rogue, Endurance and Vitality a Paladin. There are 11 in all; tap the badge next to your name in the Level tab.
+- Each class has a small dungeon bonus and its own attack effect. They are about equally strong, so choose what you enjoy. You can switch once a week, or let your two highest stats decide.
+- Fights hit harder: swing arcs in your class's colour, claw marks from the monsters, and sparks when a blow lands, bigger on a critical hit.
+- Quote of the day at the top of Today: 60 lines, a new one each day. The quotes were checked word for word against the original books. You can switch them off in Settings.
+
+## 4.2.0 · 2026-12-22 · Bad habits, defeated
+- The dungeon's monsters are now bad habits and junk food: Soda Slime, Snack Goblin, Doomscroll Bat, No-Sleep Skull, Wolf-It-Down, Impulse Imp, Midnight Mimic and Snooze Pup.
+- New looks for the bosses too: Couch Golem, Smoke Wraith, Takeaway Hydra, Jitter Hare and Excuse Ninja. Each needs the same strength as before.
+- Every monster has something to say when it appears.
+- They all move: they breathe while they wait, wind up and strike, flinch when you hit them, and fall over, melt or crumble when they are defeated. The next boss also moves on its card in the Level tab.
+
+## 4.1.0 · 2026-12-22 · Your photos
+- Your photos (Weight tab, optional): add progress photos from the front, side or back, with the date and that day's weight. Compare two dates side by side or with a slider.
+- The camera shows your last photo faintly on top, so the pose and distance match, and has a 10-second timer.
+- Private by design: off until you turn it on, hidden until you tap, stored only on this phone and never uploaded. Photos have their own backup file, and you can delete one or all of them. They earn no gold and are never scored. For 18 and over.
+- An optional reminder after 2 or 4 weeks, as a line in the Weight tab.
+
+## 4.0.0 · 2026-12-22 · Guided workouts
+- How-to animations rebuilt: 16 frames instead of 6, the muscles each move works shown in red, and the common mistake next to the right form. Several poses were fixed (feet pointing down, bent knees when standing, hands hidden by the wall). In Game mode the figure has your character's skin tone, hair and outfit.
+- 15 new exercises (58 in all): core moves (planks, side planks, dead bugs…), easier pushes, knee-friendly leg moves and 4 resistance-band moves. Most days now have a core move. Say "I have a resistance band" on the workout card to get the band ones.
+- Guided workout: tap Start and it takes you through every set, with rest and hold timers, then logs it all at the end. If the app closes, you can carry on where you were.
+- Next-time targets: one more rep, or about 5% more weight once you do more than 12 reps (within the 2–10% in American College of Sports Medicine, 2009).
+- Dungeon fights: a longer attack animation, a cheer when you win, a new backdrop every 5 floors and a special move for each boss. The fights and their balance haven't changed.
+- Sound effects for timers and fights, off until you switch them on.
+- The trophy picture shows your 3D character.
+
 ## 3.3.1 · 2026-12-21 · Faster updates
 - Updates arrive straight away: the app now always checks for the newest version when it opens online, instead of sometimes reusing a copy up to 10 minutes old, and it saves fresh files for offline use.
 
