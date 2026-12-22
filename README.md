@@ -4,8 +4,6 @@ A personal food, workout, money and body-weight tracker that runs entirely in th
 
 [![Watch the trailer: your bad habits have faces, and you can fight back](trailer-preview.gif)](https://demodesu.github.io/Personal-Tracker-App/trailer.mp4)
 
-▶️ **[Watch the full trailer (1 minute, with sound)](https://demodesu.github.io/Personal-Tracker-App/trailer.mp4)**
-
 ## 📲 Install it on your phone (about 2 minutes)
 Daily Tracker is a web app: you get it from a website, **not** from the App Store or Google Play. Open this link on your phone:
 
