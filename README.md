@@ -2,6 +2,10 @@
 
 A personal food, workout, money and body-weight tracker that runs entirely in the browser.
 
+[![Watch the trailer: your bad habits have faces, and you can fight back](trailer-preview.gif)](https://demodesu.github.io/Personal-Tracker-App/trailer.mp4)
+
+▶️ **[Watch the full trailer (1 minute, with sound)](https://demodesu.github.io/Personal-Tracker-App/trailer.mp4)**
+
 ## 📲 Install it on your phone (about 2 minutes)
 Daily Tracker is a web app: you get it from a website, **not** from the App Store or Google Play. Open this link on your phone:
 
@@ -72,7 +76,7 @@ Scan it with your phone's camera. In the app, tap **☕ Support Daily Tracker** 
 - ⚔️ **RPG** (Game mode): real-life habits build six stats; gold from missions and healthy meals buys gear; one dungeon autobattle a day with bosses that each need a different strength. Losing never costs anything and tells you what to train.
 - 📅 **Weekly review**: on Mondays, Today shows last week at a glance (food, protein, weight trend, training, money and gold) with one suggestion for the week ahead; earlier weeks are under Stats.
 - ⏱️ **Guided workout**: tap Start and it takes you through every set with rest and hold timers, suggests a target from your last session (one more rep, or about 5% more weight once you do more than 12), then logs everything at the end.
-- 🧑 **Your 3D character** (Game mode): an original anime athlete with a new outfit every 5 levels, wearing the gear you equip. Pick skin tone, hairstyle and hair colour.
+- 🧑 **Your 3D character** (Game mode): an original anime athlete with a new outfit every 5 levels, wearing the gear you equip. Customise skin, eyes, 13 hairstyles, facial hair, hair and clothes colours, glasses and headwear, or tap Surprise me.
 - ⚔️ **Animated dungeon fights** (Game mode): watch your character battle each monster and the floor's boss turn by turn, with health bars, damage numbers, critical hits, potions and revives (pause, speed up or skip). A new backdrop every 5 floors, a special move for each boss, and optional sounds.
 - 🍟 **Monsters you know**: the dungeon is full of bad habits and junk food, such as Soda Slime, Doomscroll Bat, Couch Golem and Excuse Ninja. They all move and talk back.
 - 🛡️ **Classes** (Game mode): choose two stats to focus on (or let your highest two decide) and become a Knight, Rogue, Paladin or one of 8 others, each with a small bonus and its own attack effect. The bonus sizes are game design, balanced by simulated fights, not research.
@@ -106,9 +110,10 @@ Open the link in **Chrome** → menu (⋮) → **Add to Home screen** / **Instal
 - `index.html`: the whole app
 - `manifest.webmanifest`, `icon.svg` and the PNG icons: home-screen name and icon (`icon.svg` is the editable artwork)
 - `game-art.webp`: the 3D game art (one sprite sheet of 61 renders). Optional: without it the app falls back to its drawn icons
-- `character/`: your 3D character, one image per pose (8 poses × 76 stackable layers: outfits, skin tones, hair and gear). Optional: without it the emoji avatar shows
+- `character/`: your 3D character, one image per pose (8 poses × 76 stackable layers: outfits, skin tones, hair and gear), plus `styles-<pose>.webp` with the hairstyles, extras and colour masks for Customise. Optional: without it the emoji avatar shows
 - `monsters/`: the dungeon's 13 monsters, one image each (15 frames: standing, attacking, hit and defeated). Optional: without it their still pictures show
 - `backgrounds/`: the six dungeon backdrops. Optional
+- `trailer-phone.mp4`, `trailer.mp4`: the trailer, upright for phones and wide for computers and this page. The app streams it once on the first open and from **View trailer**; `trailer-preview.gif` is the moving preview above
 - `walk-map.webp`, `space-map.webp`: the 3D maps
 - `qr-reader.js`: [jsQR](https://github.com/cozmo/jsQR) 1.4.0 (minified, otherwise unchanged), which reads friends' QR cards (Apache License 2.0, see `qr-reader.LICENSE.txt`)
 - `pets/`: the 3D pets, one image each (4 growth stages; idle, cheering and napping). Optional

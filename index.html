@@ -609,6 +609,13 @@
   .button-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .button-grid .secondary-button, .button-grid .primary-button { font-size: calc(14px + var(--text-step)); padding: 12px 10px; }
   .header-actions { display: flex; gap: 8px; flex: none; }
+  .trailer { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; background: #1d1840; }
+  .trailer video { width: 100%; height: 100%; object-fit: contain; }
+  .trailer-loading { position: absolute; color: #fff; font-weight: 700; }
+  .trailer.is-playing .trailer-loading { display: none; }
+  .trailer button { position: absolute; border: 2px solid rgba(255, 255, 255, 0.75); border-radius: 999px; padding: 10px 18px; min-height: 44px; background: rgba(12, 9, 32, 0.78); color: #fff; font-size: calc(15px + var(--text-step)); font-weight: 700; }
+  .trailer [data-trailer-skip] { top: calc(14px + env(safe-area-inset-top)); right: calc(14px + env(safe-area-inset-right)); }
+  .trailer [data-trailer-sound] { bottom: calc(18px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); white-space: nowrap; }
   .app-footer { text-align: center; margin: 18px 0 6px; }
   .app-footer button { border: none; background: none; color: var(--text-tertiary); font-size: calc(12px + var(--text-step)); font-weight: 600; padding: 8px 12px; border-radius: 10px; }
   .app-footer button:active { background: var(--surface-muted); }
@@ -715,6 +722,12 @@
   .move-animation.move-mistake { animation: none !important; background-position-x: 100% !important; }
   .mistake-panel { display: flex; align-items: center; gap: 10px; margin: 8px 0; padding: 8px; border-radius: 14px; background: color-mix(in srgb, #e2504f 14%, var(--surface)); font-size: calc(14px + var(--text-step)); line-height: 1.4; }
   .mistake-panel .move-animation, .mistake-panel .move-fallback { width: 104px; background-color: transparent; }
+  .muscle-guide { margin-top: 8px; padding: 10px 12px; border-radius: 14px; background: var(--surface-muted); }
+  .muscle-key { display: flex; gap: 10px; align-items: flex-start; margin: 0; font-size: calc(14px + var(--text-step)); line-height: 1.35; text-align: left; }
+  .muscle-swatch { flex: none; width: 18px; height: 18px; margin-top: 1px; border-radius: 6px; background: #e83e3e; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.18); }
+  .muscle-guide details { margin-top: 6px; }
+  .muscle-guide summary { cursor: pointer; font-weight: 700; padding: 6px 0; font-size: calc(14px + var(--text-step)); }
+  .muscle-guide ul { margin: 0 0 6px; padding-left: 20px; font-size: calc(14px + var(--text-step)); line-height: 1.4; }
   .move-stage .move-muscles-toggle { position: absolute; left: 6px; bottom: 6px; }
   .photo-stage { position: relative; width: 100%; max-width: min(330px, calc(33vh - 10 * var(--text-step))); aspect-ratio: 3 / 4; margin: 0 auto; border-radius: 16px; overflow: hidden; background: var(--surface-muted); }
   .photo-stage video, .photo-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -912,6 +925,13 @@
   .character-panel { display: flex; gap: 14px; align-items: center; }
   .character-stage { flex: none; display: grid; place-items: center; width: 150px; height: 150px; border-radius: 18px; background: radial-gradient(circle at 50% 65%, color-mix(in srgb, var(--game) 22%, var(--surface)) 0 45%, transparent 70%), var(--surface-muted); }
   .character-stage .character-large { width: 150px; height: 150px; font-size: 64px; }
+  .look-preview { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 14px; margin: 0 -4px; padding: 0 4px 10px; background: var(--surface); }
+  .look-preview .character-preview { margin: 0; }
+  .look-preview .character-preview, .look-preview .character-preview .character-large { width: 160px; height: 160px; }
+  .look-buttons { display: flex; flex-direction: column; gap: 10px; }
+  .look-buttons .chip:disabled { opacity: 0.45; }
+  .look-choices, .look-fields { display: flex; flex-direction: column; gap: 14px; }
+  .look-fields[hidden] { display: none; }
   .character-preview { margin: 0 auto; width: 190px; height: 190px; }
   .character-preview .character-large { width: 190px; height: 190px; }
   .character-panel-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: calc(14px + var(--text-step)); }
@@ -1002,6 +1022,7 @@
   @media (max-width: 360px) { .battle-stage { height: 270px; } .battle-actor .battle-figure { width: 150px; height: 150px; margin-left: -75px; bottom: -12px; } .battle-enemy .battle-actor .game-sprite { width: 96px; height: 96px; } .battle-enemy .battle-actor.boss .game-sprite { width: 124px; height: 124px; } .battle-actor .monster-figure { bottom: -20px; width: 158px; height: 158px; margin-left: -79px; } .battle-actor.boss .monster-figure { bottom: -26px; width: 203px; height: 203px; margin-left: -101px; } }
   .character-figure { position: relative; display: inline-block; flex: none; width: 1em; height: 1em; vertical-align: middle; }
   .character-layer { position: absolute; inset: 0; background-image: var(--character-art); background-repeat: no-repeat; }
+  .character-painted { background-size: 100% 100%; }
   .character-fallback { display: inline-grid; place-items: center; font-size: 0.6em; width: 1.67em; height: 1.67em; }
   .game-sprite { display: inline-block; flex: none; width: 1em; height: 1em; vertical-align: -0.2em; background: url('game-art.webp?v=2') no-repeat; background-size: 800% 800%; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.18)); }
   .game-sprite.item-art { width: 1.15em; height: 1.15em; }
@@ -1288,6 +1309,7 @@
   <footer class="app-footer">
     <button type="button" data-action="open-changelog">Daily Tracker <span data-app-version></span> · What's new</button>
     <button type="button" data-action="open-support">☕ Support Daily Tracker</button>
+    <button type="button" data-action="view-trailer">▶️ View trailer</button>
   </footer>
 </div>
 
@@ -1312,8 +1334,29 @@
    ===================================================================== */
 
 // App version: bump this (and the cache name in sw.js) with every update, and add an entry to VERSION_HISTORY.
-const APP_VERSION = '4.6.0';
+const APP_VERSION = '4.8.0';
 const VERSION_HISTORY = [
+  {
+    version: '4.8.0', date: '2026-12-22', title: 'Make it you',
+    changes: [
+      'Many more looks for your character: 8 skin tones, 6 eye colours, 13 hairstyles, 12 hair colours, a moustache or beard, and your own colours for your top and bottoms. All free, under Level › Character › Customise.',
+      'New extras: glasses, sunglasses, a nose plaster, a headband, cap, beanie, bow, flower, cat ears and headphones, in 12 colours. You can hide your helmet to show your hair, and it still protects you.',
+      '🎲 Surprise me picks a random look, and Undo takes it back.',
+      'Your look shows everywhere: in battles, on your trophy picture, in the exercise animations (colours) and on your friend battle card. Friends with an older version see the closest look they have, and the fight is the same.'
+    ]
+  },
+  {
+    version: '4.7.0', date: '2026-12-22', title: 'A fairer fight, sounds and a muscle guide',
+    changes: [
+      'Stats rebalanced: Strength, Endurance, Defence, Speed and Vitality now help you win about equally. Before, a little Speed was worth eight times as much as the same Vitality. Luck stays smaller, because it\'s optional.',
+      'Speed is a smooth chance now, to strike first and to land a second hit, instead of all or nothing. Vitality also gives you health.',
+      'Bosses fit their weakness: the Couch Golem is heavily armoured, the Smoke Wraith\'s smoke goes through armour, the Takeaway Hydra wears you down, the Jitter Hare can be outpaced, and the Excuse Ninja makes many light cuts.',
+      'Class bonuses are smaller and more even: every class wins about as often. Your stats, gear, gold and cleared floors stay as they are. Your power number is counted in a new way, so it will look different.',
+      'Red muscles explained: every exercise now says what the red parts mean, which muscles they are, and how it should feel: when to tense them, when to relax, and when to stop.',
+      'New sounds, all made for this app: for logging food, exercise, money and weight, reaching a goal, levelling up, your pet, and much livelier battles. They\'re off until you switch them on in Settings.',
+      'A trailer: it plays once when you open the app (you can skip it), and View trailer at the bottom of the page plays it again. It needs internet.'
+    ]
+  },
   {
     version: '4.6.0', date: '2026-12-22', title: 'Friends, a 3D world and no end in sight',
     changes: [
@@ -1994,6 +2037,12 @@ const MOVE_FIGURE_COLOURS = {
 const CHARACTER_COLOURS = {
   tone1: ['#f8d7bd', '#d9a888', '#fff0e3'], tone2: ['#e8b48c', '#c08660', '#f8d3b6'], tone3: ['#b97b52', '#8a5636', '#d9a07a'], tone4: ['#7a4c32', '#55321f', '#a0704f'],
   brown: ['#5a3b2e', '#33201a', '#8a6250'], black: ['#2a2430', '#141018', '#4e4658'], blonde: ['#e8b85a', '#b8862e', '#fbe2a0'], red: ['#c0533f', '#86331f', '#e98a72'],
+  tone5: ['#fde8da', '#e3b9a0', '#fff7f1'], tone6: ['#d49a6c', '#a87148', '#ecbd95'], tone7: ['#985f3e', '#6e4129', '#bd845f'], tone8: ['#54321f', '#371f13', '#7a5039'],
+  ginger: ['#e07b39', '#a9521f', '#ffb27a'], silver: ['#b9c0cf', '#858da0', '#e8ecf5'], white: ['#f4f6fb', '#bfc6d6', '#ffffff'], pink: ['#f08cb4', '#c45a88', '#ffc6dc'], purple: ['#8a63d2', '#5c3e9e', '#d8c8ff'],
+  blue: ['#4f86e0', '#2c5bb0', '#cfe0ff'], teal: ['#4fb6a3', '#2f8676', '#bdf0e4'], green: ['#4caf6a', '#2c7f48', '#b0ecc0'],
+  crimson: ['#e2504f', '#a83332', '#ffc4c2'], orange: ['#f2944b', '#c4672a', '#ffd1a8'], yellow: ['#f6c343', '#b7791f', '#fff0b0'], navy: ['#33405f', '#1f2840', '#5d6d96'], grey: ['#5b6475', '#3a4150', '#8b94a6'],
+  eyeBrown: ['#6b4a3a', '#3e2a20', '#a8806a'], eyeBlue: ['#3f7fd6', '#25549b', '#a4ccff'], eyeGreen: ['#3f9d63', '#256b41', '#a5e6bd'], eyeAmber: ['#c98a2b', '#8f5c14', '#ffd98c'], eyeGrey: ['#7f8a9c', '#566073', '#d3dbe8'], eyeViolet: ['#8359c9', '#583a92', '#d5c0ff'],
+  frames: ['#2b2540', '#151022', '#6a6288'], plaster: ['#ff8fb0', '#d9648a', '#ffc4d6'],
   foundations: { top: ['#4fb6a3', '#2f8676', '#bdf0e4'], bottoms: ['#33405f', '#1f2840', '#5d6d96'] }, builder: { top: ['#f2944b', '#c4672a', '#ffd1a8'], bottoms: ['#5b6475', '#3a4150', '#8b94a6'] },
   athlete: { top: ['#4f86e0', '#2c5bb0', '#cfe0ff'], bottoms: ['#4f86e0', '#2c5bb0', '#cfe0ff'] }, advanced: { top: ['#8a63d2', '#5c3e9e', '#d8c8ff'], bottoms: ['#33405f', '#1f2840', '#5d6d96'] },
   elite: { top: ['#27304d', '#141a2e', '#4d5a85'], bottoms: ['#27304d', '#141a2e', '#4d5a85'] }, healthiest: { top: ['#f6c343', '#b7791f', '#fff0b0'], bottoms: ['#27304d', '#141a2e', '#4d5a85'] }
@@ -2162,15 +2211,54 @@ const CHARACTER_STAGES = [
 ];
 const CHARACTER_SKIN_TONES = [
   { key: 'tone1', label: 'Light', color: '#f8d7bd' }, { key: 'tone2', label: 'Medium light', color: '#e8b48c' },
-  { key: 'tone3', label: 'Medium dark', color: '#b97b52' }, { key: 'tone4', label: 'Dark', color: '#7a4c32' }
+  { key: 'tone3', label: 'Medium dark', color: '#b97b52' }, { key: 'tone4', label: 'Dark', color: '#7a4c32' },
+  { key: 'tone5', label: 'Very light', color: '#fde8da', classic: 'tone1' }, { key: 'tone6', label: 'Medium', color: '#d49a6c', classic: 'tone2' },
+  { key: 'tone7', label: 'Brown', color: '#985f3e', classic: 'tone3' }, { key: 'tone8', label: 'Very dark', color: '#54321f', classic: 'tone4' }
 ];
-const CHARACTER_HAIR_STYLES = [{ key: 'short', label: 'Short' }, { key: 'long', label: 'Ponytail' }];
+/**
+ * Hair and colours. The first ones (without "classic") are drawn in the pose sheets; the later ones are painted from the style
+ * sheets, and "classic" names the closest first one, for phones with an older version. New ones go at the end: friend cards
+ * and the sheets count on the order.
+ */
+const CHARACTER_HAIR_STYLES = [
+  { key: 'short', label: 'Short' }, { key: 'long', label: 'Ponytail' }, { key: 'shaved', label: 'Shaved', classic: 'short' }, { key: 'buzz', label: 'Buzz cut', classic: 'short' },
+  { key: 'spiky', label: 'Spiky', classic: 'short' }, { key: 'bob', label: 'Bob', classic: 'short' }, { key: 'straight', label: 'Long', classic: 'long' }, { key: 'curly', label: 'Curly', classic: 'short' },
+  { key: 'afro', label: 'Afro', classic: 'short' }, { key: 'puffs', label: 'Puffs', classic: 'short' }, { key: 'bun', label: 'Bun', classic: 'long' }, { key: 'braids', label: 'Braids', classic: 'long' },
+  { key: 'headscarf', label: 'Headscarf', classic: 'short' }
+];
 const CHARACTER_HAIR_COLOURS = [
   { key: 'brown', label: 'Brown', color: '#5a3b2e' }, { key: 'black', label: 'Black', color: '#2a2430' },
-  { key: 'blonde', label: 'Blonde', color: '#e8b85a' }, { key: 'red', label: 'Red', color: '#c0533f' }
+  { key: 'blonde', label: 'Blonde', color: '#e8b85a' }, { key: 'red', label: 'Red', color: '#c0533f' },
+  ...[['ginger', 'Ginger', 'red'], ['silver', 'Silver', 'blonde'], ['white', 'White', 'blonde'], ['pink', 'Pink', 'red'], ['purple', 'Purple', 'black'], ['blue', 'Blue', 'black'], ['teal', 'Teal', 'black'], ['green', 'Green', 'brown']]
+    .map(([key, label, classic]) => ({ key, label, classic, color: CHARACTER_COLOURS[key][0] }))
 ];
+const CHARACTER_EYE_COLOURS = [['eyeBrown', 'Brown'], ['eyeBlue', 'Blue'], ['eyeGreen', 'Green'], ['eyeAmber', 'Amber'], ['eyeGrey', 'Grey'], ['eyeViolet', 'Violet']].map(([key, label]) => ({ key, label, color: CHARACTER_COLOURS[key][0] }));
+const CHARACTER_CLOTHES_COLOURS = [['blue', 'Blue'], ['teal', 'Teal'], ['green', 'Green'], ['yellow', 'Yellow'], ['orange', 'Orange'], ['crimson', 'Red'], ['pink', 'Pink'], ['purple', 'Purple'], ['navy', 'Navy'], ['black', 'Black'], ['grey', 'Grey'], ['white', 'White']]
+  .map(([key, label]) => ({ key, label, color: CHARACTER_COLOURS[key][0] }));
+const CHARACTER_BEARDS = [{ key: 'none', label: 'None' }, { key: 'moustache', label: 'Moustache' }, { key: 'beard', label: 'Beard' }];
+const CHARACTER_FACE_ITEMS = [{ key: 'none', label: 'None' }, { key: 'glasses', label: 'Glasses' }, { key: 'sunglasses', label: 'Sunglasses' }, { key: 'plaster', label: 'Nose plaster' }];
+const CHARACTER_HEAD_ITEMS = [
+  { key: 'none', label: 'None' }, { key: 'headband', label: 'Headband' }, { key: 'cap', label: 'Cap' }, { key: 'beanie', label: 'Beanie' }, { key: 'bow', label: 'Bow' },
+  { key: 'flower', label: 'Flower' }, { key: 'catEars', label: 'Cat ears' }, { key: 'headphones', label: 'Headphones' }
+];
+/** Every choice in Customise: what can be picked and what you start with. 'outfit' keeps the colours of your level's outfit. */
+const CHARACTER_OPTIONS = {
+  skinTone: { list: CHARACTER_SKIN_TONES, start: 'tone2' }, hairStyle: { list: CHARACTER_HAIR_STYLES, start: 'short' }, hairColour: { list: CHARACTER_HAIR_COLOURS, start: 'brown' },
+  eyeColour: { list: CHARACTER_EYE_COLOURS, start: 'eyeBrown' }, topColour: { list: [{ key: 'outfit', label: 'Outfit colour' }, ...CHARACTER_CLOTHES_COLOURS], start: 'outfit' },
+  bottomsColour: { list: [{ key: 'outfit', label: 'Outfit colour' }, ...CHARACTER_CLOTHES_COLOURS], start: 'outfit' }, beard: { list: CHARACTER_BEARDS, start: 'none' },
+  faceItem: { list: CHARACTER_FACE_ITEMS, start: 'none' }, headItem: { list: CHARACTER_HEAD_ITEMS, start: 'none' }, headColour: { list: CHARACTER_CLOTHES_COLOURS, start: 'blue' }
+};
+/** The style sheets (character/styles-<pose>.webp), in the order the Blender script writes them. */
+const CHARACTER_STYLE_LAYERS = [
+  ...['skin', 'top', 'bottom'].flatMap(region => CHARACTER_STAGES.map(stage => `${region}-${stage.key}`)), 'eyes',
+  ...CHARACTER_HAIR_STYLES.filter(style => style.key !== 'shaved').map(style => `hair-${style.key}`), ...[CHARACTER_BEARDS, CHARACTER_FACE_ITEMS, CHARACTER_HEAD_ITEMS].flatMap((list, listIndex) => list.slice(1).map(item => `${['beard', 'face', 'head'][listIndex]}-${item.key}`))
+];
+/** The small details of a layer (white in the style sheets), when they aren't white. */
+const CHARACTER_DETAIL_COLOURS = { 'hair-long': '#e2504f', 'head-flower': '#ffd23e', 'head-catEars': '#ffb3c7' };
+const CHARACTER_HAIR_UNDER_HAT = { afro: 'curly', spiky: 'short' };   // hair that is wider than a hat or helmet is tucked in
+const CHARACTER_SHEET_COUNTS = { skinTone: 4, hairStyle: 2, hairColour: 4 };   // how many of each are drawn in the pose sheets
 const CHARACTER_GEAR_KEYS = [...EQUIPMENT_SLOTS.flatMap(slot => EQUIPMENT_TIERS.map(tier => `${slot.key}-${tier.key}`)), ...ACHIEVEMENT_GEAR.map(gear => gear.key)];
-const CHARACTER_LAYERS_PER_POSE = CHARACTER_STAGES.length * CHARACTER_SKIN_TONES.length + CHARACTER_HAIR_STYLES.length * CHARACTER_HAIR_COLOURS.length + CHARACTER_GEAR_KEYS.length;
+const CHARACTER_LAYERS_PER_POSE = CHARACTER_STAGES.length * CHARACTER_SHEET_COUNTS.skinTone + CHARACTER_SHEET_COUNTS.hairStyle * CHARACTER_SHEET_COUNTS.hairColour + CHARACTER_GEAR_KEYS.length;
 const CHARACTER_ROWS = Math.ceil(CHARACTER_LAYERS_PER_POSE / CHARACTER_COLUMNS);
 /** Gear is drawn in this order on top of the body and hair (the weapon last, in front). */
 const CHARACTER_GEAR_ORDER = ['shield', 'armour', 'boots', 'charm', 'helmet', 'weapon'];
@@ -2214,9 +2302,9 @@ const DUNGEON_FLOORS = 25;
  * equally often, so no class is the "right" one. swing is the look of your attack in the dungeon.
  */
 const CLASS_PERKS = {
-  strength: { effect: 'attack', amount: 0.06, text: '+6% Attack' }, endurance: { effect: 'health', amount: 0.05, text: '+5% Health' },
-  defence: { effect: 'defence', amount: 0.1, text: '+10% Defence' }, speed: { effect: 'criticalChance', amount: 0.13, text: '+13% critical chance' },
-  vitality: { effect: 'healing', amount: 0.4, text: '+40% Healing' }
+  strength: { effect: 'attack', amount: 0.03, text: '+3% Attack' }, endurance: { effect: 'health', amount: 0.03, text: '+3% Health' },
+  defence: { effect: 'defence', amount: 0.06, text: '+6% Defence' }, speed: { effect: 'criticalChance', amount: 0.1, text: '+10% critical chance' },
+  vitality: { effect: 'healing', amount: 0.15, text: '+15% Healing' }
 };
 const CLASS_BALANCED_SHARE = 0.4;     // the all-rounder gets 2 perks' worth, spread over all 5
 const CLASS_BALANCED_SPREAD = 15;     // highest and lowest stat this close together: an all-rounder
@@ -2264,8 +2352,12 @@ function sanitizeDungeonBattle(battle) {
   const classKey = PLAYER_CLASSES.some(playerClass => playerClass.key === battle.classKey) ? battle.classKey : 'novice';
   return enemies.length && events.length ? { floor, playerHealth: Math.round(playerHealth), classKey, enemies, events } : null;
 }
+/** What one point of each stat gives in a fight, sized by simulation so every stat helps you win about equally (Luck, which is optional, about half). */
+const STAT_EFFECTS = { health: 6.5, attack: 0.5, defence: 1, speed: 1, healing: 0.4, healthFromVitality: 3.7, criticalChance: 0.005 };
+/** Speed is a smooth chance: of striking first, and of a second hit in a round. */
+const SPEED_EFFECTS = { firstStrike: 2, comboBase: 0.08, comboScale: 0.25, comboLargest: 0.6 };
 /** Enemy tuning against the typical player of each floor (set by the balance simulation in the tests). */
-const DUNGEON_DIFFICULTY = { mobHits: 3, mobDamageShare: 0.09, mobDefenceShare: 0.15, bossDamageScale: 1.5, bossHealthScale: 1, bossDefenceScale: 0.5, variance: 0.3 };
+const DUNGEON_DIFFICULTY = { mobHits: 3, mobDamageShare: 0.09, mobDefenceShare: 0.15, bossDamageScale: 1.53, bossHealthScale: 1, bossDefenceScale: 0.5, variance: 0.3 };
 const DUNGEON_MOBS = [
   { key: 'slime', beatenBy: 'Drink water, still or sparkling, instead of soda.', tipReference: 'odphpWeight', name: 'Soda Slime', icon: '🥤', color: '#d98a4a', taunt: 'Free refills!' }, { key: 'goblin', beatenBy: 'Pack a healthy snack: fruit, unsalted nuts or a cheese stick.', tipReference: 'odphpEat', name: 'Snack Goblin', icon: '🍟', color: '#ffd76a', taunt: 'Just one more fry…' },
   { key: 'bat', beatenBy: 'Keep your phone out of the bedroom at night.', tipReference: 'odphpSleep', name: 'Doomscroll Bat', icon: '📱', color: '#9fe6ff', taunt: 'One more video…' }, { key: 'skeleton', beatenBy: 'Go to bed at the same time every night.', tipReference: 'odphpSleep', name: 'No-Sleep Skull', icon: '💀', color: '#b9a2ff', taunt: 'Sleep? Maybe tomorrow.' },
@@ -2274,19 +2366,20 @@ const DUNGEON_MOBS = [
 ];
 /** Boss types: each one needs a different strength, so the loss screen can say exactly what to train. */
 const DUNGEON_BOSSES = [
-  { key: 'golem', beatenBy: 'Move for 5 minutes. Even that is better than none.', tipReference: 'odphpActive', name: 'Couch Golem', icon: '🛋️', color: '#ff9d80', taunt: 'Sit down. Just one more episode.', needKey: 'attack', needLabel: 'Attack', slot: 'weapon', habit: 'two strength workouts and a PR this week', defence: 0.72, attack: 0.09, health: 7 },
-  { key: 'wraith', beatenBy: 'If you smoke: pick a quit date and tell your family and friends, so they can support you.', tipReference: 'odphpSmoke', name: 'Smoke Wraith', icon: '🚬', color: '#d6d8e4', taunt: 'Quick smoke break?', needKey: 'health', needLabel: 'Health', slot: 'helmet', habit: 'a few extra cardio sessions or longer walks this week', defence: 0.4, attack: 0.05, health: 40, survivalRounds: 12 },
-  { key: 'hydra', beatenBy: 'Plan your meals ahead of time.', tipReference: 'odphpWeight', name: 'Takeaway Hydra', icon: '🍕', color: '#ffcf4a', taunt: 'Want that in extra large?', needKey: 'healing', needLabel: 'Healing', slot: 'charm', habit: 'protein-goal days and nutrient-rich draft meals this week', defence: 0.4, attack: 0.04, health: 8, poison: 0.07 },
-  { key: 'hare', beatenBy: 'Skip coffee, tea and soda with caffeine late in the day.', tipReference: 'odphpSleep', name: 'Jitter Hare', icon: '⚡', color: '#ffe45c', taunt: 'Who needs rest? I have cans!', needKey: 'speed', needLabel: 'Speed', slot: 'boots', habit: 'logging food and moving on more of your training days', defence: 0.4, attack: 0.08, health: 7, speedScale: 1.5, comboEvery: 2 },
-  { key: 'duelist', beatenBy: 'Find a few times to move this week and put them in your calendar.', tipReference: 'odphpActive', name: 'Excuse Ninja', icon: '🥷', color: '#c9a2ff', taunt: 'I will start on Monday.', needKey: 'defence', needLabel: 'Defence', slot: 'shield', habit: 'training three days a week, or steady healthy-weight habits', defence: 0.4, attack: 0.085, health: 7, criticalChance: 0.3 }
+  { key: 'golem', beatenBy: 'Move for 5 minutes. Even that is better than none.', tipReference: 'odphpActive', name: 'Couch Golem', icon: '🛋️', color: '#ff9d80', taunt: 'Sit down. Just one more episode.', needKey: 'attack', needLabel: 'Attack', slot: 'weapon', habit: 'two strength workouts and a PR this week', defence: 1.1, attack: 0.1, health: 7, speedWeight: 0 },
+  { key: 'wraith', beatenBy: 'If you smoke: pick a quit date and tell your family and friends, so they can support you.', tipReference: 'odphpSmoke', name: 'Smoke Wraith', icon: '🚬', color: '#d6d8e4', taunt: 'Quick smoke break?', needKey: 'health', needLabel: 'Health', slot: 'helmet', habit: 'a few extra cardio sessions or longer walks this week', defence: 0.4, attack: 0.008, health: 40, poison: 0.14, armourWeight: 0.3, survivalRounds: 8 },
+  { key: 'hydra', beatenBy: 'Plan your meals ahead of time.', tipReference: 'odphpWeight', name: 'Takeaway Hydra', icon: '🍕', color: '#ffcf4a', taunt: 'Want that in extra large?', needKey: 'healing', needLabel: 'Healing', slot: 'charm', habit: 'protein-goal days and nutrient-rich draft meals this week', defence: 0.4, attack: 0.004, health: 15, poison: 0.09 },
+  { key: 'hare', beatenBy: 'Skip coffee, tea and soda with caffeine late in the day.', tipReference: 'odphpSleep', name: 'Jitter Hare', icon: '⚡', color: '#ffe45c', taunt: 'Who needs rest? I have cans!', needKey: 'speed', needLabel: 'Speed', slot: 'boots', habit: 'logging food and moving on more of your training days', defence: 0.4, attack: 0.063, health: 7, speedScale: 1.25, comboBonus: 0.1, speedWeight: 6 },
+  { key: 'duelist', beatenBy: 'Find a few times to move this week and put them in your calendar.', tipReference: 'odphpActive', name: 'Excuse Ninja', icon: '🥷', color: '#c9a2ff', taunt: 'I will start on Monday.', needKey: 'defence', needLabel: 'Defence', slot: 'shield', habit: 'training three days a week, or steady healthy-weight habits', defence: 0.4, attack: 0.032, health: 7, criticalChance: 0.3, hits: 3 }
 ];
 /**
  * Monster animations (monsters/<mob or boss>-<key>.webp): one row of 15 frames each, rendered in Blender from the same models as
  * the still pictures. Each step is [frame, how long it shows in milliseconds]; standing still (frames 0–3) is played by the CSS.
  */
 /** Friend battles: the card's rules version (change it whenever the fight's rules change, so two phones never disagree). */
-const FRIEND_CARD_PATTERN = /DTF1\.[A-Za-z0-9_.-]{20,400}/;
-const FRIEND_FIGHT_LEVEL = 10;          // everyone fights at this level
+const FRIEND_CARD_PATTERN = /DTF1\.[A-Za-z0-9_.-]{20,400}(?:~[0-9a-z.]{1,60})?/;   // after the ~: the full look, which phones before 4.8 leave out
+const FRIEND_FIGHT_LEVEL = 10;          // everyone fights at this level…
+const FRIEND_BASE_PROFILE = { attack: 64, defence: 32, health: 382, speed: 47, healing: 8.9 };   // …with these numbers, whatever the dungeon's balance
 const FRIEND_EDGE = 0.06;               // being ahead of or behind your own level is worth at most 6% health
 /** Class perks in friend battles, sized so every class wins about half its fights (tests/arena simulation). */
 const FRIEND_PERKS = { strength: ['attack', 1.016], endurance: ['health', 1.035], defence: ['defence', 1.05], speed: ['criticalChance', 0.075], vitality: ['healing', 1.15] };
@@ -2642,6 +2735,7 @@ const REFERENCES = {
   odphpEat: { citation: 'ODPHP, 2026b', apa: 'Office of Disease Prevention and Health Promotion. (2026b, September 2). *Eat healthy*. MyHealthfinder. U.S. Department of Health and Human Services.', url: 'https://odphp.health.gov/myhealthfinder/health-conditions/diabetes/eat-healthy' },
   odphpActive: { citation: 'ODPHP, 2026c', apa: 'Office of Disease Prevention and Health Promotion. (2026c, November 17). *Get active*. MyHealthfinder. U.S. Department of Health and Human Services.', url: 'https://odphp.health.gov/myhealthfinder/health-conditions/diabetes/get-active' },
   odphpSleep: { citation: 'ODPHP, 2026d', apa: 'Office of Disease Prevention and Health Promotion. (2026d, July 6). *Get enough sleep*. MyHealthfinder. U.S. Department of Health and Human Services.', url: 'https://odphp.health.gov/myhealthfinder/healthy-living/mental-health-and-relationships/get-enough-sleep' },
+  odphpOlder: { citation: 'ODPHP, 2026e', apa: 'Office of Disease Prevention and Health Promotion. (2026e, October 8). *Stay active as you get older: Quick tips*. MyHealthfinder. U.S. Department of Health and Human Services.', url: 'https://odphp.health.gov/myhealthfinder/health-conditions/obesity/stay-active-you-get-older-quick-tips' },
   odphpSmoke: { citation: 'ODPHP, 2025', apa: 'Office of Disease Prevention and Health Promotion. (2025, May 1). *Quit smoking*. MyHealthfinder. U.S. Department of Health and Human Services.', url: 'https://odphp.health.gov/myhealthfinder/health-conditions/diabetes/quit-smoking' },
   acsm2009: { citation: 'American College of Sports Medicine, 2009', apa: 'American College of Sports Medicine. (2009). American College of Sports Medicine position stand. Progression models in resistance training for healthy adults. *Medicine & Science in Sports & Exercise, 41*(3), 687–708.', url: 'https://doi.org/10.1249/MSS.0b013e3181915670' },
   garber2011: { citation: 'Garber et al., 2011', apa: 'Garber, C. E., Blissmer, B., Deschenes, M. R., Franklin, B. A., Lamonte, M. J., Lee, I.-M., Nieman, D. C., & Swain, D. P. (2011). American College of Sports Medicine position stand. Quantity and quality of exercise for developing and maintaining cardiorespiratory, musculoskeletal, and neuromotor fitness in apparently healthy adults: Guidance for prescribing exercise. *Medicine & Science in Sports & Exercise, 43*(7), 1334–1359.', url: 'https://doi.org/10.1249/MSS.0b013e318213fefb' },
@@ -3090,7 +3184,7 @@ function createDefaultGameSettings() {
     paceMonths: 24,
     level: 1,
     levelHistory: [],
-    character: { name: 'You', avatar: GAME_AVATARS[0], equippedMedalIds: [], skinTone: 'tone2', hairStyle: 'short', hairColour: 'brown' },
+    character: { name: 'You', avatar: GAME_AVATARS[0], equippedMedalIds: [], ...Object.fromEntries(Object.entries(CHARACTER_OPTIONS).map(([field, option]) => [field, option.start])), hidesHelmet: false },
     baseline: null,
     currentRun: null,
     injuryMode: false,
@@ -3217,9 +3311,8 @@ function sanitizeGameSettings(game) {
       name: String(character.name ?? defaults.character.name).trim().slice(0, 20) || defaults.character.name,
       avatar: GAME_AVATARS.includes(character.avatar) ? character.avatar : defaults.character.avatar,
       equippedMedalIds: Array.isArray(character.equippedMedalIds) ? character.equippedMedalIds.filter(id => typeof id === 'string').slice(0, 3) : [],
-      skinTone: CHARACTER_SKIN_TONES.some(tone => tone.key === character.skinTone) ? character.skinTone : defaults.character.skinTone,
-      hairStyle: CHARACTER_HAIR_STYLES.some(style => style.key === character.hairStyle) ? character.hairStyle : defaults.character.hairStyle,
-      hairColour: CHARACTER_HAIR_COLOURS.some(colour => colour.key === character.hairColour) ? character.hairColour : defaults.character.hairColour
+      ...Object.fromEntries(Object.entries(CHARACTER_OPTIONS).map(([field, option]) => [field, option.list.some(item => item.key === character[field]) ? character[field] : option.start])),
+      hidesHelmet: character.hidesHelmet === true
     },
     baseline: baseline ? {
       date: baseline.date,
@@ -3548,6 +3641,7 @@ function saveData() {
   document.getElementById('storageWarning').hidden = storageAvailable;
   updateSaveBar();
   scheduleAutoFileSave();
+  if (soundCounts) playLogSound();
 }
 
 /**
@@ -10032,7 +10126,8 @@ const moveArtByKey = new Map();   // "move|look" → { status: 'loading' | 'read
 /** Your character's colours for the how-to figure ('' = the figure's own colours, in the classic tracker). */
 function getMoveLook() {
   const game = appData.settings.game;
-  return game.enabled ? [game.character.skinTone, game.character.hairColour, game.character.hairStyle, getCharacterStage().key].join('|') : '';
+  const { skinTone, hairColour, hairStyle, topColour, bottomsColour } = game.character;
+  return game.enabled ? [skinTone, hairColour, hairStyle, getCharacterStage().key, topColour, bottomsColour].join('|') : '';
 }
 
 function loadImage(source) {
@@ -10053,7 +10148,8 @@ function hexToChannels(hexColor) {
  * that share moves from the figure's tone to the same tone (base, shadow or highlight) of your colour. Ponytails are drawn on top.
  */
 async function recolourMove(image, layers, look) {
-  const [skinTone, hairColour, hairStyle, stageKey] = look.split('|');
+  const [skinTone, hairColour, hairStyle, stageKey, topColour, bottomsColour] = look.split('|');
+  const hasPonytail = hairStyle === 'long' || CHARACTER_HAIR_STYLES.find(style => style.key === hairStyle).classic === 'long';
   const width = image.naturalWidth;
   const height = image.naturalHeight / 2;   // the second row is the muscle overlay
   const readPixels = (source, sourceY) => {
@@ -10067,7 +10163,10 @@ async function recolourMove(image, layers, look) {
   const upperMask = readPixels(layers, 0).pixels.data;
   const lowerMask = readPixels(layers, height).pixels.data;
   const data = picture.pixels.data;
-  const target = { skin: CHARACTER_COLOURS[skinTone], hair: CHARACTER_COLOURS[hairColour], top: CHARACTER_COLOURS[stageKey].top, bottoms: CHARACTER_COLOURS[stageKey].bottoms };
+  const target = {
+    skin: CHARACTER_COLOURS[skinTone], hair: CHARACTER_COLOURS[hairStyle === 'shaved' ? skinTone : hairColour],
+    top: topColour === 'outfit' ? CHARACTER_COLOURS[stageKey].top : CHARACTER_COLOURS[topColour], bottoms: bottomsColour === 'outfit' ? CHARACTER_COLOURS[stageKey].bottoms : CHARACTER_COLOURS[bottomsColour]
+  };
   const regions = [['skin', upperMask, 0], ['hair', upperMask, 1], ['top', upperMask, 2], ['bottoms', lowerMask, 0]].map(([name, mask, channel]) => ({
     mask, channel, from: MOVE_FIGURE_COLOURS[name].map(hexToChannels), to: target[name].map(hexToChannels)
   }));
@@ -10092,7 +10191,7 @@ async function recolourMove(image, layers, look) {
         for (let channel = 0; channel < 3; channel += 1) data[offset + channel] += share * (region.to[toneIndex][channel] - region.from[toneIndex][channel]);
       }
     }
-    if (hairStyle === 'long') {
+    if (hasPonytail) {
       const fill = coverage[lowerMask[offset + 1]];
       const edge = coverage[lowerMask[offset + 2]];
       const total = Math.min(1, fill + edge);
@@ -10295,8 +10394,8 @@ function openExerciseHowToSheet(exerciseKey) {
         <div class="move-stage">${buildExerciseMove(exercise, { size: 'large', showsMuscles: true })}
           <button type="button" class="chip selected move-muscles-toggle" data-action="toggle-move-muscles" aria-pressed="true">Muscles</button>
           <button type="button" class="chip move-play" data-action="toggle-move-playback" aria-pressed="${reducesMotion ? 'false' : 'true'}">${reducesMotion ? 'Play' : 'Pause'}</button></div>
+        ${buildMuscleGuide(exercise)}
         <p style="margin:8px 0 4px"><strong>${escapeHtml(WORKOUT_DOSES[exercise.dose].text)}</strong> · ${escapeHtml(describeWorkoutExercise(exercise))}</p>
-        <p class="hint" style="margin:0 0 4px">${exercise.split === 'stretch' ? 'Stretches' : 'Works'}: ${escapeHtml(formNotes.muscles)}</p>
         ${target.text ? `<p style="margin:6px 0">📈 ${escapeHtml(target.text)}</p>` : ''}
         <ol class="how-to-steps">${exercise.steps.map(step => `<li>${escapeHtml(step)}</li>`).join('')}</ol>
         <div class="mistake-panel">${buildExerciseMove(exercise, { isMistake: true })}<span><strong>✗ Common mistake</strong><br>${escapeHtml(formNotes.mistake)}.</span></div>
@@ -10322,6 +10421,22 @@ function toggleMovePlayback(button) {
   button.textContent = isPlaying ? 'Play' : 'Pause';
 }
 
+/** How the red muscles should feel, by kind of exercise. */
+function describeMuscleFeeling(exercise) {
+  if (exercise.split === 'stretch') return { title: 'the muscles being stretched', tips: ['Don\'t tense them. Let them go soft and hold still.', 'You should feel a gentle pull in the red area. If it hurts, go back a little.', 'Keep breathing slowly.'] };
+  if (exercise.dose === 'hold' || exercise.dose === 'holdEachSide') return { title: 'the muscles doing the work', tips: ['Tighten them before you start, and keep them tight for the whole hold.', 'They may feel warm or shaky towards the end. That\'s normal.', 'Keep breathing, and stop when you can\'t hold the shape any more.'] };
+  return { title: 'the muscles doing the work', tips: ['Tense them on the hard part (pushing, pulling or standing up), and breathe out.', 'Keep them working on the way back too: go slowly and breathe in.', 'You should feel the effort in the red area. If you mostly feel it somewhere else, use less weight or an easier version.'] };
+}
+
+/** The key to the red patches: what they mean, which muscles they are, and how they should feel. */
+function buildMuscleGuide(exercise, { isShort = false } = {}) {
+  const { title, tips } = describeMuscleFeeling(exercise);
+  const muscles = EXERCISE_FORM_NOTES[exercise.key].muscles;
+  if (isShort) return `<p class="muscle-key" data-muscle-key><span class="muscle-swatch" aria-hidden="true"></span><span><strong>Red</strong> = feel it here: ${escapeHtml(muscles)}</span></p>`;
+  return `<div class="muscle-guide" data-muscle-key><p class="muscle-key"><span class="muscle-swatch" aria-hidden="true"></span><span><strong>Red = ${title}</strong><br>${escapeHtml(muscles.replace(/^./, letter => letter.toUpperCase()))}</span></p>
+    <details><summary>How should it feel?</summary><ul>${tips.map(tip => `<li>${escapeHtml(tip)}</li>`).join('')}</ul><p class="hint" style="margin:0">Never hold your breath ${cite('odphpOlder')}. Stop at sharp pain or pain in a joint.</p></details></div>`;
+}
+
 function toggleMoveMuscles() {
   const animation = sheet.querySelector('.move-stage .move-animation');
   const button = sheet.querySelector('[data-action="toggle-move-muscles"]');
@@ -10329,6 +10444,8 @@ function toggleMoveMuscles() {
   const showsMuscles = animation.classList.toggle('shows-muscles');
   button.classList.toggle('selected', showsMuscles);
   button.setAttribute('aria-pressed', String(showsMuscles));
+  const guide = sheet.querySelector('[data-muscle-key]');
+  if (guide) guide.hidden = !showsMuscles;
 }
 
 /* ---------- Guided workout: one exercise and one set at a time, with rest and hold timers, logged at the end ---------- */
@@ -10453,6 +10570,7 @@ function drawGuidedWorkout() {
       <div class="guided-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${setsTotal}" aria-valuenow="${setsDone}" aria-label="Workout progress"><span style="width:${(setsDone / setsTotal) * 100}%"></span></div>
       <p class="hint" style="margin:0">Exercise ${index + 1} of ${steps.length} · ${escapeHtml(describeGuidedSet(step, exercise))}</p>
       ${buildExerciseMove(exercise, { size: 'large', showsMuscles: !isRest })}
+      ${isRest ? '' : buildMuscleGuide(exercise, { isShort: true })}
       ${isRest ? `<div><div class="guided-count" data-guided-count>${secondsLeft}</div><p style="margin:6px 0 0">Next: <strong>${escapeHtml(exercise.name)}</strong></p></div>
         <div class="guided-row"><button type="button" class="chip" data-guided="more">+15 s</button></div>`
       : isTimed ? (phase === 'work'
@@ -10528,18 +10646,47 @@ function logGuidedWorkout() {
   showToast(`Workout logged: ${pluralize(savedIds.size, 'exercise')}`, { label: 'Undo', onClick: () => { appData.workouts = appData.workouts.filter(entry => !savedIds.has(entry.id)); saveData(); refreshWorkoutViews(); } });
 }
 
-/* ---------- Sounds: short tones made by the browser (no files). Off until you switch them on ---------- */
+/* ---------- Sounds: made by the browser (no files, so they work offline). Off until you switch them on ---------- */
 
-const SOUND_NOTES = {
-  tick: [[880, 0, 0.06]], done: [[660, 0, 0.12], [990, 0.12, 0.2]], win: [[523, 0, 0.12], [659, 0.12, 0.12], [784, 0.24, 0.28]],
-  hit: [[180, 0, 0.09, 'square']], critical: [[240, 0, 0.07, 'square'], [360, 0.06, 0.12, 'square']], hurt: [[130, 0, 0.12, 'sawtooth']],
-  heal: [[620, 0, 0.1], [830, 0.09, 0.16]], special: [[300, 0, 0.12, 'sawtooth'], [220, 0.1, 0.2, 'sawtooth']], lose: [[330, 0, 0.18], [262, 0.18, 0.18], [196, 0.36, 0.35]]
+/**
+ * Each sound is a list of layers. A tone: { note: Hz or [from, to], at, length, wave, volume }. A noise (swishes, hits):
+ * { noise: filter Hz or [from, to], at, length, filter, volume }. Times are in seconds.
+ */
+const SOUND_LAYERS = {
+  // Everyday: soft and short, because you hear them often
+  logFood: [{ note: [520, 780], length: 0.09, volume: 0.13 }, { note: 1040, at: 0.09, length: 0.16, volume: 0.09 }],
+  logWorkout: [{ note: [150, 70], length: 0.14, wave: 'triangle', volume: 0.3 }, { note: 392, at: 0.08, length: 0.1, wave: 'triangle' }, { note: 587, at: 0.17, length: 0.18, wave: 'triangle' }],
+  logMoney: [{ note: 1319, length: 0.06, wave: 'triangle' }, { note: 1976, at: 0.06, length: 0.26, wave: 'triangle', volume: 0.1 }],
+  logBody: [{ note: 440, length: 0.09 }, { note: 660, at: 0.08, length: 0.14 }],
+  goal: [{ note: 659, length: 0.1, wave: 'triangle' }, { note: 880, at: 0.09, length: 0.1, wave: 'triangle' }, { note: 1319, at: 0.18, length: 0.3, wave: 'triangle' }],
+  milestone: [{ note: 523, length: 0.12, wave: 'triangle' }, { note: 784, at: 0.1, length: 0.12, wave: 'triangle' }, { note: 1047, at: 0.2, length: 0.12, wave: 'triangle' }, { note: 1568, at: 0.3, length: 0.5, volume: 0.08 }, { noise: [5000, 9000], at: 0.28, length: 0.5, filter: 'highpass', volume: 0.025 }],
+  levelUp: [{ note: 392, length: 0.13, wave: 'square', volume: 0.035 }, { note: 523, at: 0.12, length: 0.13, wave: 'square', volume: 0.035 }, { note: 659, at: 0.24, length: 0.13, wave: 'square', volume: 0.035 }, { note: 784, at: 0.36, length: 0.6, wave: 'square', volume: 0.035 }, { note: 1047, at: 0.36, length: 0.7, volume: 0.07 }, { note: 1319, at: 0.36, length: 0.7, volume: 0.05 }, { noise: [3000, 9000], at: 0.34, length: 0.7, filter: 'highpass', volume: 0.03 }],
+  buy: [{ note: 988, length: 0.06, wave: 'square', volume: 0.04 }, { note: 1319, at: 0.06, length: 0.24, wave: 'square', volume: 0.04 }, { noise: 6000, at: 0.02, length: 0.08, filter: 'highpass', volume: 0.05 }],
+  equip: [{ noise: [900, 3200], length: 0.12, filter: 'bandpass', volume: 0.16 }, { note: [1400, 1250], at: 0.09, length: 0.22, wave: 'triangle', volume: 0.07 }],
+  tick: [{ note: 880, length: 0.06 }], done: [{ note: 660, length: 0.12 }, { note: 990, at: 0.12, length: 0.2 }],
+  // Pets
+  petCat: [{ note: [620, 980], length: 0.12, wave: 'triangle', volume: 0.1 }, { note: [980, 640], at: 0.12, length: 0.2, wave: 'triangle', volume: 0.1 }],
+  petDog: [{ note: [420, 240], length: 0.09, wave: 'sawtooth', volume: 0.07 }, { note: [450, 250], at: 0.15, length: 0.1, wave: 'sawtooth', volume: 0.07 }],
+  petFox: [{ note: [760, 1180], length: 0.07, wave: 'triangle', volume: 0.1 }, { note: [820, 1300], at: 0.1, length: 0.07, wave: 'triangle', volume: 0.1 }, { note: [900, 1400], at: 0.2, length: 0.09, wave: 'triangle', volume: 0.1 }],
+  // Battle
+  battleStart: [{ note: 196, length: 0.16, wave: 'sawtooth', volume: 0.06 }, { note: 294, at: 0.14, length: 0.16, wave: 'sawtooth', volume: 0.06 }, { note: 392, at: 0.28, length: 0.36, wave: 'sawtooth', volume: 0.06 }, { note: [110, 55], length: 0.4, volume: 0.3 }],
+  taunt: [{ note: [210, 150], length: 0.08, wave: 'square', volume: 0.07 }, { note: [260, 180], at: 0.09, length: 0.08, wave: 'square', volume: 0.07 }, { note: [190, 120], at: 0.18, length: 0.14, wave: 'square', volume: 0.07 }],
+  swing: [{ noise: [700, 3800], length: 0.17, filter: 'bandpass', volume: 0.2 }],
+  hit: [{ note: [170, 60], length: 0.13, wave: 'triangle', volume: 0.34 }, { noise: [2600, 700], length: 0.08, filter: 'lowpass', volume: 0.26 }],
+  critical: [{ note: [210, 45], length: 0.24, wave: 'triangle', volume: 0.4 }, { noise: [5200, 900], length: 0.16, filter: 'lowpass', volume: 0.3 }, { note: [2300, 1900], length: 0.3, wave: 'triangle', volume: 0.06 }, { note: [3450, 3000], length: 0.22, volume: 0.04 }],
+  hurt: [{ note: [140, 70], length: 0.16, wave: 'sawtooth', volume: 0.09 }, { noise: [1200, 300], length: 0.1, filter: 'lowpass', volume: 0.22 }],
+  heal: [{ note: 620, length: 0.12 }, { note: 830, at: 0.08, length: 0.12 }, { note: 1240, at: 0.16, length: 0.24, volume: 0.08 }],
+  special: [{ note: [90, 220], length: 0.3, wave: 'sawtooth', volume: 0.08 }, { noise: [300, 2400], length: 0.32, filter: 'bandpass', volume: 0.2 }, { note: [180, 40], at: 0.28, length: 0.3, volume: 0.34 }],
+  defeat: [{ note: [500, 80], length: 0.36, wave: 'square', volume: 0.05 }, { noise: [1800, 200], at: 0.2, length: 0.26, filter: 'lowpass', volume: 0.26 }],
+  win: [{ note: 523, length: 0.13, wave: 'square', volume: 0.05 }, { note: 659, at: 0.12, length: 0.13, wave: 'square', volume: 0.05 }, { note: 784, at: 0.24, length: 0.13, wave: 'square', volume: 0.05 }, { note: 1047, at: 0.36, length: 0.5, wave: 'square', volume: 0.05 }, { note: 523, at: 0.36, length: 0.55, volume: 0.12 }, { note: 784, at: 0.36, length: 0.55, volume: 0.09 }],
+  lose: [{ note: 330, length: 0.2, wave: 'triangle' }, { note: 262, at: 0.18, length: 0.2, wave: 'triangle' }, { note: [196, 165], at: 0.36, length: 0.45, wave: 'triangle' }]
 };
 let soundContext = null;
 
-/** Browsers only allow sound after a tap, so this runs when you press Start or Today's run. */
+/** Browsers only allow sound after a tap, so this runs on your taps while sounds are on. */
 function unlockSound() {
   if (!appData.settings.soundEnabled) return;
+  if (!soundCounts) playLogSound();   // start counting from here
   try {
     soundContext = soundContext || new (window.AudioContext || window.webkitAudioContext)();
     if (soundContext.state === 'suspended') soundContext.resume().catch(() => {});
@@ -10559,21 +10706,75 @@ function toggleSound() {
   for (const button of document.querySelectorAll('[data-sound-toggle]')) button.outerHTML = buildSoundToggle();
 }
 
+let noiseBuffer = null;
+let lastSoundTimes = {};
+
 function playSound(soundKey) {
   if (!appData.settings.soundEnabled || !soundContext) return;
-  for (const [frequency, delay, length, type] of SOUND_NOTES[soundKey] || []) {
-    const startsAt = soundContext.currentTime + delay;
-    const oscillator = soundContext.createOscillator();
-    const volume = soundContext.createGain();
-    oscillator.type = type || 'sine';
-    oscillator.frequency.value = frequency;
-    volume.gain.setValueAtTime(0.0001, startsAt);
-    volume.gain.exponentialRampToValueAtTime(type ? 0.06 : 0.12, startsAt + 0.01);
-    volume.gain.exponentialRampToValueAtTime(0.0001, startsAt + length);
-    oscillator.connect(volume).connect(soundContext.destination);
-    oscillator.start(startsAt);
-    oscillator.stop(startsAt + length + 0.02);
+  const now = soundContext.currentTime;
+  if (now - (lastSoundTimes[soundKey] ?? -1) < 0.05) return;   // the same sound twice at once is only louder
+  lastSoundTimes[soundKey] = now;
+  for (const { note, noise, at = 0, length, wave = 'sine', filter, volume = 0.12 } of SOUND_LAYERS[soundKey] || []) {
+    const startsAt = now + at;
+    const endsAt = startsAt + length;
+    const gain = soundContext.createGain();
+    gain.gain.setValueAtTime(0.0001, startsAt);
+    gain.gain.exponentialRampToValueAtTime(volume, startsAt + Math.min(0.012, length / 4));
+    gain.gain.exponentialRampToValueAtTime(0.0001, endsAt);
+    gain.connect(soundContext.destination);
+    const glide = (parameter, value) => {
+      const [from, to] = Array.isArray(value) ? value : [value, value];
+      parameter.setValueAtTime(from, startsAt);
+      if (to !== from) parameter.exponentialRampToValueAtTime(to, endsAt);
+    };
+    let source;
+    if (note) {
+      source = soundContext.createOscillator();
+      source.type = wave;
+      glide(source.frequency, note);
+      source.connect(gain);
+    } else {
+      if (!noiseBuffer) {
+        noiseBuffer = soundContext.createBuffer(1, soundContext.sampleRate, soundContext.sampleRate);
+        const samples = noiseBuffer.getChannelData(0);
+        for (let index = 0; index < samples.length; index += 1) samples[index] = Math.random() * 2 - 1;
+      }
+      source = soundContext.createBufferSource();
+      source.buffer = noiseBuffer;
+      const shaper = soundContext.createBiquadFilter();
+      shaper.type = filter;
+      glide(shaper.frequency, noise);
+      source.connect(shaper).connect(gain);
+    }
+    source.start(startsAt);
+    source.stop(endsAt + 0.02);
   }
+}
+
+const LOG_SOUNDS = { food: 'logFood', workouts: 'logWorkout', money: 'logMoney', bodyWeights: 'logBody', steps: 'logBody' };
+let soundCounts = null;      // how many entries there were, to hear when something is logged
+let soundGoals = { dateKey: '', doneCount: 0 };
+
+/** After every save: a sound for something new in your log, or a brighter one when it finished a goal of today. */
+function playLogSound() {
+  if (!appData.settings.soundEnabled) { soundCounts = null; return; }
+  const counts = Object.fromEntries(Object.keys(LOG_SOUNDS).map(collectionName => [collectionName, appData[collectionName].length]));
+  const previous = soundCounts;
+  soundCounts = counts;
+  const game = appData.settings.game;
+  const todayKey = getTodayKey();
+  let doneCount = 0;
+  if (game.startedOn) {
+    const context = getDailyMissionContext();
+    const facts = buildGameDayFacts().get(todayKey) || EMPTY_DAY_FACTS;
+    doneCount = pickDailyMissions(todayKey, context).filter(kind => !kind.isDecidedAtDayEnd && kind.test(facts, context)).length;
+  }
+  const hasNewGoal = soundGoals.dateKey === todayKey && doneCount > soundGoals.doneCount;
+  soundGoals = { dateKey: todayKey, doneCount };
+  if (!previous) return;
+  // A backup that is loaded adds many at once: that isn't logging.
+  const logged = Object.keys(LOG_SOUNDS).find(collectionName => counts[collectionName] > previous[collectionName] && counts[collectionName] - previous[collectionName] <= 20);
+  if (logged) playSound(hasNewGoal ? 'goal' : LOG_SOUNDS[logged]);
 }
 
 /** "Log it": bodyweight moves and stretches are logged straight away with the plan's dose (Undo); weighted ones open the log sheet. */
@@ -10870,6 +11071,91 @@ function openSupportSheet() {
       </div>
       <div class="sheet-footer"><button type="button" class="secondary-button" data-action="close-sheet">Close</button></div>
     </div>`);
+}
+
+/* ---------- Trailer: plays once on the first open, and any time from the bottom of the page. It is streamed, not saved for offline use ---------- */
+const TRAILER_SEEN_KEY = 'dailyTracker.trailerSeen';
+const TRAILER_WAIT_SECONDS = 8;   // when it hasn't started by then, the app opens without it
+
+/** Only on the website, online, and not for people who asked their phone for less data or less movement. */
+function shouldPlayTrailerOnOpen() {
+  return readDevicePreference(TRAILER_SEEN_KEY) !== '1' && /^https?:$/.test(location.protocol) && navigator.onLine
+    && !(navigator.connection && navigator.connection.saveData) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/** Full screen. On the first open it starts muted (phones block sound until you tap); from the button it starts with sound. */
+function openTrailer({ isFirstOpen = false, onClose = () => {} } = {}) {
+  if (document.querySelector('.trailer')) return;
+  const trailer = document.createElement('div');
+  trailer.className = 'trailer';
+  trailer.setAttribute('role', 'dialog');
+  trailer.setAttribute('aria-modal', 'true');
+  trailer.setAttribute('aria-label', 'Daily Tracker trailer');
+  trailer.innerHTML = `
+    <span class="trailer-loading">Loading the trailer…</span>
+    <video playsinline preload="auto" src="${window.innerWidth > window.innerHeight ? 'trailer.mp4' : 'trailer-phone.mp4'}"></video>
+    <button type="button" data-trailer-skip>${isFirstOpen ? 'Skip' : 'Close'} ✕</button>
+    <button type="button" data-trailer-sound></button>`;
+  const video = trailer.querySelector('video');
+  const soundButton = trailer.querySelector('[data-trailer-sound]');
+  const coveredElements = [...document.body.children].filter(element => !element.inert);
+  const previousFocus = document.activeElement;
+  const updateSoundButton = () => { soundButton.textContent = video.muted ? '🔊 Tap for sound' : '🔇 Mute'; };
+  let hasClosed = false;
+  const close = () => {
+    if (hasClosed) return;
+    hasClosed = true;
+    clearTimeout(waitTimeout);
+    document.removeEventListener('keydown', closeOnEscape);
+    document.removeEventListener('visibilitychange', pauseWhenHidden);
+    video.pause();
+    video.removeAttribute('src');   // stops the download
+    video.load();
+    trailer.remove();
+    for (const element of coveredElements) element.inert = false;
+    if (previousFocus && previousFocus.isConnected) previousFocus.focus({ preventScroll: true });
+    onClose();
+  };
+  const giveUp = () => {
+    if (hasClosed) return;
+    close();
+    if (!isFirstOpen) showToast('The trailer couldn\'t load. It needs internet.');
+  };
+  const closeOnEscape = event => { if (event.key === 'Escape') close(); };
+  const pauseWhenHidden = () => {
+    if (document.visibilityState === 'hidden') video.pause();
+    else video.play().catch(() => {});
+  };
+  const waitTimeout = setTimeout(giveUp, TRAILER_WAIT_SECONDS * 1000);
+  video.muted = isFirstOpen;
+  updateSoundButton();
+  video.addEventListener('playing', () => {
+    clearTimeout(waitTimeout);
+    trailer.classList.add('is-playing');
+    writeDevicePreference(TRAILER_SEEN_KEY, '1');
+  });
+  video.addEventListener('ended', close);
+  video.addEventListener('error', giveUp);
+  trailer.querySelector('[data-trailer-skip]').addEventListener('click', () => {
+    writeDevicePreference(TRAILER_SEEN_KEY, '1');
+    close();
+  });
+  soundButton.addEventListener('click', () => {
+    video.muted = !video.muted;
+    updateSoundButton();
+    if (video.paused) video.play().catch(() => {});
+  });
+  document.addEventListener('keydown', closeOnEscape);
+  document.addEventListener('visibilitychange', pauseWhenHidden);
+  for (const element of coveredElements) element.inert = true;
+  document.body.append(trailer);
+  trailer.querySelector('[data-trailer-skip]').focus({ preventScroll: true });
+  video.play().catch(() => {
+    if (hasClosed || video.error) return;
+    video.muted = true;             // some browsers only allow a silent start
+    updateSoundButton();
+    video.play().catch(giveUp);
+  });
 }
 
 function openChangelogSheet() {
@@ -12054,6 +12340,12 @@ function openSettingsSheet() {
           <button type="button" class="secondary-button" data-action="open-progress">My progress</button>`}
         </div>
         <div class="settings-group">
+          <h3>🔊 Sounds</h3>
+          <label class="checkbox-row"><input type="checkbox" data-sound-setting ${settings.soundEnabled ? 'checked' : ''}> Play sounds when you log, reach a goal, train and battle</label>
+          <div class="chip-row">${[['logFood', '🍽️ Log food'], ['logWorkout', '💪 Log exercise'], ['goal', '🎯 Goal'], ['critical', '⚔️ Critical hit'], ['levelUp', '⭐ Level up']].map(([soundKey, label]) => `<button type="button" class="chip" data-sound-sample="${soundKey}">${label}</button>`).join('')}</div>
+          <p class="hint">Tap one to hear it. Your phone's silent switch may mute them.</p>
+        </div>
+        <div class="settings-group">
           <h3>🔎 Text size</h3>
           ${buildSegmented('textSize', TEXT_SIZES, settings.textSize)}
           <p class="hint">Auto is larger in the plain tracker and normal in Game mode.</p>
@@ -12122,6 +12414,13 @@ function openSettingsSheet() {
       });
     }
     sheetElement.querySelector('[data-quotes-enabled]').addEventListener('change', event => { appData.settings.quotesEnabled = event.target.checked; saveData(); renderActiveView(); });
+    const soundCheckbox = sheetElement.querySelector('[data-sound-setting]');
+    soundCheckbox.addEventListener('change', () => { if (soundCheckbox.checked !== appData.settings.soundEnabled) toggleSound(); });
+    for (const sampleButton of sheetElement.querySelectorAll('[data-sound-sample]')) sampleButton.addEventListener('click', () => {
+      if (!appData.settings.soundEnabled) { showToast('Switch sounds on first'); return; }
+      unlockSound();
+      playSound(sampleButton.dataset.soundSample);
+    });
     const goalsCardCheckbox = sheetElement.querySelector('[data-goals-card]');
     if (goalsCardCheckbox) goalsCardCheckbox.addEventListener('change', event => { appData.settings.goalsCardEnabled = event.target.checked; saveData(); renderActiveView(); });
     bindSegmented(sheetElement.querySelector('[data-segment-key="textSize"]'), value => { appData.settings.textSize = value; saveData(); applyTextSize(); renderActiveView(); });
@@ -13546,8 +13845,8 @@ const GAME_STAT_DEFINITIONS = [
   { key: 'strength', label: 'Strength', icon: '💪', role: 'Attack', how: 'Half from how much your lifts and reps grew over your own first efforts (+40% on average = full; from 65 chair stands count too), half from strength days in the last 30 days (8 = full, the WHO 2 days a week).', raise: 'Do strength work twice a week and beat your old numbers a little at a time.' },
   { key: 'endurance', label: 'Endurance', icon: '🏃', role: 'Health', how: 'Active minutes a week over the last 4 weeks against the WHO target for your age (150 for adults, vigorous minutes count double; under 18, 60 a day), plus how far your longest distance grew over your first one.', raise: 'Add a few minutes of brisk walking, cycling or running on most days.' },
   { key: 'defence', label: 'Defence', icon: '🛡️', role: 'Damage reduction', how: 'Moving toward a healthy weight range for your height, or holding it. Under 18, or without a height and weigh-ins, it counts training days instead (3 a week = full). It never rewards losing weight fast.', raise: 'Weigh in now and then and keep to a steady, healthy pace, or train three days a week.' },
-  { key: 'speed', label: 'Speed', icon: '⚡', role: 'Acts first, combos', how: 'The last 30 days: half from days with food logged, half from training days you were active (rest days never count against you).', raise: 'Log food most days and move a little on training days.' },
-  { key: 'vitality', label: 'Vitality', icon: '🌿', role: 'Healing each round', how: 'Protein-goal days on days you logged food, and how well your draft meals covered 12 key vitamins and minerals (3+ days needed).', raise: 'Reach your protein goal and build meals with vegetables and beans from the draft.' },
+  { key: 'speed', label: 'Speed', icon: '⚡', role: 'Strikes first, second hits', how: 'The last 30 days: half from days with food logged, half from training days you were active (rest days never count against you).', raise: 'Log food most days and move a little on training days.' },
+  { key: 'vitality', label: 'Vitality', icon: '🌿', role: 'Healing and some health', how: 'Protein-goal days on days you logged food, and how well your draft meals covered 12 key vitamins and minerals (3+ days needed).', raise: 'Reach your protein goal and build meals with vegetables and beans from the draft.' },
   { key: 'luck', label: 'Luck', icon: '🍀', role: 'Critical hits, loot', how: 'Days within your daily budget (monthly budget ÷ 30) in the last 30 days. Optional: needs a budget and money entries, and can be switched off in Game settings.', raise: 'Set a monthly budget and stay inside it.' }
 ];
 
@@ -14148,6 +14447,7 @@ function countPausedDaysBetween(startKey, endKey) {
 }
 
 function openLevelUpSheet({ fromLevel, toLevel }) {
+  playSound('levelUp');
   const stats = computeGameStats();
   openSheet(`
     <div class="sheet-form">
@@ -14458,6 +14758,7 @@ function cheerPet(figure) {
   figure.classList.remove('cheering');
   void figure.offsetWidth;
   figure.classList.add('cheering');
+  if (!figure.closest('[data-battle-stage]')) playSound({ cat: 'petCat', dog: 'petDog', fox: 'petFox' }[appData.settings.game.pet.kind]);
   petCheerTimers.set(figure, setTimeout(() => figure.classList.remove('cheering'), 1300));
 }
 
@@ -14774,43 +15075,101 @@ function buildCharacterPanelHtml() {
   </div></section>`;
 }
 
-/** Name, skin tone and hair, with a live preview. (The emoji avatar stays as the fallback picture.) */
+const CHARACTER_SHEET_SECTIONS = [
+  { key: 'body', label: 'Face', fields: [['skinTone', 'Skin tone'], ['eyeColour', 'Eyes'], ['beard', 'Facial hair']] },
+  { key: 'hair', label: 'Hair', fields: [['hairStyle', 'Hair'], ['hairColour', 'Hair colour']] },
+  { key: 'clothes', label: 'Clothes', fields: [['topColour', 'Top'], ['bottomsColour', 'Bottoms']] },
+  { key: 'extras', label: 'Extras', fields: [['faceItem', 'Glasses and more'], ['headItem', 'Headwear'], ['headColour', 'Headwear colour']] }
+];
+
+/** Name and look, with a live preview that stays in sight. Everything is free. (The emoji avatar stays as the fallback picture.) */
 function openCharacterSheet() {
-  const game = appData.settings.game;
-  const swatches = (options, selectedKey, dataName) => options.map(option => `<button type="button" class="swatch-button ${option.key === selectedKey ? 'selected' : ''}" data-${dataName}="${option.key}" style="--swatch:${option.color}" aria-label="${escapeHtml(option.label)}" aria-pressed="${option.key === selectedKey}"></button>`).join('');
-  const chips = (options, selectedKey, dataName) => options.map(option => `<button type="button" class="chip ${option.key === selectedKey ? 'selected' : ''}" data-${dataName}="${option.key}" aria-pressed="${option.key === selectedKey}">${escapeHtml(option.label)}</button>`).join('');
+  const toDataName = field => field.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`);
+  const buildField = ([field, label]) => {
+    const selectedKey = appData.settings.game.character[field];
+    const { list } = CHARACTER_OPTIONS[field];
+    const options = field === 'skinTone' ? [...list].sort((first, second) => sumValues(hexToChannels(second.color)) - sumValues(hexToChannels(first.color))) : list;
+    const hasColours = options.some(option => option.color);
+    return `<div class="field"><span class="field-label">${label}</span><div class="${hasColours ? 'swatch-row' : 'chip-row'}">${options.map(option => (option.color
+      ? `<button type="button" class="swatch-button ${option.key === selectedKey ? 'selected' : ''}" data-look-field="${field}" data-${toDataName(field)}="${option.key}" style="--swatch:${option.color}" aria-label="${escapeHtml(option.label)}" aria-pressed="${option.key === selectedKey}"></button>`
+      : `<button type="button" class="chip ${option.key === selectedKey ? 'selected' : ''}" data-look-field="${field}" data-${toDataName(field)}="${option.key}" aria-pressed="${option.key === selectedKey}">${escapeHtml(option.label)}</button>`)).join('')}</div></div>`;
+  };
+  let openSection = 'body';
+  const buildSections = () => {
+    const { character, equipped } = appData.settings.game;
+    return `<div class="chip-row look-sections" role="group" aria-label="What to change">${CHARACTER_SHEET_SECTIONS.map(section => `<button type="button" class="chip ${section.key === openSection ? 'selected' : ''}" data-look-section="${section.key}" aria-pressed="${section.key === openSection}">${section.label}</button>`).join('')}</div>
+      ${CHARACTER_SHEET_SECTIONS.map(section => `<div class="look-fields" data-look-fields="${section.key}" ${section.key === openSection ? '' : 'hidden'}>${section.fields.map(buildField).join('')}
+        ${section.key === 'clothes' ? '<p class="hint" style="margin:0">Your outfit still changes every 5 levels. Your colours stay.</p>' : ''}
+        ${section.key === 'extras' ? `<label class="checkbox-row"><input type="checkbox" data-look-helmet ${character.hidesHelmet ? '' : 'checked'}> Show my helmet</label>
+          <p class="hint" style="margin:0">${equipped.helmet && !character.hidesHelmet ? 'You\'re wearing a helmet, so headwear is hidden. Untick this to show it. ' : ''}Hiding your helmet doesn't change how it protects you.</p>` : ''}</div>`).join('')}`;
+  };
   openSheet(`
     <div class="sheet-form">
       ${buildSheetHeader('🧑 Your character')}
       <div class="sheet-body">
-        <div class="character-stage character-preview" data-character-preview>${buildCharacterFigure({ extraClass: 'character-large' })}</div>
-        <label class="field"><span class="field-label">Name</span><input class="input" data-character-name maxlength="20" value="${escapeHtml(game.character.name)}" autocomplete="off"></label>
-        <div class="field"><span class="field-label">Skin tone</span><div class="swatch-row">${swatches(CHARACTER_SKIN_TONES, game.character.skinTone, 'skin-tone')}</div></div>
-        <div class="field"><span class="field-label">Hair</span><div class="chip-row">${chips(CHARACTER_HAIR_STYLES, game.character.hairStyle, 'hair-style')}</div></div>
-        <div class="field"><span class="field-label">Hair colour</span><div class="swatch-row">${swatches(CHARACTER_HAIR_COLOURS, game.character.hairColour, 'hair-colour')}</div></div>
-        <p class="hint" style="margin:0">Your outfit changes every 5 levels, and your character wears the gear you equip.</p>
+        <div class="look-preview"><div class="character-stage character-preview" data-character-preview>${buildCharacterFigure({ extraClass: 'character-large' })}</div>
+          <div class="look-buttons"><button type="button" class="chip" data-look-surprise>🎲 Surprise me</button><button type="button" class="chip" data-look-undo disabled>↩️ Undo</button></div></div>
+        <div class="look-choices" data-look-choices>${buildSections()}</div>
+        <label class="field"><span class="field-label">Name</span><input class="input" data-character-name maxlength="20" value="${escapeHtml(appData.settings.game.character.name)}" autocomplete="off"></label>
       </div>
       <div class="sheet-footer"><button type="button" class="primary-button" data-action="close-sheet">Done</button></div>
     </div>`, sheetElement => {
     sheet.style.setProperty('--sheet-accent', 'var(--game)');
-    const update = changes => {
+    const choices = sheetElement.querySelector('[data-look-choices]');
+    const undoButton = sheetElement.querySelector('[data-look-undo]');
+    const previousLooks = [];
+    const update = async changes => {
       appData.settings.game = sanitizeGameSettings({ ...appData.settings.game, character: { ...appData.settings.game.character, ...changes } });
       saveData();
+      const look = getCharacterLook();
+      await prepareCharacterArt('idle', look);   // the old look stays until the new one is painted
+      if (getCharacterStyleKey('idle', look) !== getCharacterStyleKey('idle', getCharacterLook())) return;   // another choice came in meanwhile
       renderActiveView();
-      sheetElement.querySelector('[data-character-preview]').innerHTML = buildCharacterFigure({ extraClass: 'character-large' });
+      const preview = sheetElement.querySelector('[data-character-preview]');   // gone when the sheet was closed meanwhile
+      if (preview) preview.innerHTML = buildCharacterFigure({ extraClass: 'character-large' });
+    };
+    const changeLook = changes => {
+      previousLooks.push(pickCharacterLook(appData.settings.game.character));
+      undoButton.disabled = false;
+      update(changes);
     };
     sheetElement.querySelector('[data-character-name]').addEventListener('change', event => update({ name: event.target.value }));
-    for (const [dataName, field] of [['skinTone', 'skinTone'], ['hairStyle', 'hairStyle'], ['hairColour', 'hairColour']]) {
-      for (const button of sheetElement.querySelectorAll(`[data-${dataName.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`)}]`)) {
-        button.addEventListener('click', () => {
-          update({ [field]: button.dataset[dataName] });
-          for (const other of sheetElement.querySelectorAll(`[data-${dataName.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`)}]`)) {
-            other.classList.toggle('selected', other === button);
-            other.setAttribute('aria-pressed', String(other === button));
-          }
-        });
+    choices.addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      if (button.dataset.lookSection) {
+        openSection = button.dataset.lookSection;
+        choices.innerHTML = buildSections();
+        choices.querySelector(`[data-look-section="${openSection}"]`).focus({ preventScroll: true });
+        return;
       }
-    }
+      const field = button.dataset.lookField;
+      changeLook({ [field]: button.dataset[field] });
+      for (const other of choices.querySelectorAll(`[data-look-field="${field}"]`)) {
+        other.classList.toggle('selected', other === button);
+        other.setAttribute('aria-pressed', String(other === button));
+      }
+    });
+    choices.addEventListener('change', event => {
+      if (!event.target.matches('[data-look-helmet]')) return;
+      changeLook({ hidesHelmet: !event.target.checked });
+      choices.innerHTML = buildSections();
+      choices.querySelector('[data-look-helmet]').focus({ preventScroll: true });
+    });
+    sheetElement.querySelector('[data-look-surprise]').addEventListener('click', () => {
+      const pickFrom = list => list[Math.floor(Math.random() * list.length)].key;
+      const look = Object.fromEntries(Object.entries(CHARACTER_OPTIONS).map(([field, option]) => [field, pickFrom(option.list)]));
+      // Extras now and then, so they stay a surprise.
+      for (const field of ['beard', 'faceItem', 'headItem']) if (Math.random() < 0.5) look[field] = 'none';
+      changeLook(look);
+      choices.innerHTML = buildSections();
+    });
+    undoButton.addEventListener('click', () => {
+      if (!previousLooks.length) return;
+      update(previousLooks.pop());
+      undoButton.disabled = !previousLooks.length;
+      choices.innerHTML = buildSections();
+    });
   });
 }
 
@@ -15118,6 +15477,7 @@ function announceNewMilestones() {
   if (!pendingMilestoneAnnouncement || sheetIsOpen) return;
   const { titles, isFirstLook } = pendingMilestoneAnnouncement;
   pendingMilestoneAnnouncement = null;
+  playSound('milestone');
   if (titles.length === 1 && !isFirstLook) { showToast(`Milestone: ${titles[0]}`); return; }
   openSheet(`
     <div class="sheet-form">
@@ -15158,7 +15518,8 @@ function buildTrophyPictureCanvas({ characterImage = null } = {}) {
   if (characterImage) {
     const size = 320;
     const cell = characterImage.naturalWidth / CHARACTER_COLUMNS;
-    for (const layer of listCharacterLayers(getCharacterLook())) {
+    for (const layer of listCharacterLayers(getCharacterLook(), 'cheer')) {
+      if (layer.type === 'painted') { context.drawImage(layer.image, (width - size) / 2, 122, size, size); continue; }
       const layerIndex = findCharacterLayerIndex(layer);
       if (layerIndex !== -1) context.drawImage(characterImage, (layerIndex % CHARACTER_COLUMNS) * cell, Math.floor(layerIndex / CHARACTER_COLUMNS) * cell, cell, cell, (width - size) / 2, 122, size, size);
     }
@@ -15201,7 +15562,7 @@ function buildTrophyPictureCanvas({ characterImage = null } = {}) {
 
 async function saveTrophyPicture() {
   // A page opened straight from a file isn't allowed to save a picture with images in it, so it keeps the emoji.
-  if (location.protocol !== 'file:') await loadCharacterPose('cheer');
+  if (location.protocol !== 'file:') await prepareCharacterArt('cheer');
   const canvas = buildTrophyPictureCanvas({ characterImage: location.protocol !== 'file:' && isCharacterPoseReady('cheer') ? characterArtByPose.get('cheer').image : null });
   canvas.toBlob(blob => {
     if (!blob) { showToast('Could not make the picture on this device'); return; }
@@ -15472,6 +15833,7 @@ function buyEquipment(itemKey) {
   saveData();
   renderActiveView();
   openEquipmentSlotSheet(item.slot);
+  playSound('buy');
   showToast(`${item.name} bought and equipped · −${formatNumber(item.tier.price)} gold`);
 }
 
@@ -15482,6 +15844,7 @@ function buyConsumable(consumableKey) {
   game.consumables = { ...game.consumables, [consumableKey]: Math.min(99, game.consumables[consumableKey] + 1) };
   saveData();
   renderActiveView();
+  playSound('buy');
   showToast(`${consumable.icon} ${consumable.name} bought · −${formatNumber(consumable.price)} gold`);
 }
 
@@ -15491,6 +15854,7 @@ function equipItem(itemKey) {
   if (!item) return;
   game.equipped = { ...game.equipped, [item.slot]: game.equipped[item.slot] === itemKey ? null : itemKey };
   saveData();
+  playSound('equip');
   renderActiveView();
   openEquipmentSlotSheet(item.slot);
 }
@@ -15632,9 +15996,9 @@ function openClassSheet() {
 }
 
 /**
- * Combat numbers from your stats and gear (the formulas in the RPG plan):
- * Health 100 + 6 × Endurance + gear; Attack 10 + 1.2 × Strength + gear; Defence 0.5 × Defence + gear; Speed = Speed + gear;
- * Healing 0.15 × Vitality + gear per round; critical chance 5% + Luck ÷ 4 %. An elixir adds 5% to every stat for one run.
+ * Combat numbers from your stats and gear (rebalanced in 4.7, so every stat helps about equally):
+ * Health 100 + Endurance and some Vitality + gear; Attack 10 + Strength + gear; Defence and Speed + gear; Healing from Vitality + gear
+ * per round; critical chance 5% + Luck. STAT_EFFECTS has the weights. An elixir adds 5% to every stat for one run.
  * Your own numbers include your class's perks; other stats passed in (the typical player enemies are tuned against) don't.
  */
 function computeCombatProfile({ stats = null, bonuses = getEquipmentBonuses(), statMultiplier = 1, playerClass = stats ? null : getPlayerClass() } = {}) {
@@ -15643,21 +16007,21 @@ function computeCombatProfile({ stats = null, bonuses = getEquipmentBonuses(), s
   const endlessMultiplier = isOwnProfile ? 1 + ENDLESS_STAR_BONUS * countEndlessStars() : 1;
   const stat = key => (stats[key] ? stats[key].value : 0) * statMultiplier * endlessMultiplier;
   const profile = {
-    health: Math.round(100 + 6 * stat('endurance') + bonuses.health),
-    attack: Math.round(10 + 1.2 * stat('strength') + bonuses.attack),
-    defence: Math.round(0.5 * stat('defence') + bonuses.defence),
-    speed: Math.round(stat('speed') + bonuses.speed),
-    healing: roundTo(0.15 * stat('vitality') + bonuses.healing, 1),
-    criticalChance: 0.05 + (stats.luck && !stats.luck.isHidden ? stat('luck') : 0) / 400
+    health: Math.round(100 + STAT_EFFECTS.health * stat('endurance') + STAT_EFFECTS.healthFromVitality * stat('vitality') + bonuses.health),
+    attack: Math.round(10 + STAT_EFFECTS.attack * stat('strength') + bonuses.attack),
+    defence: Math.round(STAT_EFFECTS.defence * stat('defence') + bonuses.defence),
+    speed: Math.round(STAT_EFFECTS.speed * stat('speed') + bonuses.speed),
+    healing: roundTo(STAT_EFFECTS.healing * stat('vitality') + bonuses.healing, 1),
+    criticalChance: 0.05 + (stats.luck && !stats.luck.isHidden ? stat('luck') : 0) * STAT_EFFECTS.criticalChance
   };
   if (playerClass) applyClassPerks(profile, playerClass);
   profile.power = computePowerScore(profile);
   return profile;
 }
 
-/** One number for how strong you are: attack, defence and speed, plus health (÷ 6) and healing (× 4). */
+/** One number for how strong you are, weighted so a point of any stat counts about the same: attack (× 2), defence, speed, health (÷ 6.5) and healing. */
 function computePowerScore(profile) {
-  return Math.round(profile.attack + profile.defence + profile.health / 6 + profile.speed + 4 * profile.healing);
+  return Math.round(2 * profile.attack + profile.defence + profile.health / 6.5 + profile.speed + profile.healing);
 }
 
 /** Small cel-shaded gear icons in the tier's colour (inline SVG, same outline and light as the other item art). */
@@ -15677,6 +16041,16 @@ function buildGearArt(slotKey, color = '#c97a3a') {
 /* ---------- The 3D character: stacked layers from character/ (the emoji avatar is the fallback) ---------- */
 
 const characterArtByPose = new Map();   // pose → { status: 'loading' | 'ready' | 'missing', image }
+const characterStyleArt = new Map();    // "pose|look" → { status, url, image }: the painted layer for a customised look
+const CHARACTER_STYLES_KEPT = 40;
+let lastStyleSheet = { poseKey: null, loaded: null };
+
+/** Figures that were waiting for a pose are drawn now, wherever they are. */
+function redrawWaitingCharacters(poseKey) {
+  for (const waiting of document.querySelectorAll(`[data-character-waiting="${poseKey}"]`)) {
+    waiting.outerHTML = buildCharacterFigure({ pose: poseKey, look: waiting.dataset.characterLook ? JSON.parse(waiting.dataset.characterLook) : null, extraClass: waiting.dataset.characterClass, label: waiting.getAttribute('aria-label') || '' });
+  }
+}
 
 /** Loads one pose's sheet; figures waiting for it are redrawn. */
 function loadCharacterPose(poseKey) {
@@ -15685,15 +16059,129 @@ function loadCharacterPose(poseKey) {
   art.loaded = loadImage(`${CHARACTER_FOLDER}/${poseKey}.webp`).then(image => {
     art.status = 'ready';
     art.image = image;
-    if (sheetIsOpen) for (const waiting of sheet.querySelectorAll(`[data-character-waiting="${poseKey}"]`)) waiting.outerHTML = buildCharacterFigure({ pose: poseKey, look: waiting.dataset.characterLook ? JSON.parse(waiting.dataset.characterLook) : null, extraClass: waiting.dataset.characterClass, label: waiting.getAttribute('aria-label') || '' });
-    else renderActiveView();
+    redrawWaitingCharacters(poseKey);
   }).catch(() => { art.status = 'missing'; });
   characterArtByPose.set(poseKey, art);
   return art.loaded;
 }
 
-function isCharacterPoseReady(poseKey) {
-  return characterArtByPose.has(poseKey) && characterArtByPose.get(poseKey).status === 'ready';
+/** Is the helmet you wear drawn? Then headwear stays off. */
+function showsHelmet(look) {
+  return Boolean(look.equipped && look.equipped.helmet) && !look.hidesHelmet;
+}
+
+/**
+ * What has to be painted for a look: [style layer, colours], from the skin outwards. Empty when the pose sheets already have
+ * everything (a first skin tone, hair and hair colour, and nothing else changed).
+ */
+function listCharacterPaints(look) {
+  const isClassic = field => !CHARACTER_OPTIONS[field].list.find(item => item.key === look[field]).classic;
+  const paints = [];
+  if (!isClassic('skinTone')) paints.push([`skin-${look.stage}`, CHARACTER_COLOURS[look.skinTone]]);
+  if (look.topColour !== 'outfit') paints.push([`top-${look.stage}`, CHARACTER_COLOURS[look.topColour]]);
+  if (look.bottomsColour !== 'outfit') paints.push([`bottom-${look.stage}`, CHARACTER_COLOURS[look.bottomsColour]]);
+  if (look.eyeColour !== CHARACTER_OPTIONS.eyeColour.start) paints.push(['eyes', CHARACTER_COLOURS[look.eyeColour]]);
+  if (look.beard !== 'none') paints.push([`beard-${look.beard}`, CHARACTER_COLOURS[look.hairColour]]);
+  if (look.faceItem !== 'none') paints.push([`face-${look.faceItem}`, CHARACTER_COLOURS[look.faceItem === 'plaster' ? 'plaster' : 'frames']]);
+  const hasHeadItem = look.headItem !== 'none' && !showsHelmet(look);
+  if (!paints.length && !hasHeadItem && isClassic('hairStyle') && isClassic('hairColour')) return [];
+  if (look.hairStyle !== 'shaved') paints.push([`hair-${look.hairStyle}`, CHARACTER_COLOURS[look.hairColour]]);
+  if (hasHeadItem) paints.push([`head-${look.headItem}`, CHARACTER_COLOURS[look.headColour]]);
+  return paints;
+}
+
+function getCharacterStyleKey(poseKey, look) {
+  return [poseKey, look.stage, ...Object.keys(CHARACTER_OPTIONS).map(field => look[field]), showsHelmet(look) ? look.equipped.helmet : ''].join('|');
+}
+
+const toLinear = Array.from({ length: 256 }, (unused, value) => (value / 255) ** 2.2);
+const fromLinear = Uint8ClampedArray.from({ length: 4096 }, (unused, value) => Math.round(255 * (value / 4095) ** (1 / 2.2)));
+
+/**
+ * Paints a look. In the style sheets red is the base tone, green the shadow, blue the highlight, white a detail and black the
+ * outline, so one picture gives every colour. A hat or helmet presses down the hair that would stick out above it.
+ */
+async function paintCharacterStyle(poseKey, look) {
+  const paints = listCharacterPaints(look);
+  await loadCharacterPose(poseKey);
+  if (lastStyleSheet.poseKey !== poseKey) lastStyleSheet = { poseKey, loaded: loadImage(`${CHARACTER_FOLDER}/styles-${poseKey}.webp`) };
+  const sheet = await lastStyleSheet.loaded;
+  const size = sheet.naturalWidth / CHARACTER_COLUMNS;
+  const makeCanvas = () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = size; canvas.height = size;
+    return canvas;
+  };
+  const readCell = (image, index) => {
+    const context = makeCanvas().getContext('2d', { willReadFrequently: true });
+    context.drawImage(image, (index % CHARACTER_COLUMNS) * size, Math.floor(index / CHARACTER_COLUMNS) * size, size, size, 0, 0, size, size);
+    return context.getImageData(0, 0, size, size);
+  };
+  const readStyle = layerKey => readCell(sheet, CHARACTER_STYLE_LAYERS.indexOf(layerKey));
+  const helmetKey = showsHelmet(look) ? look.equipped.helmet : null;
+  let cover = null;
+  if (helmetKey && helmetKey !== 'helmet-mythril') cover = readCell(characterArtByPose.get(poseKey).image, findCharacterLayerIndex({ type: 'gear', itemKey: helmetKey }));   // the mythril circlet is open at the top
+  else if (!helmetKey && ['cap', 'beanie'].includes(look.headItem)) cover = readStyle(`head-${look.headItem}`);
+  const picture = makeCanvas();
+  const pictureContext = picture.getContext('2d');
+  const toChannels = hexColor => hexToChannels(hexColor).map(value => toLinear[value]);
+  const outline = toChannels('#2b1a07');
+  for (const [layerKey, colours] of paints) {
+    const isTucked = cover && layerKey === `hair-${look.hairStyle}` && CHARACTER_HAIR_UNDER_HAT[look.hairStyle];
+    const cell = readStyle(isTucked ? `hair-${CHARACTER_HAIR_UNDER_HAT[look.hairStyle]}` : layerKey);
+    const data = cell.data;
+    if (cover && layerKey.startsWith('hair-')) {
+      for (let column = 0; column < size; column += 1) {
+        let top = 0;
+        while (top < size && cover.data[(top * size + column) * 4 + 3] < 128) top += 1;
+        if (top < size) for (let row = 0; row < top; row += 1) data[(row * size + column) * 4 + 3] = 0;
+      }
+    }
+    const [base, shadow, highlight] = colours.map(toChannels);
+    const detail = toChannels(CHARACTER_DETAIL_COLOURS[layerKey] || '#ffffff');
+    for (let offset = 0; offset < data.length; offset += 4) {
+      if (!data[offset + 3]) continue;
+      const red = toLinear[data[offset]], green = toLinear[data[offset + 1]], blue = toLinear[data[offset + 2]];
+      const white = Math.min(red, green, blue);
+      const rest = Math.max(0, 1 - (red + green + blue - 2 * white));
+      for (let channel = 0; channel < 3; channel += 1) {
+        const value = (red - white) * base[channel] + (green - white) * shadow[channel] + (blue - white) * highlight[channel] + white * detail[channel] + rest * outline[channel];
+        data[offset + channel] = fromLinear[Math.min(4095, Math.round(value * 4095))];
+      }
+    }
+    const layer = makeCanvas();
+    layer.getContext('2d').putImageData(cell, 0, 0);
+    pictureContext.drawImage(layer, 0, 0);
+  }
+  const blob = await new Promise(resolve => picture.toBlob(resolve));
+  return { url: URL.createObjectURL(blob), image: picture };
+}
+
+/** Gets everything ready to draw a look in a pose. Resolves when it is (or can't be: then the closest classic look is drawn). */
+function prepareCharacterArt(poseKey, look = getCharacterLook()) {
+  const poseLoaded = loadCharacterPose(poseKey);
+  if (!listCharacterPaints(look).length) return poseLoaded;
+  const styleKey = getCharacterStyleKey(poseKey, look);
+  if (characterStyleArt.has(styleKey)) return characterStyleArt.get(styleKey).loaded;
+  const art = { status: 'loading', url: '', image: null };
+  art.loaded = paintCharacterStyle(poseKey, look).then(painted => Object.assign(art, painted, { status: 'ready' }))
+    .catch(() => { art.status = 'missing'; if (lastStyleSheet.poseKey === poseKey) lastStyleSheet = { poseKey: null, loaded: null }; })   // a page opened from a file, or offline before the pictures were saved
+    .then(() => redrawWaitingCharacters(poseKey));
+  characterStyleArt.set(styleKey, art);
+  for (const [otherKey, other] of characterStyleArt) {
+    if (characterStyleArt.size <= CHARACTER_STYLES_KEPT) break;
+    if (other.status === 'loading') continue;
+    if (other.url) URL.revokeObjectURL(other.url);
+    characterStyleArt.delete(otherKey);
+  }
+  return art.loaded;
+}
+
+function isCharacterPoseReady(poseKey, look = null) {
+  if (!characterArtByPose.has(poseKey) || characterArtByPose.get(poseKey).status !== 'ready') return false;
+  if (!look || !listCharacterPaints(look).length) return true;
+  const art = characterStyleArt.get(getCharacterStyleKey(poseKey, look));
+  return Boolean(art) && art.status !== 'loading';
 }
 
 /** The outfit stage for a level: a new outfit every 5 levels, the Healthiest Self kit at 25 (or after the capstone). */
@@ -15704,17 +16192,17 @@ function getCharacterStage(level = appData.settings.game.level) {
 
 /** Where a layer sits in a pose's sheet, from the same order the Blender script writes. */
 function findCharacterLayerIndex(layer) {
-  const bodyCount = CHARACTER_STAGES.length * CHARACTER_SKIN_TONES.length;
-  const hairCount = CHARACTER_HAIR_STYLES.length * CHARACTER_HAIR_COLOURS.length;
+  const bodyCount = CHARACTER_STAGES.length * CHARACTER_SHEET_COUNTS.skinTone;
+  const hairCount = CHARACTER_SHEET_COUNTS.hairStyle * CHARACTER_SHEET_COUNTS.hairColour;
   let offset = -1;
   if (layer.type === 'body') {
     const stageIndex = CHARACTER_STAGES.findIndex(stage => stage.key === layer.stage);
     const toneIndex = CHARACTER_SKIN_TONES.findIndex(tone => tone.key === layer.skinTone);
-    if (stageIndex !== -1 && toneIndex !== -1) offset = stageIndex * CHARACTER_SKIN_TONES.length + toneIndex;
+    if (stageIndex !== -1 && toneIndex !== -1) offset = stageIndex * CHARACTER_SHEET_COUNTS.skinTone + toneIndex;
   } else if (layer.type === 'hair') {
     const styleIndex = CHARACTER_HAIR_STYLES.findIndex(style => style.key === layer.hairStyle);
     const colourIndex = CHARACTER_HAIR_COLOURS.findIndex(colour => colour.key === layer.hairColour);
-    if (styleIndex !== -1 && colourIndex !== -1) offset = bodyCount + styleIndex * CHARACTER_HAIR_COLOURS.length + colourIndex;
+    if (styleIndex !== -1 && colourIndex !== -1) offset = bodyCount + styleIndex * CHARACTER_SHEET_COUNTS.hairColour + colourIndex;
   } else if (layer.type === 'gear') {
     const gearIndex = CHARACTER_GEAR_KEYS.indexOf(layer.itemKey);
     if (gearIndex !== -1) offset = bodyCount + hairCount + gearIndex;
@@ -15722,17 +16210,30 @@ function findCharacterLayerIndex(layer) {
   return offset;
 }
 
-/** Your saved look: skin, hair, the outfit for your level and your gear. */
+/** Your saved look: everything from Customise, the outfit for your level and your gear. */
 function getCharacterLook() {
   const game = appData.settings.game;
-  const { skinTone, hairStyle, hairColour } = game.character;
-  return { skinTone, hairStyle, hairColour, stage: getCharacterStage().key, equipped: game.equipped };
+  return { ...pickCharacterLook(game.character), stage: getCharacterStage().key, equipped: game.equipped };
 }
 
-/** The layers for a look: body, hair, then the equipped gear in drawing order. */
-function listCharacterLayers({ skinTone, hairStyle, hairColour, stage, equipped = {} }) {
-  const gear = CHARACTER_GEAR_ORDER.map(slotKey => equipped[slotKey]).filter(Boolean).map(itemKey => ({ type: 'gear', itemKey }));
-  return [{ type: 'body', stage, skinTone }, { type: 'hair', hairStyle, hairColour }, ...gear];
+/** Only the look fields of a character; what is missing gets the starting value. */
+function pickCharacterLook(character) {
+  return { ...Object.fromEntries(Object.entries(CHARACTER_OPTIONS).map(([field, option]) => [field, character[field] || option.start])), hidesHelmet: character.hidesHelmet === true };
+}
+
+/** The closest option that is drawn in the pose sheets (and that older versions know). */
+function getClassicOption(field, key) {
+  return CHARACTER_OPTIONS[field].list.find(item => item.key === key).classic || key;
+}
+
+/** The layers for a look: body, hair (or the painted layer with hair, clothes and extras), then the equipped gear in drawing order. */
+function listCharacterLayers(look, poseKey) {
+  const { stage, equipped = {} } = look;
+  const gear = CHARACTER_GEAR_ORDER.filter(slotKey => equipped[slotKey] && (slotKey !== 'helmet' || showsHelmet(look))).map(slotKey => ({ type: 'gear', itemKey: equipped[slotKey] }));
+  const styleArt = listCharacterPaints(look).length ? characterStyleArt.get(getCharacterStyleKey(poseKey, look)) : null;
+  const hair = styleArt && styleArt.status === 'ready' ? { type: 'painted', url: styleArt.url, image: styleArt.image }
+    : { type: 'hair', hairStyle: getClassicOption('hairStyle', look.hairStyle), hairColour: getClassicOption('hairColour', look.hairColour) };
+  return [{ type: 'body', stage, skinTone: getClassicOption('skinTone', look.skinTone) }, hair, ...gear];
 }
 
 /**
@@ -15743,11 +16244,14 @@ function buildCharacterFigure({ pose = 'idle', look = null, extraClass = '', lab
   const game = appData.settings.game;
   const character = game.character;
   const accessibility = label ? `role="img" aria-label="${escapeHtml(label)}"` : 'aria-hidden="true"';
-  if (!characterArtByPose.has(pose)) loadCharacterPose(pose);
-  if (!isCharacterPoseReady(pose) && isCharacterPoseReady('ready')) pose = 'ready';   // a fight goes on while a pose loads
-  if (!isCharacterPoseReady(pose)) return `<span class="character-figure character-fallback ${extraClass}" data-character-waiting="${pose}" data-character-class="${escapeHtml(extraClass)}" ${look ? `data-character-look="${escapeHtml(JSON.stringify(look))}"` : ''} ${accessibility}>${escapeHtml(character.avatar)}</span>`;
-  const layers = listCharacterLayers(look || getCharacterLook());
-  const layerHtml = layers.map(layer => findCharacterLayerIndex(layer)).filter(index => index !== -1).map(index => {
+  const shownLook = look || getCharacterLook();
+  prepareCharacterArt(pose, shownLook);
+  if (!isCharacterPoseReady(pose, shownLook) && isCharacterPoseReady('ready', shownLook)) pose = 'ready';   // a fight goes on while a pose loads
+  if (!isCharacterPoseReady(pose, shownLook)) return `<span class="character-figure character-fallback ${extraClass}" data-character-waiting="${pose}" data-character-class="${escapeHtml(extraClass)}" ${look ? `data-character-look="${escapeHtml(JSON.stringify(look))}"` : ''} ${accessibility}>${escapeHtml(character.avatar)}</span>`;
+  const layerHtml = listCharacterLayers(shownLook, pose).map(layer => {
+    if (layer.type === 'painted') return `<span class="character-layer character-painted" style="background-image:url('${layer.url}')"></span>`;
+    const index = findCharacterLayerIndex(layer);
+    if (index === -1) return '';
     const column = index % CHARACTER_COLUMNS;
     const row = Math.floor(index / CHARACTER_COLUMNS);
     return `<span class="character-layer" style="background-size:${CHARACTER_COLUMNS * 100}% ${CHARACTER_ROWS * 100}%;background-position:${roundTo((column * 100) / (CHARACTER_COLUMNS - 1), 4)}% ${roundTo((row * 100) / (CHARACTER_ROWS - 1), 4)}%"></span>`;
@@ -15903,26 +16407,28 @@ function listFloorMobs(floor) {
 function buildFloorEnemies(floor, dateKey) {
   const typical = buildTypicalProfile(floor);
   const towerScale = floor > DUNGEON_FLOORS ? 1 + 0.06 * (floor - DUNGEON_FLOORS) : 1;
+  const starterEase = floor === 1 ? 0.6 : 1;     // anyone can win their first floor, with no stats and no gear
   const damageAgainst = defence => Math.max(1, typical.attack - defence * 0.6);
   const mobs = Array.from({ length: DUNGEON_MOBS_PER_FLOOR }, (unused, mobIndex) => {
     const mob = listFloorMobs(floor)[mobIndex];
     const defence = DUNGEON_DIFFICULTY.mobDefenceShare * typical.attack * towerScale;
-    return { ...mob, isBoss: false, defence, health: Math.round(DUNGEON_DIFFICULTY.mobHits * damageAgainst(defence) * towerScale), attack: (typical.defence * 0.6 + DUNGEON_DIFFICULTY.mobDamageShare * typical.health) * towerScale, speed: typical.speed * 0.9, healing: 0, criticalChance: 0.05 };
+    return { ...mob, isBoss: false, defence, health: Math.round(DUNGEON_DIFFICULTY.mobHits * damageAgainst(defence) * towerScale), attack: (typical.defence * 0.6 + DUNGEON_DIFFICULTY.mobDamageShare * starterEase * typical.health) * towerScale, speed: typical.speed * 0.9, healing: 0, criticalChance: 0.05 };
   });
   const boss = getDungeonBoss(floor, dateKey);
+  const bossEase = starterEase * Math.min(0.96, 0.78 + 0.018 * floor);   // the first floors go easier on beginners
   const bossDefence = boss.defence * DUNGEON_DIFFICULTY.bossDefenceScale * typical.attack * towerScale;
   const bossEnemy = {
     name: boss.name, icon: boss.icon, isBoss: true, bossKey: boss.key, defence: bossDefence,
     health: Math.round(boss.health * DUNGEON_DIFFICULTY.bossHealthScale * damageAgainst(bossDefence) * towerScale),
-    attack: (typical.defence * 0.6 + boss.attack * DUNGEON_DIFFICULTY.bossDamageScale * typical.health) * towerScale,
-    speed: typical.speed * (boss.speedScale || 1), comboEvery: boss.comboEvery || 4, healing: 0,
-    criticalChance: boss.criticalChance || 0.05, poison: boss.poison ? boss.poison * typical.health * towerScale : 0, survivalRounds: boss.survivalRounds || null
+    attack: (typical.defence * 0.6 * (boss.armourWeight ?? 1) + boss.attack * DUNGEON_DIFFICULTY.bossDamageScale * bossEase * typical.health) * towerScale,
+    speed: typical.speed * (boss.speedScale || 1), comboBonus: boss.comboBonus || 0, speedWeight: boss.speedWeight ?? 1, hits: boss.hits || 1, healing: 0,
+    criticalChance: boss.criticalChance || 0.05, poison: boss.poison ? boss.poison * bossEase * typical.health * towerScale : 0, survivalRounds: boss.survivalRounds || null
   };
   return { mobs, boss: bossEnemy };
 }
 
 /**
- * One fight, seeded so it replays the same way. The faster side acts first and gets an extra hit every few turns if faster;
+ * One fight, seeded so it replays the same way. The faster side is likelier to strike first and to land a second hit in a round;
  * damage = max(1, attack − 0.6 × defence), × 1.5 on a critical hit, with some random spread (DUNGEON_DIFFICULTY.variance). Both sides heal their healing each round; poison
  * can't be blocked. A potion heals 40% once when you drop under a third. The Smoke Wraith runs out of breath and gives up after its rounds.
  */
@@ -15939,13 +16445,14 @@ function simulateFight(player, enemy, random, state) {
     const damage = Math.max(1, attacker.attack - defender.defence * 0.6) * (isCritical ? 1.5 : 1) * (1 - DUNGEON_DIFFICULTY.variance + 2 * DUNGEON_DIFFICULTY.variance * random());
     return { damage: Math.round(damage), isCritical };
   };
-  const playerFirst = player.speed >= enemy.speed;
+  const compareSpeed = (attacker, defender) => (attacker.speed - defender.speed) / Math.max(45, defender.speed);   // 45: a few points don't decide the first floors
+  const getComboChance = (attacker, defender) => Math.max(0, Math.min(SPEED_EFFECTS.comboLargest, SPEED_EFFECTS.comboBase + SPEED_EFFECTS.comboScale * (enemy.speedWeight ?? 1) * compareSpeed(attacker, defender) + (attacker.comboBonus || 0)));
+  const playerFirst = random() < Math.max(0.05, Math.min(0.95, 0.5 + SPEED_EFFECTS.firstStrike * compareSpeed(player, enemy)));
   for (let round = 1; round <= DUNGEON_MAXIMUM_ROUNDS; round += 1) {
     const order = playerFirst ? ['player', 'enemy'] : ['enemy', 'player'];
     for (const side of order) {
       if (playerHealth <= 0 || enemyHealth <= 0) break;
-      const isFaster = side === 'player' ? player.speed > enemy.speed : enemy.speed > player.speed;
-      const hits = isFaster && round % (side === 'player' ? 4 : enemy.comboEvery) === 0 ? 2 : 1;
+      const hits = (random() < (side === 'player' ? getComboChance(player, enemy) : getComboChance(enemy, player)) ? 2 : 1) + (side === 'enemy' ? (enemy.hits || 1) - 1 : 0);
       for (let hitIndex = 0; hitIndex < hits; hitIndex += 1) {
         if (side === 'player') {
           const { damage, isCritical } = hit(player, enemy);
@@ -15965,8 +16472,9 @@ function simulateFight(player, enemy, random, state) {
       return { won: true, rounds: round, health: Math.max(1, playerHealth), log: [...log, `${enemy.icon} ${enemy.name} is defeated in ${round} rounds.`] };
     }
     if (enemy.poison) {
-      playerHealth -= enemy.poison;
-      if (record) record.push(['x', Math.round(enemy.poison), recordHealth(playerHealth)]);
+      const poisonDamage = enemy.poison * (0.5 + random());
+      playerHealth -= poisonDamage;
+      if (record) record.push(['x', Math.round(poisonDamage), recordHealth(playerHealth)]);
     }
     if (playerHealth > 0 && playerHealth < player.health / 3 && state.potions > 0) {
       state.potions -= 1;
@@ -16388,8 +16896,7 @@ function hashText(text) {
  * typical player of your own level gives a little more (or less) health, and your class adds a small perk.
  */
 function computeFriendProfile(playerClass = getPlayerClass(), ownShare = computeCombatProfile({ playerClass: null }).power / Math.max(1, buildTypicalProfile(Math.max(1, appData.settings.game.level)).power)) {
-  const { attack, defence, health, speed, healing } = buildTypicalProfile(FRIEND_FIGHT_LEVEL);
-  const profile = { attack, defence, health, speed, healing, criticalChance: 0.05 };
+  const profile = { ...FRIEND_BASE_PROFILE, criticalChance: 0.05 };
   // 20% ahead of your level is the full edge.
   profile.health *= 1 + FRIEND_EDGE * Math.max(-1, Math.min(1, (ownShare - 1) / 0.2));
   const perkShare = playerClass.key === 'adventurer' ? CLASS_BALANCED_SHARE : 1;
@@ -16414,20 +16921,23 @@ function buildFriendCard() {
   const fields = [
     getTodayKey().replace(/-/g, '').slice(2), findIndex(PLAYER_CLASSES, getPlayerClass().key), game.level,
     profile.attack, profile.defence, profile.health, profile.speed, Math.round(profile.healing * 10), Math.round(profile.criticalChance * 1000),
-    findIndex(CHARACTER_SKIN_TONES, look.skinTone), findIndex(CHARACTER_HAIR_STYLES, look.hairStyle), findIndex(CHARACTER_HAIR_COLOURS, look.hairColour), findIndex(CHARACTER_STAGES, look.stage),
+    ...['skinTone', 'hairStyle', 'hairColour'].map(field => findIndex(CHARACTER_OPTIONS[field].list, getClassicOption(field, look[field]))), findIndex(CHARACTER_STAGES, look.stage),
     CHARACTER_GEAR_ORDER.map(slotKey => { const gearIndex = CHARACTER_GEAR_KEYS.indexOf(look.equipped[slotKey]); return gearIndex === -1 ? '' : gearIndex; }).join('_') || '_',
     game.pet.kind ? `${findIndex(PETS, game.pet.kind)}${game.pet.stage}` : '-',
     btoa(String.fromCharCode(...nameBytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '')
   ];
   const body = `DTF1.${fields.join('.')}`;
-  return `${body}.${(hashText(body) % 1679616).toString(36)}`;
+  const fullLook = [...Object.entries(CHARACTER_OPTIONS).map(([field, option]) => findIndex(option.list, look[field]).toString(36)), Number(look.hidesHelmet)].join('.');
+  const isStartingLook = !listCharacterPaints(look).length && !look.hidesHelmet;
+  return `${body}.${(hashText(body) % 1679616).toString(36)}${isStartingLook ? '' : `~${fullLook}`}`;
 }
 
 /** Reads a card from scanned or pasted text; null when it isn't one, or when something in it doesn't make sense. */
 function readFriendCard(text) {
   const match = String(text ?? '').match(FRIEND_CARD_PATTERN);
   if (!match) return null;
-  const code = match[0].replace(/\.+$/, '');
+  const [fightText, lookText = ''] = match[0].split('~');
+  const code = fightText.replace(/\.+$/, '');           // only this part decides the fight, so every version agrees
   const splitAt = code.lastIndexOf('.');
   if ((hashText(code.slice(0, splitAt)) % 1679616).toString(36) !== code.slice(splitAt + 1)) return null;
   const fields = code.slice(0, splitAt).split('.').slice(1);
@@ -16441,10 +16951,15 @@ function readFriendCard(text) {
   let name = '';
   try { name = new TextDecoder().decode(Uint8Array.from(atob(nameText.replace(/-/g, '+').replace(/_/g, '/')), character => character.charCodeAt(0))); } catch (error) { return null; }
   const gearKeys = gearText.split('_');
+  const lookIndexes = lookText.split('.').map(part => parseInt(part, 36));
+  const lookFields = Object.keys(CHARACTER_OPTIONS);
+  const hasFullLook = lookIndexes.length === lookFields.length + 1 && lookFields.every((field, fieldIndex) => CHARACTER_OPTIONS[field].list[lookIndexes[fieldIndex]]);
+  const fullLook = hasFullLook ? { ...Object.fromEntries(lookFields.map((field, fieldIndex) => [field, CHARACTER_OPTIONS[field].list[lookIndexes[fieldIndex]].key])), hidesHelmet: lookIndexes[lookFields.length] === 1 }
+    : pickCharacterLook({ skinTone: parts[1].key, hairStyle: parts[2].key, hairColour: parts[3].key });
   const pet = PETS[petText[0]] && PET_STAGES[petText[1]] ? { kind: PETS[petText[0]].key, stage: Number(petText[1]) } : null;
   return {
-    code, dateKey, playerClass: parts[0], level: Number(level), name: [...name.replace(/[\u0000-\u001f]/g, '').trim()].slice(0, 12).join('') || 'Friend', pet,
-    look: { skinTone: parts[1].key, hairStyle: parts[2].key, hairColour: parts[3].key, stage: parts[4].key, equipped: Object.fromEntries(CHARACTER_GEAR_ORDER.map((slotKey, slotIndex) => [slotKey, gearKeys[slotIndex] ? CHARACTER_GEAR_KEYS[gearKeys[slotIndex]] || null : null])) },
+    code, text: hasFullLook ? `${code}~${lookText}` : code, dateKey, playerClass: parts[0], level: Number(level), name: [...name.replace(/[\u0000-\u001f]/g, '').trim()].slice(0, 12).join('') || 'Friend', pet,
+    look: { ...fullLook, stage: parts[4].key, equipped: Object.fromEntries(CHARACTER_GEAR_ORDER.map((slotKey, slotIndex) => [slotKey, gearKeys[slotIndex] ? CHARACTER_GEAR_KEYS[gearKeys[slotIndex]] || null : null])) },
     profile: { attack: Number(attack), defence: Number(defence), health: Number(health), speed: Number(speed), healing: Number(healing) / 10, criticalChance: Number(criticalChance) / 1000 }
   };
 }
@@ -16532,10 +17047,10 @@ function startFriendBattle(text) {
   const friendCard = readFriendCard(text);
   if (!friendCard) return /DTF\d/.test(String(text)) && !/DTF1/.test(String(text)) ? 'That card is from another version of the app. Update both phones and try again.' : 'That isn\'t a battle card. Ask your friend to open Friend battle and show their card.';
   const mine = getFriendCard();
-  if (friendCard.code === mine) return 'That\'s your own card. Scan your friend\'s.';
+  if (friendCard.code === readFriendCard(mine).code) return 'That\'s your own card. Scan your friend\'s.';
   // One day off is fine: your friend may be in another time zone.
   if (friendCard.dateKey < addDays(todayKey, -1) || friendCard.dateKey > addDays(todayKey, 1)) return `That card is from ${formatMediumDate(friendCard.dateKey)}. Ask for today's.`;
-  game.friends.battles = [...game.friends.battles.filter(battle => battle.mine !== mine || battle.friend !== friendCard.code), { date: todayKey, mine, friend: friendCard.code }].slice(-FRIEND_BATTLES_KEPT);
+  game.friends.battles = [...game.friends.battles.filter(battle => battle.mine !== mine || battle.friend !== friendCard.text), { date: todayKey, mine, friend: friendCard.text }].slice(-FRIEND_BATTLES_KEPT);
   awardBonusCoins(`friend-${todayKey}`, todayKey, FRIEND_BATTLE_GOLD, 'Friend battle');
   saveData();
   renderActiveView();
@@ -16616,7 +17131,7 @@ function openFriendCardSheet(startText = '') {
     const fileInput = sheetElement.querySelector('[data-friend-file]');
     const showCard = (text = '') => {
       stopFriendScan();
-      area.innerHTML = `<div class="friend-card">${buildQrSvg(card.code, 'Your battle card as a QR code')}<div class="friend-card-name">${card.playerClass.icon} <strong>${escapeHtml(appData.settings.game.character.name === 'You' ? 'You' : card.name)}</strong><span class="muted">Level ${card.level} · ${escapeHtml(card.playerClass.name)}</span></div></div>
+      area.innerHTML = `<div class="friend-card">${buildQrSvg(card.text, 'Your battle card as a QR code')}<div class="friend-card-name">${card.playerClass.icon} <strong>${escapeHtml(appData.settings.game.character.name === 'You' ? 'You' : card.name)}</strong><span class="muted">Level ${card.level} · ${escapeHtml(card.playerClass.name)}</span></div></div>
         <p style="margin:10px 0 0;text-align:center">Let your friend scan this, then scan theirs.${appData.settings.game.character.name === 'You' ? ' Add your name in Settings › My details so they see it.' : ''}</p>`;
       message.textContent = text;
       scanButton.textContent = '📷 Scan my friend\'s card';
@@ -16679,7 +17194,7 @@ function openFriendCardSheet(startText = '') {
       else if (action === 'use-text') tryCard(sheetElement.querySelector('[data-friend-text]').value);
       else if (action === 'renew') { getFriendCard({ isNew: true }); openFriendCardSheet('New card made. Your friend can scan it now.'); }
       else if (action === 'share') {
-        const text = `My Daily Tracker battle card for today. Paste it under Level › Friend battle: ${card.code}`;
+        const text = `My Daily Tracker battle card for today. Paste it under Level › Friend battle: ${card.text}`;
         try {
           if (navigator.share) await navigator.share({ text });
           else { await navigator.clipboard.writeText(text); showToast('Card copied. Paste it in a message.'); }
@@ -16812,7 +17327,10 @@ function openDungeonReplaySheet(dateKey) {
 /** The fight on screen, turn by turn: a dungeon floor, or a battle with a friend. */
 function openBattleReplay({ battle, scene, title, hint, footerHtml }) {
   const friendCard = battle.friendCard || null;
-  for (const poseKey of CHARACTER_POSES) loadCharacterPose(poseKey);
+  for (const poseKey of CHARACTER_POSES) {
+    prepareCharacterArt(poseKey);
+    if (friendCard) prepareCharacterArt(poseKey, friendCard.look);
+  }
   if (!friendCard) for (const enemy of battle.enemies) loadMonsterArt(getMonsterKey(enemy));
   const reducesMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   openSheet(`
@@ -16859,7 +17377,7 @@ function openBattleReplay({ battle, scene, title, hint, footerHtml }) {
       event.currentTarget.textContent = `${dungeonReplay.speed}×`;
     });
     sheetElement.querySelector('[data-battle-control="skip"]').addEventListener('click', () => skipBattleReplay(dungeonReplay));
-    if (!dungeonReplay.isPaused) { showMonsterTaunt(dungeonReplay, getMonsterInfo(battle.enemies[0]).taunt); scheduleBattleStep(dungeonReplay, 700); }
+    if (!dungeonReplay.isPaused) { playSound('battleStart'); showMonsterTaunt(dungeonReplay, getMonsterInfo(battle.enemies[0]).taunt); scheduleBattleStep(dungeonReplay, 700); }
   });
 }
 
@@ -17013,12 +17531,13 @@ function showBattleEvent(replay, event, quiet) {
     setBattleHealth(replay, 'player', event[2], battle.playerHealth);
     setBattleHealth(replay, 'enemy', event[3], enemy.health);
     stage.querySelector('[data-battle-banner]').textContent = battle.friendCard ? `Friend battle · code ${battle.fightCode}` : `Floor ${battle.floor} · ${enemy.isBoss ? 'Boss' : `Fight ${event[1] + 1} of ${battle.enemies.length}`}: ${enemy.name}`;
-    if (!quiet) { pulse(enemyActor, 'enter'); announce(battle.friendCard ? `You and ${enemy.name} face each other.` : `${enemy.name} appears. “${taunt}”`); showMonsterTaunt(replay, taunt); }
+    if (!quiet) { playSound('taunt'); pulse(enemyActor, 'enter'); announce(battle.friendCard ? `You and ${enemy.name} face each other.` : `${enemy.name} appears. “${taunt}”`); showMonsterTaunt(replay, taunt); }
     setPlayerPose(replay, 'ready');
   } else if (code === 'p') {
     if (quiet) setBattleHealth(replay, 'enemy', event[4], replay.enemy.health);
     else {
       playPlayerPoses(replay, PLAYER_ATTACK_POSES);
+      setTimeout(() => { if (replay.element.isConnected && replay === dungeonReplay) playSound('swing'); }, 110 / replay.pace / replay.speed);
       pulse(playerActor, 'lunge');
       const enemyMaximum = replay.enemy.health;
       atImpact(replay, 240, () => {
@@ -17083,7 +17602,7 @@ function showBattleEvent(replay, event, quiet) {
     const isFloorWon = event === battle.events[battle.events.length - 1];
     if (isFloorWon) setPlayerPose(replay, 'cheer');
     if (!quiet) cheerPet(stage.querySelector('.battle-pet:not(.friend-pet)'));
-    if (!quiet) { playSound(isFloorWon ? 'win' : 'heal'); announce(stage.querySelector('[data-battle-banner]').textContent); }
+    if (!quiet) { playSound(isFloorWon ? 'win' : 'defeat'); announce(stage.querySelector('[data-battle-banner]').textContent); }
   } else if (code === 'l') {
     setPlayerPose(replay, 'down');
     if (battle.friendCard) { playMonsterAction(replay, 'cheer', { quiet }); if (!quiet) cheerPet(stage.querySelector('.friend-pet')); }
@@ -18471,6 +18990,7 @@ const clickActions = {
   'open-health-profile': () => openHealthProfileSheet(),
   'open-changelog': () => openChangelogSheet(),
   'open-support': () => openSupportSheet(),
+  'view-trailer': () => openTrailer(),
   'open-character-sheet': () => openCharacterSheet(),
   'open-weekly-review': mondayKey => openWeeklyReviewSheet(isValidDateKey(mondayKey) ? mondayKey : undefined),
   'dismiss-weekly-review': mondayKey => dismissWeeklyReview(mondayKey),
@@ -18660,10 +19180,15 @@ if (navigator.storage && navigator.storage.persist) {
 if (!appData.settings.categoriesMigrated) adoptTypedCategories();
 saveData(); // also checks that storage works, and moves data saved by the older version to the new format
 document.querySelector('[data-app-version]').textContent = `v${APP_VERSION}`;
+document.addEventListener('pointerdown', unlockSound, { passive: true });
 applyGameMode();
 setView('food');
-announceUpdateIfNeeded();
-setTimeout(maybeOpenSetupSheet, 700);
+const finishOpening = () => {
+  announceUpdateIfNeeded();
+  setTimeout(maybeOpenSetupSheet, 700);
+};
+if (shouldPlayTrailerOnOpen()) openTrailer({ isFirstOpen: true, onClose: finishOpening });
+else finishOpening();
 
 // When served from a web address (e.g. GitHub Pages), cache the app so it opens offline from the home screen.
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {

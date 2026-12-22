@@ -2,6 +2,21 @@
 
 All notable changes to Daily Tracker. The version is also shown at the bottom of the app (tap it for "What's new").
 
+## 4.8.0 · 2026-12-22 · Make it you
+- Many more looks for your character: 8 skin tones, 6 eye colours, 13 hairstyles, 12 hair colours, a moustache or beard, and your own colours for your top and bottoms. All free, under Level › Character › Customise.
+- New extras: glasses, sunglasses, a nose plaster, a headband, cap, beanie, bow, flower, cat ears and headphones, in 12 colours. You can hide your helmet to show your hair, and it still protects you.
+- 🎲 Surprise me picks a random look, and Undo takes it back.
+- Your look shows everywhere: in battles, on your trophy picture, in the exercise animations (colours) and on your friend battle card. Friends with an older version see the closest look they have, and the fight is the same.
+
+## 4.7.0 · 2026-12-22 · A fairer fight, sounds and a muscle guide
+- Stats rebalanced: Strength, Endurance, Defence, Speed and Vitality now help you win about equally. Before, a little Speed was worth eight times as much as the same Vitality. Luck stays smaller, because it's optional.
+- Speed is a smooth chance now, to strike first and to land a second hit, instead of all or nothing. Vitality also gives you health.
+- Bosses fit their weakness: the Couch Golem is heavily armoured, the Smoke Wraith's smoke goes through armour, the Takeaway Hydra wears you down, the Jitter Hare can be outpaced, and the Excuse Ninja makes many light cuts.
+- Class bonuses are smaller and more even: every class wins about as often. Your stats, gear, gold and cleared floors stay as they are. Your power number is counted in a new way, so it will look different.
+- Red muscles explained: every exercise now says what the red parts mean, which muscles they are, and how it should feel: when to tense them, when to relax, and when to stop.
+- New sounds, all made for this app: for logging food, exercise, money and weight, reaching a goal, levelling up, your pet, and much livelier battles. They're off until you switch them on in Settings.
+- A trailer: it plays once when you open the app (you can skip it), and View trailer at the bottom of the page plays it again. It needs internet.
+
 ## 4.6.0 · 2026-12-22 · Friends, a 3D world and no end in sight
 - Friend battles: show each other a QR card, scan it, and both phones play the same animated fight, with your characters and pets. No internet or account needed, and you can also send your card in a message. Everyone fights at the same level, so beginners have a real chance.
 - A 3D map for your distance: every landmark is now a little 3D model on a winding road, with a pin where you are. In the tracker too.
