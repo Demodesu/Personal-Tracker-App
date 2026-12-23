@@ -567,6 +567,22 @@
   .amount-input-wrap { display: flex; align-items: center; gap: 6px; background: var(--surface-muted); border-radius: 18px; padding: 8px 16px; border: 1.5px solid transparent; transition: border-color 0.2s; }
   .amount-input-wrap:focus-within { border-color: var(--sheet-accent, var(--view-accent)); }
   .amount-input-wrap .currency { font-size: 28px; font-weight: 800; color: var(--text-tertiary); }
+  .amount-input-wrap .currency.is-code { font-size: 18px; }
+  .conversion, .own-rates { display: flex; flex-direction: column; gap: 10px; }
+  .conversion { padding: 12px 14px; border-radius: 16px; background: var(--surface-muted); }
+  .conversion[hidden] { display: none; }
+  .conversion .input { background: var(--surface); }
+  .own-rates { margin: 0; padding: 6px 14px; box-shadow: none; background: var(--surface-muted); }
+  .own-rates .input { background: var(--surface); }
+  .convert-result { font-size: calc(19px + var(--text-step)); font-weight: 800; overflow-wrap: anywhere; }
+  .rate-row { display: flex; align-items: center; gap: 8px; font-weight: 700; white-space: nowrap; }
+  .rate-row .input { flex: 1; min-width: 0; }
+  .budget-row { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: center; width: 100%; padding: 10px 0; border: none; background: none; text-align: left; color: inherit; font: inherit; cursor: pointer; }
+  .budget-row + .budget-row { border-top: 1px solid var(--separator); }
+  .budget-row .entry-icon { grid-row: span 3; }
+  .budget-row-text { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; min-width: 0; }
+  .budget-row-text .entry-name { overflow-wrap: anywhere; }
+  .budget-left { font-weight: 700; font-variant-numeric: tabular-nums; }
   .amount-input-wrap input { flex: 1; min-width: 0; border: none; background: transparent; font-size: 34px; font-weight: 800; letter-spacing: -0.02em; padding: 4px 0; outline: none; color: var(--sheet-accent, var(--text)); }
   .amount-input-wrap.invalid { border-color: var(--bad); animation: shake 0.35s; }
   .choice-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
@@ -1334,8 +1350,18 @@
    ===================================================================== */
 
 // App version: bump this (and the cache name in sw.js) with every update, and add an entry to VERSION_HISTORY.
-const APP_VERSION = '4.8.0';
+const APP_VERSION = '4.9.0';
 const VERSION_HISTORY = [
+  {
+    version: '4.9.0', date: '2026-12-23', title: 'Any currency, and category budgets',
+    changes: [
+      'Pay in any currency: choose it when you add a transaction and it\'s converted to yours. The list shows both amounts.',
+      'Built-in exchange rates for over 140 currencies work offline. They\'re fixed, from 23 December 2026, and can be updated with new app versions. Type your own rate for one entry, or keep it for the next ones.',
+      'A currency converter, on the Money tab and in Settings, with a list of your saved rates.',
+      'Choose your own currency in Settings. If you already have transactions, convert them all (with Undo) or keep the numbers.',
+      'New Budget view in Money: set a monthly budget for each category, like Food 500, and see what\'s spent and what\'s left. Adding an expense tells you what\'s left too.'
+    ]
+  },
   {
     version: '4.8.0', date: '2026-12-22', title: 'Make it you',
     changes: [
@@ -1681,6 +1707,36 @@ const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 const POUNDS_TO_KILOGRAMS = 0.45359237;
 const MEAL_ORDER = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
 const MEAL_ICONS = { Breakfast: '🍳', Lunch: '🥗', Dinner: '🍲', Snack: '🍎' };
+/**
+ * Built-in exchange rates: how much of each currency one US dollar buys, on CURRENCY_RATES_DATE. The app never fetches rates; a new
+ * version can bring newer ones, and your own rate always comes first. From exchange-api by fawazahmed0 (public domain, CC0),
+ * checked against the official currency pegs and the European Central Bank. null: the official rate is far from what people
+ * really pay, so the app asks for yours.
+ */
+const CURRENCY_RATES_DATE = '2026-12-23';
+const CURRENCY_RATES_OLD_AFTER_DAYS = 180;
+const CURRENCY_RATES = {
+  AED: 3.6725, AFN: 66.6016, ALL: 83.7009, AMD: 357.258, AOA: 915.928, ARS: 1627.48, AUD: 1.54095, AWG: 1.79, AZN: 1.70003, BAM: 1.83089, BBD: 2, BDT: 125.138,
+  BHD: 0.376, BIF: 3009.95, BMD: 1, BND: 1.30194, BOB: 11.7203, BRL: 5.65946, BSD: 1, BTN: 92.8601, BWP: 14.4482, BYN: 3.01871, BZD: 2.01407, CAD: 1.43619,
+  CDF: 2317.66, CHF: 0.865811, CLP: 1017.04, CNY: 6.70728, COP: 3477.25, CRC: 442.705, CUP: null, CVE: 103.226, CZK: 22.8945, DJF: 178.079, DKK: 6.99789, DOP: 60.9449,
+  DZD: 140.217, EGP: 53.8006, ERN: 15, ETB: 162.92, EUR: 0.936117, FJD: 2.32334, FKP: 0.783424, GBP: 0.783424, GEL: 2.57835, GHS: 12.0046, GIP: 0.783424, GMD: 74.4204,
+  GNF: 8971.95, GTQ: 7.65371, GYD: 209.508, HKD: 7.83704, HNL: 26.8512, HTG: 131.547, HUF: 344.26, IDR: 18433.5, ILS: 3.33556, INR: 92.8601, IQD: 1516.57, IRR: null,
+  ISK: 127.318, JMD: 158.619, JOD: 0.709, JPY: 161.682, KES: 130.269, KGS: 87.4581, KHR: 4073.7, KMF: 460.54, KPW: null, KRW: 1338.93, KWD: 0.31087, KYD: 0.831398,
+  KZT: 462.683, LAK: 22573.1, LBP: 89882.9, LKR: 333.559, LRD: 161.275, LSL: 17.8651, LYD: 6.5509, MAD: 10.3203, MDL: 18.59, MGA: 4566.98, MKD: 57.5571, MMK: null,
+  MNT: 3623.38, MOP: 8.07215, MRU: 40.9803, MUR: 47.4306, MVR: 15.4416, MWK: 1734.48, MXN: 19.9794, MYR: 4.1768, MZN: 63.8509, NAD: 17.8651, NGN: 1396.46, NIO: 36.7912,
+  NOK: 9.95563, NPR: 148.646, NZD: 1.86411, OMR: 0.384852, PAB: 1, PEN: 3.47935, PGK: 4.53303, PHP: 64.2583, PKR: 276.263, PLN: 4.15843, PYG: 6204.36, QAR: 3.64,
+  RON: 5.00708, RSD: 110.208, RUB: 82.674, RWF: 1478.7, SAR: 3.75, SBD: 8.20944, SCR: 14.3964, SDG: null, SEK: 10.5413, SGD: 1.30194, SHP: 0.783424, SLE: 23.7001,
+  SOS: 570.88, SRD: 37.356, SSP: 6050.47, STN: 23.0767, SYP: null, SZL: 17.8651, THB: 34.1514, TJS: 9.25291, TMT: 3.50686, TND: 3.10712, TOP: 2.41817, TRY: 51.4922,
+  TTD: 6.7918, TWD: 33.1252, TZS: 2789.95, UAH: 45.1023, UGX: 4325.84, USD: 1, UYU: 41.4429, UZS: 12041.9, VES: null, VND: 26108.1, VUV: 123.47, WST: 2.85054,
+  XAF: 614.053, XCD: 2.70676, XCG: 1.8017, XOF: 614.053, XPF: 111.709, YER: null, ZAR: 17.8651, ZMW: 22.5489, ZWG: 26.698
+};
+/** What the currency most likely is when only a symbol was typed (before 4.9 there was no currency setting). */
+const CURRENCY_BY_SYMBOL = { '$': 'USD', '€': 'EUR', '£': 'GBP', '¥': 'JPY', '฿': 'THB', '₹': 'INR', '₫': 'VND', '₩': 'KRW', '₱': 'PHP', '₺': 'TRY', '₦': 'NGN', '₴': 'UAH', '₽': 'RUB', 'RM': 'MYR', 'Rp': 'IDR', 'R$': 'BRL', 'S$': 'SGD', 'A$': 'AUD', 'C$': 'CAD', 'HK$': 'HKD', 'NZ$': 'NZD' };
+
+function isCurrencyCode(code) {
+  return typeof code === 'string' && Object.prototype.hasOwnProperty.call(CURRENCY_RATES, code);
+}
+
 const EXPENSE_CATEGORIES = [
   { name: 'Food', icon: '🍜' }, { name: 'Groceries', icon: '🛒' }, { name: 'Transport', icon: '🚌' },
   { name: 'Shopping', icon: '🛍️' }, { name: 'Bills', icon: '🧾' }, { name: 'Rent', icon: '🏠' },
@@ -2645,7 +2701,7 @@ const PLAIN_PAGE_TIPS = {
 const PAGE_TIPS = {
   food: 'Log food and exercise here; + adds anything. The ring shows calories left, Energy balance your deficit.',
   records: 'Today\'s workout with how-to animations, then your personal records. Tap a column title to sort.',
-  money: 'Log income and spending with +. Daily, Calendar and Monthly show where your money goes.',
+  money: 'Log income and spending with +. See where your money goes, and set monthly budgets under Budget.',
   weight: 'Weigh in every few days at the same time of day. The calculator works out your calorie goal.',
   stats: 'Trends for everything you log. Pick a section and a period; ⬇ exports to Excel or CSV.',
   level: 'Your character sheet: stats from your real logs, three missions a month, and the road to Level 25.'
@@ -2962,6 +3018,9 @@ function createDefaultSettings() {
   return {
     calorieGoal: 2000,
     currencySymbol: '$',
+    currencyCode: null,        // your currency; null = only a symbol is known
+    currencyRates: {},         // your own rates: how much of each currency one of yours buys
+    categoryBudgets: [],       // monthly budgets per expense category: { category, amount }
     monthlyBudget: 0,
     weightUnit: 'kg',
     goalWeight: null,
@@ -3455,6 +3514,13 @@ function sanitizeSettings(settings) {
   return {
     calorieGoal: toNonNegativeNumber(settings.calorieGoal, defaults.calorieGoal),
     currencySymbol: String(settings.currencySymbol ?? defaults.currencySymbol).slice(0, 5),
+    currencyCode: isCurrencyCode(settings.currencyCode) ? settings.currencyCode : null,
+    currencyRates: Object.fromEntries(Object.entries(settings.currencyRates && typeof settings.currencyRates === 'object' ? settings.currencyRates : {})
+      .filter(([code, rate]) => isCurrencyCode(code) && Number.isFinite(Number(rate)) && Number(rate) > 0).map(([code, rate]) => [code, Number(rate)])),
+    categoryBudgets: (Array.isArray(settings.categoryBudgets) ? settings.categoryBudgets : [])
+      .filter(budget => budget && typeof budget.category === 'string' && budget.category.trim() && Number.isFinite(Number(budget.amount)) && Number(budget.amount) > 0)
+      .map(budget => ({ category: budget.category.trim().slice(0, 40), amount: Number(budget.amount) }))
+      .filter((budget, budgetIndex, budgets) => budgets.findIndex(other => other.category.toLowerCase() === budget.category.toLowerCase()) === budgetIndex).slice(0, 100),
     monthlyBudget: toNonNegativeNumber(settings.monthlyBudget, defaults.monthlyBudget),
     weightUnit: settings.weightUnit === 'lb' ? 'lb' : 'kg',
     goalWeight: toOptionalPositiveNumber(settings.goalWeight),
@@ -3542,8 +3608,12 @@ function normalizeEntry(collectionName, entry) {
     };
   }
   if (collectionName === 'money') {
+    // Paid in another currency: what was paid, and the rate it was converted with (it stays the same when rates change).
+    const original = entry.original && isCurrencyCode(entry.original.currency) && Number(entry.original.amount) > 0 && Number(entry.original.unitsPerMain) > 0
+      ? { currency: entry.original.currency, amount: Number(entry.original.amount), unitsPerMain: Number(entry.original.unitsPerMain) } : null;
     return {
       ...baseFields,
+      ...(original ? { original } : {}),
       moneyType: entry.moneyType === 'income' ? 'income' : 'expense',
       amount: toNonNegativeNumber(entry.amount, 0),
       category: String(entry.category ?? '').slice(0, 40) || 'Other',
@@ -6263,6 +6333,281 @@ function computeMoneyTotals(entries) {
   return { income, expenses, total: income - expenses };
 }
 
+/* ---------- Currencies: amounts are kept in your currency; what you paid in another one is kept next to it ---------- */
+
+/** Your currency's code: chosen in Settings, or the likely one for your symbol (null when that can't be told). */
+function getMainCurrency() {
+  const { currencyCode, currencySymbol } = appData.settings;
+  if (currencyCode) return currencyCode;
+  const symbol = currencySymbol.trim();
+  return CURRENCY_BY_SYMBOL[symbol] || (isCurrencyCode(symbol.toUpperCase()) ? symbol.toUpperCase() : null);
+}
+
+/** Your currency in a sentence: its code, or your symbol when the code isn't known. */
+function describeMainCurrency() {
+  return getMainCurrency() || appData.settings.currencySymbol.trim() || 'your currency';
+}
+
+/** The app's own rate: how much of a currency one of yours buys (null when it has none). */
+function getBuiltInRate(currencyCode, mainCurrency = getMainCurrency()) {
+  if (currencyCode === mainCurrency) return 1;
+  return CURRENCY_RATES[currencyCode] && CURRENCY_RATES[mainCurrency] ? CURRENCY_RATES[currencyCode] / CURRENCY_RATES[mainCurrency] : null;
+}
+
+/** Your own rate when you saved one, else the built-in one. */
+function getUnitsPerMain(currencyCode) {
+  if (currencyCode === getMainCurrency()) return 1;
+  return appData.settings.currencyRates[currencyCode] || getBuiltInRate(currencyCode);
+}
+
+function getCurrencyName(currencyCode) {
+  try { return new Intl.DisplayNames(undefined, { type: 'currency' }).of(currencyCode); } catch (error) { return currencyCode; }
+}
+
+function getCurrencySymbol(currencyCode) {
+  try {
+    const symbolPart = new Intl.NumberFormat(undefined, { style: 'currency', currency: currencyCode, currencyDisplay: 'narrowSymbol' }).formatToParts(1).find(part => part.type === 'currency');
+    return symbolPart.value.slice(0, 5);
+  } catch (error) { return currencyCode; }
+}
+
+/** "500 THB", "12.50 EUR" (decimals only when there are any). */
+function formatCurrencyAmount(amount, currencyCode) {
+  return `${amount.toLocaleString(undefined, { minimumFractionDigits: Number.isInteger(amount) ? 0 : 2, maximumFractionDigits: 2 })} ${currencyCode}`;
+}
+
+/** Six digits that matter, so a rate reads well whatever its size. */
+function roundRate(rate) {
+  return Number(rate.toPrecision(6));
+}
+
+function describeRateSource() {
+  const isOld = getTodayKey() > addDays(CURRENCY_RATES_DATE, CURRENCY_RATES_OLD_AFTER_DAYS);
+  const dateText = parseDateKey(CURRENCY_RATES_DATE).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });   // always with the year: the rate doesn't move
+  return `Built-in rate from ${dateText}${isOld ? ', which may be out of date' : ''}. Your bank's rate can differ; type it to use it.`;
+}
+
+/** The options of a currency list: yours first, then the ones you used lately, then all. */
+function buildCurrencyOptions(selectedCode) {
+  const mainCurrency = getMainCurrency();
+  const buildOption = code => `<option value="${code}" ${code === selectedCode ? 'selected' : ''}>${code} · ${escapeHtml(getCurrencyName(code))}</option>`;
+  const recentCodes = collectRecentUniqueValues(appData.money.filter(entry => entry.original), entry => entry.original.currency, 5).filter(code => code !== mainCurrency);
+  const firstCodes = [...(mainCurrency ? [mainCurrency] : []), ...recentCodes];
+  return `${firstCodes.length ? `<optgroup label="Yours">${firstCodes.map(buildOption).join('')}</optgroup>` : ''}
+    <optgroup label="All currencies">${Object.keys(CURRENCY_RATES).filter(code => !firstCodes.includes(code)).map(buildOption).join('')}</optgroup>`;
+}
+
+/**
+ * An editable rate between two currencies, written the way that reads best ("1 USD = 34.15 THB", never "1 THB = 0.029 USD").
+ * getRate() gives how much of toCurrency one of fromCurrency buys: null when empty, NaN when it isn't a number.
+ */
+function mountRateField(holder, { fromLabel, toLabel, rate, builtInRate, onChange }) {
+  const isForward = rate ? rate >= 1 : false;
+  let currentRate = rate || null;
+  holder.innerHTML = `
+    <label class="field"><span class="field-label">Exchange rate</span>
+      <span class="rate-row"><span>1 ${escapeHtml(isForward ? fromLabel : toLabel)} =</span><input class="input" data-rate-input type="number" inputmode="decimal" min="0" step="any" placeholder="Your rate" value="${rate ? roundRate(isForward ? rate : 1 / rate) : ''}" aria-label="Exchange rate"><span>${escapeHtml(isForward ? toLabel : fromLabel)}</span></span></label>
+    <button type="button" class="link-button" data-rate-reset hidden>Use the built-in rate</button>`;
+  const input = holder.querySelector('[data-rate-input]');
+  const resetButton = holder.querySelector('[data-rate-reset]');
+  const isBuiltIn = () => Boolean(builtInRate) && Boolean(currentRate) && Math.abs(currentRate / builtInRate - 1) < 1e-5;
+  const update = () => {
+    resetButton.hidden = !builtInRate || isBuiltIn();
+    onChange();
+  };
+  input.addEventListener('input', () => {
+    const typedRate = parseOptionalNumber(input.value);
+    currentRate = typedRate === null ? null : typedRate > 0 ? (isForward ? typedRate : 1 / typedRate) : NaN;
+    update();
+  });
+  resetButton.addEventListener('click', () => {
+    currentRate = builtInRate;
+    input.value = roundRate(isForward ? builtInRate : 1 / builtInRate);
+    update();
+  });
+  resetButton.hidden = !builtInRate || isBuiltIn();
+  return { input, getRate: () => currentRate, isBuiltIn };
+}
+
+/** Remembers your rate for new entries; the built-in rate needs no remembering. */
+function saveOwnRate(currencyCode, unitsPerMain) {
+  const builtInRate = getBuiltInRate(currencyCode);
+  if (builtInRate && Math.abs(unitsPerMain / builtInRate - 1) < 1e-5) delete appData.settings.currencyRates[currencyCode];
+  else appData.settings.currencyRates[currencyCode] = unitsPerMain;
+}
+
+/** The converter, with your own rates below it. */
+function openCurrencySheet({ from = null, to = null, amount = '' } = {}) {
+  const mainCurrency = getMainCurrency();
+  const lastForeign = collectRecentUniqueValues(appData.money.filter(entry => entry.original), entry => entry.original.currency, 1)[0];
+  let fromCurrency = from || (lastForeign && lastForeign !== mainCurrency ? lastForeign : mainCurrency === 'EUR' ? 'USD' : 'EUR');
+  let toCurrency = to || mainCurrency || 'USD';
+  openSheet(`
+    <div class="sheet-form" data-currency-sheet>
+      ${buildSheetHeader('💱 Currency converter')}
+      <div class="sheet-body">
+        <label class="field"><span class="field-label">Amount</span><input class="input" data-convert-amount type="number" inputmode="decimal" min="0" step="any" placeholder="100" value="${escapeHtml(amount)}"></label>
+        <label class="field"><span class="field-label">From</span><select class="input" data-convert-from>${buildCurrencyOptions(fromCurrency)}</select></label>
+        <label class="field"><span class="field-label">To</span><select class="input" data-convert-to>${buildCurrencyOptions(toCurrency)}</select></label>
+        <button type="button" class="chip" style="align-self:center" data-convert-swap>⇅ Swap</button>
+        <div class="convert-result" data-convert-result aria-live="polite"></div>
+        <div data-rate-holder></div>
+        <p class="hint" style="margin:0" data-rate-note></p>
+        <label class="checkbox-row" data-remember-row hidden><input type="checkbox" data-remember-rate> Use my rate for new entries</label>
+        <div data-own-rates></div>
+      </div>
+      <div class="sheet-footer"><button type="button" class="primary-button" data-action="close-sheet">Done</button></div>
+    </div>`, sheetElement => {
+    sheet.style.setProperty('--sheet-accent', 'var(--money)');
+    const find = selector => sheetElement.querySelector(selector);
+    let rateField = null;
+    /** The currency your rate would be saved for: only when one side is your own currency. */
+    const getForeignCurrency = () => (fromCurrency === toCurrency ? null : fromCurrency === getMainCurrency() ? toCurrency : toCurrency === getMainCurrency() ? fromCurrency : null);
+    const getForeignRate = rate => (fromCurrency === getMainCurrency() ? rate : 1 / rate);
+    const showResult = () => {
+      const typedAmount = parseOptionalNumber(find('[data-convert-amount]').value);
+      const convertedAmount = typedAmount === null ? 100 : typedAmount;
+      const rate = rateField.getRate();
+      find('[data-convert-result]').textContent = rate > 0 && convertedAmount >= 0 ? `${formatCurrencyAmount(convertedAmount, fromCurrency)} = ${formatCurrencyAmount(convertedAmount * rate, toCurrency)}` : 'Type a rate to convert';
+      const foreignCurrency = getForeignCurrency();
+      const savedRate = foreignCurrency && appData.settings.currencyRates[foreignCurrency];
+      const isSaved = Boolean(savedRate) && rate > 0 && Math.abs(getForeignRate(rate) / savedRate - 1) < 1e-5;
+      find('[data-rate-note]').textContent = rateField.isBuiltIn() ? describeRateSource() : isSaved ? 'Your own rate. New entries use it.' : rate > 0 ? 'Your own rate, for this conversion.' : 'There\'s no built-in rate you can rely on for this currency, so type the one you get.';
+      find('[data-remember-row]').hidden = !foreignCurrency || !(rate > 0) || (rateField.isBuiltIn() && !savedRate);
+      find('[data-remember-rate]').checked = isSaved;
+    };
+    const mountPair = () => {
+      const pairRate = (getRate => (getRate(fromCurrency) && getRate(toCurrency) ? getRate(toCurrency) / getRate(fromCurrency) : null));
+      const hasMain = Boolean(getMainCurrency());
+      rateField = mountRateField(find('[data-rate-holder]'), {
+        fromLabel: fromCurrency, toLabel: toCurrency, onChange: showResult,
+        rate: fromCurrency === toCurrency ? 1 : pairRate(code => (hasMain ? getUnitsPerMain(code) : CURRENCY_RATES[code])), builtInRate: fromCurrency === toCurrency ? 1 : pairRate(code => CURRENCY_RATES[code])
+      });
+      showResult();
+    };
+    const showOwnRates = () => {
+      const ownRates = Object.entries(appData.settings.currencyRates);
+      find('[data-own-rates]').innerHTML = ownRates.length ? `<div class="field"><span class="field-label">Your saved rates</span><div class="card own-rates">${ownRates.map(([code, unitsPerMain]) => `
+        <div class="category-manage-row"><span class="category-name">${unitsPerMain >= 1 ? `1 ${escapeHtml(describeMainCurrency())} = ${formatNumber(roundRate(unitsPerMain), 6)} ${code}` : `1 ${code} = ${formatNumber(roundRate(1 / unitsPerMain), 6)} ${escapeHtml(describeMainCurrency())}`}</span><button type="button" class="chip danger" data-remove-rate="${code}" aria-label="Remove your ${code} rate">Remove</button></div>`).join('')}</div></div>` : '';
+    };
+    mountPair();
+    showOwnRates();
+    find('[data-convert-amount]').addEventListener('input', showResult);
+    find('[data-convert-from]').addEventListener('change', event => { fromCurrency = event.target.value; mountPair(); });
+    find('[data-convert-to]').addEventListener('change', event => { toCurrency = event.target.value; mountPair(); });
+    find('[data-convert-swap]').addEventListener('click', () => {
+      [fromCurrency, toCurrency] = [toCurrency, fromCurrency];
+      find('[data-convert-from]').innerHTML = buildCurrencyOptions(fromCurrency);
+      find('[data-convert-to]').innerHTML = buildCurrencyOptions(toCurrency);
+      mountPair();
+    });
+    find('[data-remember-rate]').addEventListener('change', event => {
+      const foreignCurrency = getForeignCurrency();
+      if (event.target.checked) saveOwnRate(foreignCurrency, getForeignRate(rateField.getRate()));
+      else delete appData.settings.currencyRates[foreignCurrency];
+      saveData();
+      showOwnRates();
+      showResult();
+    });
+    find('[data-own-rates]').addEventListener('click', event => {
+      const button = event.target.closest('[data-remove-rate]');
+      if (!button) return;
+      delete appData.settings.currencyRates[button.dataset.removeRate];
+      saveData();
+      showOwnRates();
+      mountPair();
+    });
+  });
+}
+
+/**
+ * Your currency becomes another one. With a rate (how much of the old one the new one buys) every amount and budget is converted,
+ * and each entry remembers what it was, so going back gives the same amounts. Without one, only the name changes.
+ */
+function setMainCurrency(newCurrency, oldUnitsPerNew = null) {
+  const { settings } = appData;
+  const oldCurrency = getMainCurrency();
+  if (oldUnitsPerNew) {
+    const convert = amount => roundTo(amount / oldUnitsPerNew, 2);
+    for (const entry of appData.money) {
+      const paid = entry.original || { currency: oldCurrency, amount: entry.amount, unitsPerMain: 1 };
+      if (paid.currency === newCurrency) {
+        entry.amount = roundTo(paid.amount, 2);
+        delete entry.original;
+      } else {
+        entry.amount = convert(entry.amount);
+        entry.original = { ...paid, unitsPerMain: paid.unitsPerMain * oldUnitsPerNew };
+      }
+    }
+    settings.monthlyBudget = convert(settings.monthlyBudget);
+    settings.categoryBudgets = settings.categoryBudgets.map(budget => ({ ...budget, amount: convert(budget.amount) })).filter(budget => budget.amount > 0);
+    settings.currencyRates = Object.fromEntries(Object.entries(settings.currencyRates).filter(([code]) => code !== newCurrency).map(([code, unitsPerMain]) => [code, unitsPerMain * oldUnitsPerNew]));
+  } else if (oldCurrency !== newCurrency) {
+    settings.currencyRates = {};   // they were for the other currency
+  }
+  settings.currencyCode = newCurrency;
+  settings.currencySymbol = getCurrencySymbol(newCurrency);
+  saveData();
+}
+
+/** Asked when you pick another currency while you already have amounts: convert them, or were they in it all along? */
+function openCurrencyChangeSheet(newCurrency) {
+  const oldCurrency = getMainCurrency();
+  const { settings } = appData;
+  const hasAmounts = appData.money.length > 0 || settings.monthlyBudget > 0 || settings.categoryBudgets.length > 0;
+  if (oldCurrency === newCurrency || !hasAmounts) {
+    setMainCurrency(newCurrency);
+    openSettingsSheet();
+    renderActiveView();
+    showToast(`Your currency is ${newCurrency}`);
+    return;
+  }
+  const oldLabel = describeMainCurrency();
+  openSheet(`
+    <div class="sheet-form" data-currency-change>
+      ${buildSheetHeader(`${escapeHtml(oldLabel)} → ${newCurrency}`)}
+      <div class="sheet-body">
+        <p style="margin:0">You already have ${pluralize(appData.money.length, 'transaction')}${settings.monthlyBudget > 0 || settings.categoryBudgets.length ? ' and budgets' : ''}. What should happen to them?</p>
+        ${oldCurrency ? `<div class="card own-rates" style="padding:14px"><strong>They're in ${oldCurrency}: convert them</strong><div data-rate-holder></div><p class="hint" style="margin:0" data-change-note></p>
+          <button type="button" class="primary-button" data-convert-all>Convert to ${newCurrency}</button></div>` : ''}
+        <div class="card own-rates" style="padding:14px"><strong>They're already in ${newCurrency}</strong><p class="hint" style="margin:0">Only the currency name and symbol change. The numbers stay.</p>
+          <button type="button" class="secondary-button" data-rename-only>Keep the numbers</button></div>
+      </div>
+      <div class="sheet-footer"><button type="button" class="secondary-button" data-change-cancel>Cancel</button></div>
+    </div>`, sheetElement => {
+    sheet.style.setProperty('--sheet-accent', 'var(--money)');
+    const finish = (oldUnitsPerNew, message) => {
+      const before = JSON.stringify({ money: appData.money, currencyCode: settings.currencyCode, currencySymbol: settings.currencySymbol, currencyRates: settings.currencyRates, monthlyBudget: settings.monthlyBudget, categoryBudgets: settings.categoryBudgets });
+      setMainCurrency(newCurrency, oldUnitsPerNew);
+      closeSheet();
+      renderActiveView();
+      showToast(message, { label: 'Undo', onClick: () => {
+        const { money, ...oldSettings } = JSON.parse(before);
+        appData.money = money;
+        Object.assign(appData.settings, oldSettings);
+        saveData();
+        renderActiveView();
+      } });
+    };
+    if (oldCurrency) {
+      const newUnitsPerOld = getUnitsPerMain(newCurrency);
+      const note = sheetElement.querySelector('[data-change-note]');
+      const rateField = mountRateField(sheetElement.querySelector('[data-rate-holder]'), {
+        fromLabel: newCurrency, toLabel: oldCurrency, rate: newUnitsPerOld ? 1 / newUnitsPerOld : null, builtInRate: getBuiltInRate(newCurrency) ? 1 / getBuiltInRate(newCurrency) : null,
+        onChange: () => { note.textContent = rateField.isBuiltIn() ? describeRateSource() : 'Your own rate.'; }
+      });
+      note.textContent = rateField.isBuiltIn() ? describeRateSource() : newUnitsPerOld ? 'Your own rate.' : 'Type the rate to use.';
+      sheetElement.querySelector('[data-convert-all]').addEventListener('click', () => {
+        const rate = rateField.getRate();
+        if (!(rate > 0)) { markInvalid(rateField.input, 'Enter an exchange rate'); return; }
+        finish(rate, `Converted to ${newCurrency}`);
+      });
+    }
+    sheetElement.querySelector('[data-rename-only]').addEventListener('click', () => finish(null, `Your currency is ${newCurrency}`));
+    sheetElement.querySelector('[data-change-cancel]').addEventListener('click', () => openSettingsSheet());
+  });
+}
+
 function buildMoneySummaryStrip(totals) {
   return `
     <section class="card">
@@ -6284,7 +6629,7 @@ function buildMoneyRow(entry, order) {
         <span class="entry-name">${escapeHtml(entry.category)}</span>
         <span class="entry-detail">${escapeHtml(detailParts.join(' · '))}</span>
       </span>
-      <span class="entry-amount ${entry.moneyType}">${isIncome ? '+' : '−'}${escapeHtml(formatMoney(entry.amount))}</span>
+      <span class="entry-amount ${entry.moneyType}">${isIncome ? '+' : '−'}${escapeHtml(formatMoney(entry.amount))}${entry.original ? `<small>${escapeHtml(formatCurrencyAmount(entry.original.amount, entry.original.currency))}</small>` : ''}</span>
     </button>`;
 }
 
@@ -6399,8 +6744,117 @@ function buildMoneyMonthly() {
     </button>`).join(''));
 }
 
+/* ---------- Budget: a monthly amount for everything, and one for each category you choose ---------- */
+
+function findCategoryBudget(categoryName) {
+  return appData.settings.categoryBudgets.find(budget => budget.category.toLowerCase() === categoryName.toLowerCase()) || null;
+}
+
+/** What was spent in a month: in one category, or in all (null). */
+function computeMonthSpending(monthKey, categoryName = null) {
+  return roundTo(sumValues(appData.money.filter(entry => entry.moneyType === 'expense' && entry.date.startsWith(monthKey)
+    && (categoryName === null || entry.category.toLowerCase() === categoryName.toLowerCase())).map(entry => entry.amount)), 2);
+}
+
+/** "$40.00 left" or "$12.00 over" */
+function describeBudgetLeft(budgetAmount, spent) {
+  const remaining = roundTo(budgetAmount - spent, 2);
+  return remaining < 0 ? `${formatMoney(-remaining)} over` : `${formatMoney(remaining)} left`;
+}
+
+function buildBudgetRow({ icon, label, target, budgetAmount, spent }, order) {
+  const isOver = spent > budgetAmount;
+  return `
+    <button type="button" class="budget-row animate-in" style="--order: ${order}" data-action="edit-budget" data-value="${escapeHtml(target)}">
+      <span class="entry-icon expense">${escapeHtml(icon)}</span>
+      <span class="budget-row-text"><span class="entry-name">${escapeHtml(label)}</span><span class="budget-left ${isOver ? 'over-text' : ''}">${escapeHtml(describeBudgetLeft(budgetAmount, spent))}</span></span>
+      <div class="progress ${isOver ? 'over' : ''}" style="--progress-color: var(--money)"><div style="width: ${Math.min(100, (spent / budgetAmount) * 100).toFixed(1)}%"></div></div>
+      <span class="entry-detail">${escapeHtml(formatMoney(spent))} of ${escapeHtml(formatMoney(budgetAmount))} · ${escapeHtml(formatPercent(spent / budgetAmount))}</span>
+    </button>`;
+}
+
+const OVERALL_BUDGET = '__overall__';
+const NEW_BUDGET = '__new__';
+
+function buildMoneyBudget(monthKey) {
+  const { monthlyBudget, categoryBudgets } = appData.settings;
+  const rows = categoryBudgets.map(budget => ({ icon: findCategoryIcon(budget.category, 'expense'), label: budget.category, target: budget.category, budgetAmount: budget.amount, spent: computeMonthSpending(monthKey, budget.category) }))
+    .sort((first, second) => second.spent / second.budgetAmount - first.spent / first.budgetAmount);
+  const budgetedTotal = sumValues(categoryBudgets.map(budget => budget.amount));
+  const unbudgeted = new Map();
+  for (const entry of appData.money) {
+    if (entry.moneyType !== 'expense' || !entry.date.startsWith(monthKey) || findCategoryBudget(entry.category)) continue;
+    const key = entry.category.toLowerCase();
+    unbudgeted.set(key, { category: entry.category, spent: (unbudgeted.get(key) || { spent: 0 }).spent + entry.amount });
+  }
+  const unbudgetedRows = [...unbudgeted.values()].sort((first, second) => second.spent - first.spent);
+  return `
+    ${buildCard('Everything', monthlyBudget > 0
+      ? `${buildBudgetRow({ icon: '💰', label: 'Monthly budget', target: OVERALL_BUDGET, budgetAmount: monthlyBudget, spent: computeMonthSpending(monthKey) }, 0)}
+        ${budgetedTotal > monthlyBudget ? `<p class="hint" style="margin:8px 0 0">Your category budgets add up to ${escapeHtml(formatMoney(budgetedTotal))}, more than your monthly budget.</p>` : ''}`
+      : `<p class="hint" style="margin:0 0 10px">A budget for all your spending in a month.</p><button type="button" class="secondary-button" data-action="edit-budget" data-value="${OVERALL_BUDGET}">Set a monthly budget</button>`)}
+    ${buildCard('Categories', `${rows.length ? rows.map((row, rowIndex) => buildBudgetRow(row, rowIndex + 1)).join('') : '<p class="hint" style="margin:0 0 10px">Give a category its own budget, like Food 500 a month, and see what\'s left.</p>'}
+      <button type="button" class="${rows.length ? 'secondary-button' : 'primary-button'}" style="margin-top:10px" data-action="edit-budget" data-value="${NEW_BUDGET}">➕ Add a category budget</button>`)}
+    ${unbudgetedRows.length ? buildCard('Spending without a budget', unbudgetedRows.map(row => `
+      <div class="category-manage-row"><span class="category-icon">${escapeHtml(findCategoryIcon(row.category, 'expense'))}</span><span class="category-name">${escapeHtml(row.category)}<span class="entry-detail" style="display:block">${escapeHtml(formatMoney(row.spent))}</span></span>
+        <button type="button" class="chip" data-action="edit-budget" data-value="${escapeHtml(row.category)}" aria-label="Set a budget for ${escapeHtml(row.category)}">Set budget</button></div>`).join('')) : ''}
+    <p class="hint" style="text-align:center">Budgets are the same every month.</p>`;
+}
+
+/** Sets, changes or removes a budget: for everything, for a category, or for a category you pick here. */
+function openBudgetSheet(target) {
+  const { settings } = appData;
+  const isOverall = target === OVERALL_BUDGET;
+  const isNew = target === NEW_BUDGET;
+  const choices = getActiveCategories('expense').filter(category => !findCategoryBudget(category.name));
+  if (isNew && !choices.length) { showToast('Every category has a budget already'); return; }
+  let categoryName = isNew ? choices[0].name : target;
+  const existingBudget = isOverall ? (settings.monthlyBudget > 0 ? { amount: settings.monthlyBudget } : null) : isNew ? null : findCategoryBudget(target);
+  const describeLastMonth = () => {
+    const monthKey = getTodayKey().slice(0, 7);
+    const lastMonthKey = addDays(`${monthKey}-01`, -1).slice(0, 7);
+    const spendingFor = key => formatMoney(computeMonthSpending(key, isOverall ? null : categoryName));
+    return `You spent ${spendingFor(lastMonthKey)} last month and ${spendingFor(monthKey)} so far this month.`;
+  };
+  openSheet(`
+    <form class="sheet-form" novalidate data-budget-sheet>
+      ${buildSheetHeader(isOverall ? '💰 Monthly budget' : isNew ? 'New category budget' : `${escapeHtml(findCategoryIcon(target, 'expense'))} ${escapeHtml(target)} budget`)}
+      <div class="sheet-body">
+        ${isNew ? `<div class="field"><span class="field-label">Category</span>${buildChoiceGrid(choices.map(category => ({ value: category.name, label: category.name, icon: category.icon })), categoryName)}</div>` : ''}
+        <div class="field"><span class="field-label">Budget per month</span>
+          <div class="amount-input-wrap"><span class="currency">${escapeHtml(settings.currencySymbol)}</span><input name="budgetAmount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" value="${existingBudget ? existingBudget.amount : ''}" aria-label="Budget per month"></div></div>
+        <p class="hint" style="margin:0" data-budget-hint>${escapeHtml(describeLastMonth())}</p>
+      </div>
+      <div class="sheet-footer">${existingBudget ? '<button type="button" class="secondary-button" data-budget-remove>Remove</button>' : ''}<button type="submit" class="primary-button">Save</button></div>
+    </form>`, sheetElement => {
+    sheet.style.setProperty('--sheet-accent', 'var(--money)');
+    const form = sheetElement.querySelector('form');
+    const saveBudget = amount => {
+      if (isOverall) settings.monthlyBudget = amount;
+      else {
+        const others = settings.categoryBudgets.filter(budget => budget.category.toLowerCase() !== categoryName.toLowerCase());
+        settings.categoryBudgets = amount > 0 ? [...others, { category: categoryName, amount }] : others;
+      }
+      saveData();
+      closeSheet();
+      renderActiveView();
+      showToast(amount > 0 ? 'Budget saved' : 'Budget removed');
+    };
+    if (isNew) bindChoiceGrid(form.querySelector('.choice-grid'), value => { categoryName = value; form.querySelector('[data-budget-hint]').textContent = describeLastMonth(); });
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const amount = parseOptionalNumber(form.elements.budgetAmount.value);
+      if (amount === null || Number.isNaN(amount) || roundTo(amount, 2) <= 0) { markInvalid(form.elements.budgetAmount, 'Enter an amount'); return; }
+      saveBudget(roundTo(amount, 2));
+    });
+    const removeButton = form.querySelector('[data-budget-remove]');
+    if (removeButton) removeButton.addEventListener('click', () => saveBudget(0));
+  });
+}
+
 function renderMoneyView() {
   const isMonthly = moneySubView === 'monthly';
+  const isBudget = moneySubView === 'budget';
   const periodEntries = isMonthly
     ? appData.money.filter(entry => entry.date.startsWith(moneyMonthKey.slice(0, 4)))
     : appData.money.filter(entry => entry.date.startsWith(moneyMonthKey));
@@ -6409,6 +6863,7 @@ function renderMoneyView() {
   let body;
   if (moneySubView === 'calendar') body = buildMoneyCalendar(periodEntries);
   else if (isMonthly) body = buildMoneyMonthly();
+  else if (isBudget) body = buildMoneyBudget(moneyMonthKey);
   else body = buildMoneyDaily(periodEntries);
   views.money.innerHTML = `
     ${buildViewHeader('Money')}
@@ -6421,13 +6876,14 @@ function renderMoneyView() {
         <button type="button" class="chevron-button" data-action="money-shift" data-value="1" aria-label="Next">${ICONS.chevronRight}</button>
       </div>
       ${buildSegmented('moneySubView', [
-        { value: 'daily', label: 'Daily' }, { value: 'calendar', label: 'Calendar' }, { value: 'monthly', label: 'Monthly' }
+        { value: 'daily', label: 'Daily' }, { value: 'calendar', label: 'Calendar' }, { value: 'monthly', label: 'Monthly' }, { value: 'budget', label: 'Budget' }
       ], moneySubView, 'money-subview')}
     </div>
     <div class="${consumeSlideClass()}">
-      ${buildMoneySummaryStrip(computeMoneyTotals(periodEntries))}
-      ${isMonthly ? '' : buildBudgetCard(moneyMonthKey)}
+      ${isBudget ? '' : buildMoneySummaryStrip(computeMoneyTotals(periodEntries))}
+      ${isMonthly || isBudget ? '' : buildBudgetCard(moneyMonthKey)}
       ${body}
+      <button type="button" class="calculator-entry animate-in" data-action="open-currency-converter"><span>💱</span><span><strong>Currency converter</strong><small>Works offline, with your own rates if you like</small></span>${ICONS.chevronRight}</button>
     </div>`;
 }
 
@@ -6590,8 +7046,16 @@ function openMoneySheet(entryId = null) {
           { value: 'expense', label: 'Expense', color: '--expense' }, { value: 'income', label: 'Income', color: '--income' }
         ], moneyType, '', 'colored')}
         <div class="amount-input-wrap">
-          <span class="currency">${escapeHtml(appData.settings.currencySymbol)}</span>
-          <input name="amount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" value="${existingEntry ? existingEntry.amount : ''}" aria-label="Amount">
+          <span class="currency" data-amount-currency>${escapeHtml(appData.settings.currencySymbol)}</span>
+          <input name="amount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" value="${existingEntry ? (existingEntry.original || existingEntry).amount : ''}" aria-label="Amount">
+        </div>
+        <label class="field"><span class="field-label">Currency</span>
+          <select class="input" name="currency">${getMainCurrency() ? '' : `<option value="">${escapeHtml(describeMainCurrency())}</option>`}${buildCurrencyOptions(existingEntry && existingEntry.original ? existingEntry.original.currency : getMainCurrency())}</select></label>
+        <div class="conversion" data-conversion hidden>
+          <div class="convert-result" data-convert-result aria-live="polite"></div>
+          <div data-rate-holder></div>
+          <p class="hint" style="margin:0" data-rate-note></p>
+          <label class="checkbox-row" data-remember-row hidden><input type="checkbox" data-remember-rate> Use my rate for new entries too</label>
         </div>
         <div class="field">
           <span class="field-label">Category</span>
@@ -6667,17 +7131,65 @@ function openMoneySheet(entryId = null) {
     });
     bindChoiceGrid(form.querySelector('.choice-grid.three'), value => { chosenAccount = value; });
 
+    // Another currency: the amount is converted with a rate you can change, and both are kept.
+    const mainCurrency = getMainCurrency();
+    const conversion = form.querySelector('[data-conversion]');
+    let rateField = null;
+    let foreignCurrency = null;
+    const showConversion = () => {
+      const paidAmount = parseOptionalNumber(formElements.amount.value);
+      const unitsPerMain = rateField.getRate();
+      const isSavedRate = appData.settings.currencyRates[foreignCurrency] && unitsPerMain > 0 && Math.abs(unitsPerMain / appData.settings.currencyRates[foreignCurrency] - 1) < 1e-5;
+      conversion.querySelector('[data-convert-result]').textContent = !(unitsPerMain > 0) ? 'Type the exchange rate' : paidAmount > 0 ? `= ${formatMoney(roundTo(paidAmount / unitsPerMain, 2))}` : `Saved in ${describeMainCurrency()}`;
+      conversion.querySelector('[data-rate-note]').textContent = rateField.isBuiltIn()
+        ? `${describeRateSource()}${appData.settings.currencyCode ? '' : ` It's for ${mainCurrency}: set your currency in Settings if that's not yours.`}`
+        : isSavedRate ? 'Your own rate.' : unitsPerMain > 0 ? 'Your own rate, for this entry.' : 'There\'s no built-in rate you can rely on here, so type the one you got.';
+      conversion.querySelector('[data-remember-row]').hidden = rateField.isBuiltIn() || isSavedRate || !(unitsPerMain > 0);
+    };
+    const applyCurrency = () => {
+      const chosenCurrency = formElements.currency.value;
+      foreignCurrency = chosenCurrency && chosenCurrency !== mainCurrency ? chosenCurrency : null;
+      const currencyLabel = form.querySelector('[data-amount-currency]');
+      currencyLabel.textContent = foreignCurrency || appData.settings.currencySymbol;
+      currencyLabel.classList.toggle('is-code', Boolean(foreignCurrency));
+      conversion.hidden = !foreignCurrency;
+      conversion.querySelector('[data-remember-rate]').checked = false;
+      if (!foreignCurrency) return;
+      const savedOriginal = existingEntry && existingEntry.original && existingEntry.original.currency === foreignCurrency ? existingEntry.original : null;
+      rateField = mountRateField(conversion.querySelector('[data-rate-holder]'), {
+        fromLabel: describeMainCurrency(), toLabel: foreignCurrency, rate: savedOriginal ? savedOriginal.unitsPerMain : getUnitsPerMain(foreignCurrency), builtInRate: getBuiltInRate(foreignCurrency), onChange: showConversion
+      });
+      showConversion();
+    };
+    formElements.currency.addEventListener('change', applyCurrency);
+    formElements.amount.addEventListener('input', () => { if (foreignCurrency) showConversion(); });
+    applyCurrency();
+
     form.addEventListener('submit', event => {
       event.preventDefault();
       const amount = parseOptionalNumber(formElements.amount.value);
       const dateKey = formElements.date.value;
       if (amount === null || Number.isNaN(amount) || amount <= 0) return markInvalid(formElements.amount, 'Enter an amount');
+      let mainAmount = roundTo(amount, 2);
+      let original;
+      if (foreignCurrency) {
+        const unitsPerMain = rateField.getRate();
+        if (!(unitsPerMain > 0)) return markInvalid(rateField.input, 'Enter an exchange rate');
+        original = { currency: foreignCurrency, amount: roundTo(amount, 2), unitsPerMain };
+        mainAmount = roundTo(amount / unitsPerMain, 2);
+        // Nothing about the money changed (e.g. only the note): keep the saved amount to the cent.
+        const saved = existingEntry && existingEntry.original;
+        if (saved && saved.currency === original.currency && saved.amount === original.amount && saved.unitsPerMain === unitsPerMain) mainAmount = existingEntry.amount;
+        if (mainAmount <= 0) return markInvalid(formElements.amount, `That's less than ${formatMoney(0.01)}`);
+        if (conversion.querySelector('[data-remember-rate]').checked) saveOwnRate(foreignCurrency, unitsPerMain);
+      }
       if (!isValidDateKey(dateKey)) return markInvalid(formElements.date, 'Pick a date');
       if (!newCategoryPanel.hidden && formElements.newCategoryName.value.trim()) addCategoryFromPanel(); // typed a new category but didn't tap Add
       const category = chosenCategory || 'Other';
       const entryFields = {
         moneyType,
-        amount: roundTo(amount, 2),
+        amount: mainAmount,
+        original,
         category: category.slice(0, 40),
         account: chosenAccount,
         note: formElements.note.value.trim(),
@@ -6688,7 +7200,9 @@ function openMoneySheet(entryId = null) {
       moneySelectedDayKey = dateKey;
       closeSheet();
       renderActiveView();
-      showToast(isEditing ? 'Saved' : `${moneyType === 'income' ? 'Income' : 'Expense'} added`);
+      const budget = moneyType === 'expense' && dateKey.startsWith(getTodayKey().slice(0, 7)) ? findCategoryBudget(category) : null;
+      const budgetText = budget ? ` · ${budget.category} budget: ${describeBudgetLeft(budget.amount, computeMonthSpending(dateKey.slice(0, 7), budget.category))}` : '';
+      showToast(`${isEditing ? 'Saved' : `${moneyType === 'income' ? 'Income' : 'Expense'} added`}${budgetText}`);
     });
 
     bindSheetDelete(form, 'money', existingEntry);
@@ -12322,10 +12836,12 @@ function openSettingsSheet() {
         </div>
         <div class="settings-group">
           <h3>💸 Money</h3>
+          <label class="field"><span class="field-label">My currency</span><select class="input" data-main-currency>${settings.currencyCode ? '' : `<option value="" selected>Not set (${escapeHtml(settings.currencySymbol)})</option>`}${Object.keys(CURRENCY_RATES).map(code => `<option value="${code}" ${code === settings.currencyCode ? 'selected' : ''}>${code} · ${escapeHtml(getCurrencyName(code))}</option>`).join('')}</select></label>
           <div class="field-row">
             <label class="field"><span class="field-label">Currency symbol</span><input class="input" data-setting="currencySymbol" maxlength="5" value="${escapeHtml(settings.currencySymbol)}"></label>
             <label class="field"><span class="field-label">Monthly budget</span><input class="input" data-setting="monthlyBudget" type="number" inputmode="decimal" min="0" step="1" placeholder="none" value="${settings.monthlyBudget || ''}"></label>
           </div>
+          <button type="button" class="secondary-button" data-action="open-currency-converter">💱 Currency converter &amp; my rates</button>
           <button type="button" class="secondary-button" data-action="open-categories">🏷️ Manage categories</button>
         </div>
         <div class="settings-group">
@@ -12413,6 +12929,7 @@ function openSettingsSheet() {
         showToast('Saved');
       });
     }
+    sheetElement.querySelector('[data-main-currency]').addEventListener('change', event => { if (event.target.value) openCurrencyChangeSheet(event.target.value); });
     sheetElement.querySelector('[data-quotes-enabled]').addEventListener('change', event => { appData.settings.quotesEnabled = event.target.checked; saveData(); renderActiveView(); });
     const soundCheckbox = sheetElement.querySelector('[data-sound-setting]');
     soundCheckbox.addEventListener('change', () => { if (soundCheckbox.checked !== appData.settings.soundEnabled) toggleSound(); });
@@ -12587,17 +13104,20 @@ function buildExportTable(datasetKey, range) {
     };
   }
   if (datasetKey === 'money') {
+    const hasOriginals = appData.money.some(entry => inRange(entry) && entry.original);   // extra columns only when something was paid in another currency
     return {
       sheetName: 'Money', fileLabel: 'money',
       columns: [
         { header: 'Date', type: 'date', width: 12 }, { header: 'Type', type: 'text', width: 9 },
         { header: 'Category', type: 'text', width: 18 }, { header: 'Account', type: 'text', width: 9 },
         { header: `Amount${currencySuffix}`, type: 'money', width: 13 }, { header: `Signed amount${currencySuffix}`, type: 'money', width: 18 },
-        { header: 'Note', type: 'text', width: 30 }
+        { header: 'Note', type: 'text', width: 30 },
+        ...(hasOriginals ? [{ header: 'Paid amount', type: 'number', width: 13 }, { header: 'Paid currency', type: 'text', width: 13 }, { header: `Rate (per 1 ${describeMainCurrency()})`, type: 'number', width: 16 }] : [])
       ],
       rows: sortChronologically(appData.money.filter(inRange)).map(entry => [
         entry.date, entry.moneyType === 'income' ? 'Income' : 'Expense', entry.category, entry.account,
-        entry.amount, entry.moneyType === 'income' ? entry.amount : -entry.amount, entry.note || null
+        entry.amount, entry.moneyType === 'income' ? entry.amount : -entry.amount, entry.note || null,
+        ...(hasOriginals ? (entry.original ? [entry.original.amount, entry.original.currency, roundRate(entry.original.unitsPerMain)] : [null, null, null]) : [])
       ])
     };
   }
@@ -18986,6 +19506,8 @@ const clickActions = {
   'open-settings': () => openSettingsSheet(),
   'open-export': () => openExportSheet(),
   'open-categories': () => openCategoriesSheet(),
+  'open-currency-converter': () => openCurrencySheet(),
+  'edit-budget': target => openBudgetSheet(target),
   'open-calculator': () => openBodyCalculatorSheet(),
   'open-health-profile': () => openHealthProfileSheet(),
   'open-changelog': () => openChangelogSheet(),

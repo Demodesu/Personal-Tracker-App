@@ -2,6 +2,13 @@
 
 All notable changes to Daily Tracker. The version is also shown at the bottom of the app (tap it for "What's new").
 
+## 4.9.0 · 2026-12-23 · Any currency, and category budgets
+- Pay in any currency: choose it when you add a transaction and it's converted to yours. The list shows both amounts.
+- Built-in exchange rates for over 140 currencies work offline. They're fixed, from 23 December 2026, and can be updated with new app versions. Type your own rate for one entry, or keep it for the next ones.
+- A currency converter, on the Money tab and in Settings, with a list of your saved rates.
+- Choose your own currency in Settings. If you already have transactions, convert them all (with Undo) or keep the numbers.
+- New Budget view in Money: set a monthly budget for each category, like Food 500, and see what's spent and what's left. Adding an expense tells you what's left too.
+
 ## 4.8.0 · 2026-12-22 · Make it you
 - Many more looks for your character: 8 skin tones, 6 eye colours, 13 hairstyles, 12 hair colours, a moustache or beard, and your own colours for your top and bottoms. All free, under Level › Character › Customise.
 - New extras: glasses, sunglasses, a nose plaster, a headband, cap, beanie, bow, flower, cat ears and headphones, in 12 colours. You can hide your helmet to show your hair, and it still protects you.

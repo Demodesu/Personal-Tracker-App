@@ -4,6 +4,8 @@ A personal food, workout, money and body-weight tracker that runs entirely in th
 
 [![Watch the trailer: your bad habits have faces, and you can fight back](trailer-preview.gif)](https://demodesu.github.io/Personal-Tracker-App/trailer.mp4)
 
+▶️ **[Watch the full trailer (1 minute, with sound)](https://demodesu.github.io/Personal-Tracker-App/trailer.mp4)**
+
 ## 📲 Install it on your phone (about 2 minutes)
 Daily Tracker is a web app: you get it from a website, **not** from the App Store or Google Play. Open this link on your phone:
 
@@ -72,6 +74,8 @@ Scan it with your phone's camera. In the app, tap **☕ Support Daily Tracker** 
 - 🎮 **Game mode** (optional, switch it on or off any time; nothing is deleted): Quests (Calories, PRs, Money), Weight, Stats and a **Level** tab with a character sheet of six stats from your own logs, three missions a month toward Level 25, a trophy cabinet of 26 permanent milestones, gold you earn from missions and healthy meals and spend on equipment, a daily dungeon run, cardio fitness medals compared with published research, and a daily meal draft where you build each meal from USDA ingredients with full nutrient stats.
 - 🩺 **Health profile**: diet, allergies, ingredients to avoid and injuries shape the suggestions (Recommended eats, food search flags with an option to hide them, the exercise list with lower-load ideas, and the meal draft). Age-aware rules for under-18s and over-65s, and a weekly card that compares your logged activity with the WHO guidelines for your age. Information only, never blocking.
 - ⚔️ **RPG** (Game mode): real-life habits build six stats; gold from missions and healthy meals buys gear; one dungeon autobattle a day with bosses that each need a different strength. Losing never costs anything and tells you what to train.
+- 💱 **Any currency**: pay in one of over 150 currencies and it's converted to yours, with built-in rates (fixed, dated, offline) or your own. There's a converter too.
+- 💰 **Category budgets**: Money › Budget shows what's spent and left for each category, like Food 500 a month.
 - 📅 **Weekly review**: on Mondays, Today shows last week at a glance (food, protein, weight trend, training, money and gold) with one suggestion for the week ahead; earlier weeks are under Stats.
 - ⏱️ **Guided workout**: tap Start and it takes you through every set with rest and hold timers, suggests a target from your last session (one more rep, or about 5% more weight once you do more than 12), then logs everything at the end.
 - 🧑 **Your 3D character** (Game mode): an original anime athlete with a new outfit every 5 levels, wearing the gear you equip. Customise skin, eyes, 13 hairstyles, facial hair, hair and clothes colours, glasses and headwear, or tap Surprise me.
@@ -271,7 +275,7 @@ This app is a personal logging tool, provided as is, without any warranty. Use i
 
 - **Not medical advice.** Calorie, BMI, body-fat, BMR and protein numbers are estimates from published population formulas and can be off by 10–20% or more for an individual. They are not a diagnosis or a treatment plan. Talk to a doctor or registered dietitian before big changes to your diet or exercise, especially if you have a health condition, are pregnant or breastfeeding, are under 18, or have a history of disordered eating.
 - **Exercise safely.** Training suggestions and logged weights are your own choices; stop if something hurts and get qualified advice when in doubt. The author is not responsible for injuries.
-- **Not financial advice.** The money tracker only adds up what you enter.
+- **Not financial advice.** The money tracker only adds up what you enter. The built-in exchange rates are from 23 December 2026 and don't update by themselves (the app never goes online for them), so check your bank's rate for anything important. They come from [exchange-api](https://github.com/fawazahmed0/exchange-api) by fawazahmed0 (CC0).
 - **Your data is your responsibility.** It is stored only on your device; save a copy regularly. The author is not responsible for lost data.
 
 ## License
