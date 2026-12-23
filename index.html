@@ -677,6 +677,12 @@
   .getting-started .card-title { margin-bottom: 8px; }
   .getting-started-step { width: 100%; display: flex; align-items: center; gap: 12px; border: none; background: none; text-align: left; padding: 8px 0; color: inherit; border-top: 1px solid var(--separator); }
   .getting-started-step .step-check { width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: calc(14px + var(--text-step)); background: color-mix(in srgb, var(--food) 16%, transparent); color: var(--food); flex: none; }
+  .first-log-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .first-log-button { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 10px 14px; border: none; border-radius: 16px; background: var(--surface-muted); color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+  .first-log-button span { font-size: 24px; }
+  .mode-choice { display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 16px; border: 2px solid var(--separator); border-radius: 18px; background: var(--surface-muted); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .mode-choice strong { font-size: calc(18px + var(--text-step)); }
+  .mode-choice span { color: var(--text-secondary); font-size: calc(14px + var(--text-step)); }
   .getting-started-step.done .step-check { background: var(--good); color: #fff; }
   .getting-started-step.done .step-text { opacity: 0.55; text-decoration: line-through; }
   .getting-started-step .step-text { display: flex; flex-direction: column; font-size: calc(14px + var(--text-step)); }
@@ -730,7 +736,13 @@
   .workout-actions .chip { flex: none; }
   .workout-actions .exercise-list-ignore { width: 36px; height: 32px; }
   .workout-done { width: 44px; text-align: center; font-size: 18px; line-height: 36px; }
-  .workout-style { margin-top: 2px; }
+  .workout-options-toggle { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 8px 14px; border: none; border-radius: 14px; background: var(--surface-muted); color: inherit; font: inherit; font-weight: 700; font-size: calc(14px + var(--text-step)); text-align: left; cursor: pointer; }
+  .workout-options-change { flex: none; color: var(--weight); }
+  .workout-options { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px 2px 8px; }
+  .workout-options[hidden] { display: none; }
+  .workout-options .exercise-list-footer { margin: 0; justify-content: flex-start; }
+  .free-training.is-done { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 0 0 12px; padding: 12px 14px; border-radius: 16px; background: var(--surface-muted); }
+  .free-training.is-done .chip { background: var(--surface); }
   @media (max-width: 360px) { .workout-row .move-small { width: 56px; } }
   .injury-note { color: var(--warning, #b7791f); }
   .move-animation, .move-fallback { display: block; flex: none; aspect-ratio: 5 / 4; border-radius: 12px; background-color: var(--surface-muted); }
@@ -867,6 +879,14 @@
   .save-bar-text span { font-size: calc(12px + var(--text-step)); opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .save-bar-button { border: none; background: #fff; color: var(--bad); font-weight: 800; font-size: calc(15px + var(--text-step)); padding: 9px 18px; border-radius: 12px; flex: none; transition: transform 0.15s; }
   .save-bar-button:active { transform: scale(0.94); }
+  /* Not urgent yet: a slim line that scrolls away with the page */
+  .save-bar:not([data-urgency="urgent"]) { position: static; box-shadow: none; background: var(--surface-muted); color: var(--text-secondary); }
+  .save-bar:not([data-urgency="urgent"]) .save-bar-dot { background: var(--text-tertiary); animation: none; }
+  .save-bar:not([data-urgency="urgent"]) .save-bar-button { background: var(--surface); color: var(--text); font-size: calc(14px + var(--text-step)); padding: 7px 14px; }
+  .save-bar[data-urgency="calm"] [data-save-bar-detail] { display: none; }
+  .save-bar[data-urgency="calm"] .save-bar-text strong { font-weight: 600; font-size: calc(13px + var(--text-step)); }
+  .save-bar[data-urgency="notice"] { background: color-mix(in srgb, #f0a020 20%, var(--surface)); color: var(--text); }
+  .save-bar[data-urgency="notice"] .save-bar-dot { background: #f0a020; }
   .save-status { display: flex; gap: 12px; align-items: center; padding: 14px; border-radius: 16px; background: color-mix(in srgb, var(--status-color) 12%, var(--surface)); border: 1.5px solid color-mix(in srgb, var(--status-color) 40%, transparent); }
   .save-status .save-status-icon { font-size: 26px; }
   .save-status strong { display: block; font-size: calc(16px + var(--text-step)); }
@@ -1313,7 +1333,7 @@
   <div id="saveBar" class="save-bar" role="status" aria-live="polite">
     <button type="button" class="save-bar-info" data-action="open-data" tabindex="-1">
       <span class="save-bar-dot"></span>
-      <span class="save-bar-text"><strong data-save-bar-title>Saved on this phone</strong><span>Tap to back up to a file</span></span>
+      <span class="save-bar-text"><strong data-save-bar-title>Saved on this phone</strong><span data-save-bar-detail>Tap to back up to a file</span></span>
     </button>
     <button type="button" class="save-bar-button" data-action="save-now" tabindex="-1">Save</button>
   </div>
@@ -1351,8 +1371,22 @@
    ===================================================================== */
 
 // App version: bump this (and the cache name in sw.js) with every update, and add an entry to VERSION_HISTORY.
-const APP_VERSION = '4.10.0';
+const APP_VERSION = '4.11.0';
 const VERSION_HISTORY = [
+  {
+    version: '4.11.0', date: '2026-12-23', title: 'Simpler and calmer',
+    changes: [
+      'A tidier workout card: your exercises come right after the start button. The kind of workout, My list, the ignore list and the rest are behind Change.',
+      'A calmer backup reminder: a slim line at first, a clearer one after 3 days without a backup, and the red bar only after a week.',
+      'An easier start for new people: one question, then log one thing. The profile questions come the next time you open the app, with diet and allergies folded away.'
+    ]
+  },
+  {
+    version: '4.10.1', date: '2026-12-23', title: 'Free to do more',
+    changes: [
+      'When today\'s workout is finished, the app says well done and reminds you that you\'re free to do more of whatever you like, with a button to log it.'
+    ]
+  },
   {
     version: '4.10.0', date: '2026-12-23', title: 'Your own workout',
     changes: [
@@ -5172,11 +5206,12 @@ function renderTodayView() {
   const { ringCard, recommendedEatsCard, mealCards } = buildFoodSectionsHtml();
   views.food.innerHTML = `
     ${buildViewHeader(formatRelativeDayName(selectedDayKey) === 'Today' ? 'Today' : 'Daily log')}
+    ${hasAnyEntries() ? '' : buildGettingStartedHtml()}
     ${buildPageTip('food')}
     ${buildDailyQuoteHtml()}
     ${buildDayStrip('today')}
     <div class="${consumeSlideClass()}">
-      ${buildGettingStartedHtml()}
+      ${hasAnyEntries() ? buildGettingStartedHtml() : ''}
       ${buildWeeklyReviewHtml()}
       ${ringCard}
       ${buildGoalsCardHtml()}
@@ -5196,6 +5231,7 @@ function renderTodayView() {
 /** A short "what this page does" paragraph under each page's title. Hide it with ×; Settings brings them back. */
 function buildPageTip(viewName) {
   if (appData.settings.hiddenPageTips.includes(viewName)) return '';
+  if (viewName === 'food' && !hasAnyEntries() && !appData.settings.gettingStartedDismissed) return '';   // one thing at a time: the first log comes first
   return `
     <div class="page-tip">
       <p>${escapeHtml(isGameModeOn() ? PAGE_TIPS[viewName] : PLAIN_PAGE_TIPS[viewName] || PAGE_TIPS[viewName])}</p>
@@ -5206,10 +5242,16 @@ function buildPageTip(viewName) {
 function buildGettingStartedHtml() {
   const settings = appData.settings;
   if (settings.gettingStartedDismissed) return '';
+  if (!hasAnyEntries()) return `
+    <section class="card getting-started animate-in" data-first-log>
+      <div class="card-title"><span>👋 Log one thing to begin</span><button type="button" class="link-button" data-action="dismiss-getting-started">Hide</button></div>
+      <p class="hint" style="margin:0 0 10px">Anything counts. The rest can wait.</p>
+      <div class="first-log-grid">${[['add-food', '🍽️', 'Food'], ['add-workout', '💪', 'Exercise'], ['add-money', '💸', 'Money'], ['add-weight', '⚖️', 'Weight']].map(([action, icon, label]) => `<button type="button" class="first-log-button" data-action="${action}"><span aria-hidden="true">${icon}</span>${label}</button>`).join('')}</div>
+    </section>`;
   const steps = [
-    { done: Boolean(settings.profile.sex && settings.profile.birthYear && settings.heightCentimeters), label: 'Set your calorie goal', detail: 'the calculator works it out from your body and activity', action: 'open-calculator' },
-    { done: appData.food.length > 0, label: 'Log your first food', detail: 'search 9,000+ foods or type your own', action: 'add-food' },
-    { done: appData.workouts.length > 0 || appData.steps.length > 0, label: 'Log exercise or steps', detail: 'calories burned are worked out for you', action: 'add-workout' }
+    { done: true, label: 'Log your first thing', detail: 'done, nice one!', action: 'add-food' },
+    { done: !getMissingSetupItems().length, label: 'Tell the app about you', detail: 'one minute, so goals fit you', action: 'open-setup' },
+    { done: settings.calorieGoal !== createDefaultSettings().calorieGoal, label: 'Set your calorie goal', detail: 'the calculator works it out from your body and activity', action: 'open-calculator' }
   ];
   if (steps.every(step => step.done)) return '';
   return `
@@ -10871,30 +10913,65 @@ function describeNextWorkout(todayKey) {
   return '';
 }
 
+/** Doing more is up to you: a small note during the workout, and a well done with a way to log more once it's finished. */
+function buildFreeTrainingHtml(plan, doneKeys) {
+  const { doneCount, neededCount } = countWorkoutDone(plan, doneKeys);
+  if (plan.split === 'rest' || !neededCount) return '';
+  if (doneCount < neededCount) return '<p class="hint free-training" style="margin:10px 0 0">💡 After you finish today\'s workout, you\'re free to do more of whatever you like!</p>';
+  return `<div class="free-training is-done" role="status"><strong>🎉 Today's workout is done!</strong><span>You're free to do more of whatever you like, or call it a day. Both are great.</span>
+    <button type="button" class="chip" data-action="add-workout">＋ Log something extra</button></div>`;
+}
+
+let isWorkoutOptionsOpen = false;   // the "Change workout" part of the card; it stays open while you try things
+
+/** Everything that changes today's workout, and how it's put together: out of the way until you ask for it. */
+function buildWorkoutOptionsHtml(plan) {
+  const styles = listWorkoutStyles();
+  const style = WORKOUT_STYLES.find(item => item.key === plan.style) || WORKOUT_STYLES[0];
+  const ignoredCount = appData.settings.ignoredExercises.length;
+  const isRest = plan.split === 'rest';
+  return `
+    <button type="button" class="workout-options-toggle" data-action="toggle-workout-options" aria-label="${isWorkoutOptionsOpen ? 'Close workout options' : 'Change workout'}" aria-expanded="${isWorkoutOptionsOpen}"><span>${isRest ? '⚙️ Workout options' : `${style.icon} ${style.key === 'compound' ? getWord('compound') : style.label}`}</span><span class="workout-options-change">${isWorkoutOptionsOpen ? 'Close' : isRest ? 'Open' : 'Change'}</span></button>
+    <div class="workout-options" data-workout-options ${isWorkoutOptionsOpen ? '' : 'hidden'}>
+      ${isRest ? '' : `${styles.length > 1 ? `<div class="chip-row workout-style" role="group" aria-label="Kind of workout">${styles.map(item => `<button type="button" class="chip ${item.key === plan.style ? 'selected' : ''}" data-action="set-workout-style" data-value="${item.key}" aria-pressed="${item.key === plan.style}">${item.key === 'compound' ? getWord('compound') : item.label}</button>`).join('')}</div>` : ''}
+        <p class="hint" style="margin:0">${escapeHtml(plan.style === 'custom' || getWorkoutAgeRules().allowsWeights ? style.hint : 'Bodyweight moves only under 13.')}</p>
+        ${plan.style === 'freeWeights' || plan.style === 'custom' ? '' : `<button type="button" class="chip ${appData.settings.hasResistanceBand ? 'selected' : ''}" data-action="toggle-resistance-band" aria-pressed="${appData.settings.hasResistanceBand}">${appData.settings.hasResistanceBand ? '✓ ' : ''}I have a resistance band</button>`}`}
+      <div class="exercise-list-footer"><button type="button" class="link-button" data-action="edit-custom-workout">⭐ ${plan.style === 'custom' ? 'Change my list' : 'My list'}</button><button type="button" class="link-button" data-action="open-skill-paths">🪜 ${getWord('skillPaths')}</button><button type="button" class="link-button" data-action="open-ignored-exercises">🚫 Ignore list${ignoredCount ? ` (${formatNumber(ignoredCount)})` : ''}</button>${appData.settings.healthProfile.injuries.length ? '<button type="button" class="link-button" data-action="open-health-profile">🩹 Injuries</button>' : ''}</div>
+      <p class="hint" style="margin:0">Push and Pull days take turns${isJourneyActive() ? ', around 2–3 rest days a week' : ''}, and each day has a leg exercise and usually a core one. Beginners: 8–12 reps ${cite('acsm2009')}; stretches 60 seconds in total ${cite('garber2011')}. Two sets, the order and the easier-first steps are this app's choices.</p>
+    </div>`;
+}
+
+function toggleWorkoutOptions() {
+  isWorkoutOptionsOpen = !isWorkoutOptionsOpen;
+  const hadFocus = document.activeElement && document.activeElement.matches('[data-action="toggle-workout-options"]');
+  refreshWorkoutViews();
+  const toggles = [...document.querySelectorAll('[data-action="toggle-workout-options"]')];
+  if (hadFocus && toggles.length) toggles[toggles.length - 1].focus({ preventScroll: true });
+}
+
 function buildTodayWorkoutBodyHtml() {
   const todayKey = getTodayKey();
   const plan = getWorkoutPlan(todayKey);
   const split = WORKOUT_SPLITS[plan.split];
+  const isRest = plan.split === 'rest';
+  const isCustom = plan.style === 'custom';
   const doneKeys = new Set(appData.workouts.filter(entry => entry.date === todayKey).map(entry => normalizeExerciseKey(entry.exerciseName)));
   const strength = plan.exercises.filter(exercise => exercise.split !== 'stretch');
   const stretches = plan.exercises.filter(exercise => exercise.split === 'stretch');
-  const styles = listWorkoutStyles();
-  const style = WORKOUT_STYLES.find(item => item.key === plan.style) || WORKOUT_STYLES[0];
-  const ignoredCount = appData.settings.ignoredExercises.length;
   const nextWorkout = describeNextWorkout(todayKey);
+  const { doneCount, neededCount } = countWorkoutDone(plan, doneKeys);
+  const isFinished = doneCount === neededCount;
   return `
-    <p class="workout-split" style="margin:0 0 8px"><strong>${plan.style === 'custom' ? style.icon : split.icon} ${describeWorkoutDay(plan)}</strong> · ${escapeHtml(plan.style === 'custom' ? `${split.label.toLowerCase()} day on the schedule` : split.describe)}${nextWorkout ? `<br><span class="muted">${escapeHtml(nextWorkout)}</span>` : ''}</p>
+    <p class="workout-split" style="margin:0 0 8px"><strong>${isCustom ? '⭐' : split.icon} ${describeWorkoutDay(plan)}</strong>${isRest ? ` · ${escapeHtml(split.describe)}` : ''}${nextWorkout ? `<span class="muted"> · ${escapeHtml(nextWorkout)}</span>` : ''}</p>
+    ${isFinished ? buildFreeTrainingHtml(plan, doneKeys) : ''}
     ${buildGuidedStartHtml(plan, doneKeys)}
-    ${plan.split === 'rest' ? '' : `${styles.length > 1 ? `<div class="chip-row workout-style" role="group" aria-label="Kind of workout">${styles.map(item => `<button type="button" class="chip ${item.key === plan.style ? 'selected' : ''}" data-action="set-workout-style" data-value="${item.key}" aria-pressed="${item.key === plan.style}">${item.key === 'compound' ? getWord('compound') : item.label}</button>`).join('')}</div>` : ''}
-      <p class="hint" style="margin:4px 0 8px">${escapeHtml(plan.style === 'custom' || getWorkoutAgeRules().allowsWeights ? style.hint : 'Bodyweight moves only under 13.')}</p>
-      ${plan.style === 'custom' ? '<button type="button" class="chip" style="margin-bottom:8px" data-action="edit-custom-workout">✏️ Change my list</button>' : ''}
-      ${plan.style === 'freeWeights' || plan.style === 'custom' ? '' : `<button type="button" class="chip ${appData.settings.hasResistanceBand ? 'selected' : ''}" style="margin-bottom:8px" data-action="toggle-resistance-band" aria-pressed="${appData.settings.hasResistanceBand}">${appData.settings.hasResistanceBand ? '✓ ' : ''}I have a resistance band</button>`}`}
-    ${strength.length ? `<div class="entry-list">${strength.map((exercise, rowIndex) => buildWorkoutRowHtml(exercise, doneKeys, rowIndex, { isCustom: plan.style === 'custom' })).join('')}</div>`
-      : plan.split === 'rest' ? '' : '<p class="hint">Every exercise for today is on your ignore list or loads an injury you set to Avoid.</p>'}
-    ${stretches.length ? `<div class="field-label" style="margin-top:10px">${plan.split === 'rest' ? 'Easy stretches' : stretches.length > 1 ? '+ stretches' : '+ 1 stretch'}</div><div class="entry-list">${stretches.map((exercise, rowIndex) => buildWorkoutRowHtml(exercise, doneKeys, strength.length + rowIndex, { isCustom: plan.style === 'custom' })).join('')}</div>` : ''}
+    ${buildWorkoutOptionsHtml(plan)}
+    ${strength.length ? `<div class="entry-list">${strength.map((exercise, rowIndex) => buildWorkoutRowHtml(exercise, doneKeys, rowIndex, { isCustom })).join('')}</div>`
+      : isRest ? '' : '<p class="hint">Every exercise for today is on your ignore list or loads an injury you set to Avoid.</p><button type="button" class="chip" data-action="open-ignored-exercises">🚫 Open the ignore list</button>'}
+    ${stretches.length ? `<div class="field-label" style="margin-top:10px">${isRest ? 'Easy stretches' : stretches.length > 1 ? '+ stretches' : '+ 1 stretch'}</div><div class="entry-list">${stretches.map((exercise, rowIndex) => buildWorkoutRowHtml(exercise, doneKeys, strength.length + rowIndex, { isCustom })).join('')}</div>` : ''}
+    ${isFinished ? '' : buildFreeTrainingHtml(plan, doneKeys)}
     ${buildInjuryExerciseNotesHtml()}
-    <p class="hint" style="margin-top:8px">Push and Pull days take turns${isJourneyActive() ? ', around 2–3 rest days a week' : ''}, and each day has a leg exercise and usually a core one. Tap one to see how it's done. Beginners: 8–12 reps ${cite('acsm2009')}; stretches 60 seconds in total ${cite('garber2011')}. Two sets, the order and the easier-first steps are this app's choices. Stop if anything hurts.</p>
-    <div class="exercise-list-footer"><button type="button" class="link-button" data-action="edit-custom-workout">⭐ My list</button><button type="button" class="link-button" data-action="open-skill-paths">🪜 ${getWord('skillPaths')}</button><button type="button" class="link-button" data-action="open-ignored-exercises">🚫 Ignore list${ignoredCount ? ` (${formatNumber(ignoredCount)})` : ''}</button>${appData.settings.healthProfile.injuries.length ? '<button type="button" class="link-button" data-action="open-health-profile">🩹 Injuries</button>' : ''}</div>`;
+    <p class="hint" style="margin-top:8px">Tap an exercise to see how it's done. Stop if anything hurts.</p>`;
 }
 
 function buildExerciseListHtml() {
@@ -12774,12 +12851,34 @@ function describeBackupStatus() {
   return `${pluralize(totalEntries, 'entry', 'entries')} on this device. ${savedText}`;
 }
 
+const BACKUP_NOTICE_DAYS = 3;
+const BACKUP_URGENT_DAYS = 7;   // some browsers clear a site's data after about a week without a visit
+
+/** How loud the backup reminder is: calm at first, a clear notice after a few days without a backup, urgent after a week. */
+function getBackupUrgency() {
+  const { lastSavedAt } = appData.settings;
+  let sinceKey = lastSavedAt ? formatDateKey(new Date(lastSavedAt)) : null;
+  if (!sinceKey) {
+    // Never backed up: count from the first thing you logged (when it was typed in, not the day it was for).
+    for (const collectionName of COLLECTION_NAMES) for (const entry of appData[collectionName]) {
+      const typedOn = /^\d{4}-\d{2}-\d{2}T/.test(entry.createdAt || '') ? entry.createdAt.slice(0, 10) : null;
+      if (typedOn && (!sinceKey || typedOn < sinceKey)) sinceKey = typedOn;
+    }
+  }
+  const todayKey = getTodayKey();
+  if (!sinceKey || sinceKey > addDays(todayKey, -BACKUP_NOTICE_DAYS)) return 'calm';
+  return sinceKey > addDays(todayKey, -BACKUP_URGENT_DAYS) ? 'notice' : 'urgent';
+}
+
 function updateSaveBar() {
   const saveBar = document.getElementById('saveBar');
   if (!saveBar) return;
   const isUnsaved = isDataUnsaved();
   saveBar.classList.toggle('visible', isUnsaved);
-  document.body.classList.toggle('has-save-bar', isUnsaved);
+  const urgency = getBackupUrgency();
+  saveBar.dataset.urgency = urgency;
+  saveBar.querySelector('[data-save-bar-detail]').textContent = urgency === 'urgent' ? 'If this phone is lost, your log is too' : 'Tap to back up to a file';
+  document.body.classList.toggle('has-save-bar', isUnsaved && urgency === 'urgent');
   for (const button of saveBar.querySelectorAll('button')) button.tabIndex = isUnsaved ? 0 : -1;
   if (isUnsaved) {
     const changeCount = appData.settings.unsavedChangeCount;
@@ -15333,8 +15432,8 @@ function getMissingSetupItems() {
 }
 
 /**
- * First-run setup (and a reminder when details are missing): what to call you, age, weight, goals, diet and allergies,
- * and whether to just track or play. Asked at most once a day while something is missing, never once it is complete;
+ * Your profile: what to call you, age, weight, goals, diet and allergies, and whether to just track or play. Asked from the
+ * first open after something was logged, at most once a day while something is missing, never once it is complete;
  * everything can be changed later in Settings > My details.
  */
 function openSetupSheet() {
@@ -15363,12 +15462,13 @@ function openSetupSheet() {
         <p class="hint" data-setup-age-note style="margin:0" hidden></p>
         <div class="field"><span class="field-label">Main goal</span>${buildSegmented('setupGoal', goalOptions, currentGoal)}</div>
         <label class="field"><span class="field-label">Goal weight (optional)</span><div class="input-with-suffix"><input class="input" name="goalWeight" type="number" inputmode="decimal" min="0" step="0.1" placeholder="optional" value="${settings.goalWeight ?? ''}"><span class="suffix">${unit}</span></div></label>
-        <div class="settings-group">
-          <h3>🥗 Diet and allergies</h3>
+        <details class="calculator-details" data-setup-diet-section ${healthProfile.dietRestrictions.length || healthProfile.allergies.length ? 'open' : ''}>
+          <summary>🥗 Diet and allergies (optional)</summary>
+          <div class="settings-group">
           ${buildDietCheckboxesHtml('diet', 'data-setup-diet', healthProfile, { showHints: false })}
           ${HEALTH_ALLERGEN_OPTIONS.map(allergen => `<label class="checkbox-row"><input type="checkbox" data-setup-allergy="${allergen.value}" ${healthProfile.allergies.includes(allergen.value) ? 'checked' : ''}> Allergy: ${escapeHtml(allergen.label)}</label>`).join('')}
           <p class="hint">More (no pork, no beef, gluten-free…), injuries and ingredients to avoid are in Settings > Health profile. Information only, not medical advice.</p>
-        </div>
+        </div></details>
         <div class="field"><span class="field-label">How do you want to use the app?</span>
           ${buildSegmented('setupMode', [{ value: 'play', label: '🎮 Play' }, { value: 'track', label: 'Just track' }], settings.game.modeChosen && !settings.game.enabled ? 'track' : 'play')}
           <p class="hint">Play turns your days into a game: a character, missions and a dungeon. Just track is a plain tracker with everyday words and larger text. Both use the same logs, so you can switch any time in Settings.</p></div>
@@ -15434,9 +15534,40 @@ function openSetupSheet() {
 }
 
 /** Opens the setup on launch while details are missing or no mode was chosen yet (at most once a day; '1' means never, used by tests). */
+/** The very first open: one question, then straight to the app. The profile questions come later. */
+function openWelcomeSheet() {
+  writeDevicePreference(WELCOME_SEEN_KEY, getTodayKey());
+  openSheet(`
+    <div class="sheet-form" data-welcome>
+      ${buildSheetHeader('👋 Welcome!')}
+      <div class="sheet-body">
+        <p style="margin:0">Track your food, exercise, money and weight. How would you like to use it?</p>
+        <button type="button" class="mode-choice" data-choose-mode="play"><strong>🎮 Play</strong><span>Your days become a game: a character, missions and a dungeon.</span></button>
+        <button type="button" class="mode-choice" data-choose-mode="track"><strong>📋 Just track</strong><span>A plain tracker with everyday words and larger text.</span></button>
+        <p class="hint" style="margin:0">You can switch any time in Settings. Everything stays on this device.</p>
+      </div>
+    </div>`, sheetElement => {
+    sheet.style.setProperty('--sheet-accent', 'var(--game)');
+    for (const button of sheetElement.querySelectorAll('[data-choose-mode]')) button.addEventListener('click', () => {
+      const { game } = appData.settings;
+      game.modeChosen = true;
+      game.movedTipSeen = true;   // nothing has moved for someone new
+      saveData();
+      closeSheet();
+      setGameMode(button.dataset.chooseMode === 'play');
+      setView('food');
+      showToast('Log one thing to begin!');
+    });
+  });
+}
+
 function maybeOpenSetupSheet() {
   const lastAskedValue = readDevicePreference(WELCOME_SEEN_KEY);
   if (lastAskedValue === '1' || lastAskedValue === getTodayKey() || sheetIsOpen) return;
+  if (!hasAnyEntries()) {
+    if (!appData.settings.game.modeChosen) openWelcomeSheet();
+    return;   // the profile questions wait until something is logged
+  }
   if (appData.settings.game.modeChosen && !getMissingSetupItems().length) return;
   openSetupSheet();
 }
@@ -19748,6 +19879,7 @@ const clickActions = {
   'close-sheet': () => closeSheet(),
   'set-workout-style': styleKey => setWorkoutStyle(styleKey),
   'edit-custom-workout': () => openCustomWorkoutSheet(),
+  'toggle-workout-options': () => toggleWorkoutOptions(),
   'open-exercise-how-to': exerciseKey => openExerciseHowToSheet(exerciseKey),
   'log-workout-exercise': exerciseKey => logWorkoutExercise(exerciseKey),
   'open-today-workout': () => openTodayWorkoutSheet(),
@@ -19791,6 +19923,7 @@ const clickActions = {
     renderActiveView();
   },
   'edit-money': value => openMoneySheet(value),
+  'add-money': () => openMoneySheet(),
   'add-weight': () => openWeightSheet(),
   'open-class': () => openClassSheet(),
   'open-friend-card': () => openFriendCardSheet(),

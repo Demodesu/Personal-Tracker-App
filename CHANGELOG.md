@@ -2,6 +2,14 @@
 
 All notable changes to Daily Tracker. The version is also shown at the bottom of the app (tap it for "What's new").
 
+## 4.11.0 · 2026-12-23 · Simpler and calmer
+- A tidier workout card: your exercises come right after the start button. The kind of workout, My list, the ignore list and the rest are behind Change.
+- A calmer backup reminder: a slim line at first, a clearer one after 3 days without a backup, and the red bar only after a week.
+- An easier start for new people: one question, then log one thing. The profile questions come the next time you open the app, with diet and allergies folded away.
+
+## 4.10.1 · 2026-12-23 · Free to do more
+- When today's workout is finished, the app says well done and reminds you that you're free to do more of whatever you like, with a button to log it.
+
 ## 4.10.0 · 2026-12-23 · Your own workout
 - Make your own workout: choose My list next to Bodyweight, Free weights and Compound, and pick your exercises and stretches. Add ones the app doesn't have, like gym machines, too.
 - Any 4 exercises and a stretch from your list count as today's workout, for the daily mission and its gold too.
