@@ -2,6 +2,11 @@
 
 All notable changes to Daily Tracker. The version is also shown at the bottom of the app (tap it for "What's new").
 
+## 4.10.0 · 2026-12-23 · Your own workout
+- Make your own workout: choose My list next to Bodyweight, Free weights and Compound, and pick your exercises and stretches. Add ones the app doesn't have, like gym machines, too.
+- Any 4 exercises and a stretch from your list count as today's workout, for the daily mission and its gold too.
+- Use one list every training day, or a different one for Push and Pull days. Guided workouts, the weekly review and rest days work the same.
+
 ## 4.9.0 · 2026-12-23 · Any currency, and category budgets
 - Pay in any currency: choose it when you add a transaction and it's converted to yours. The list shows both amounts.
 - Built-in exchange rates for over 140 currencies work offline. They're fixed, from 23 December 2026, and can be updated with new app versions. Type your own rate for one entry, or keep it for the next ones.

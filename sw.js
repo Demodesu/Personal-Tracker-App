@@ -1,6 +1,6 @@
 // Offline cache for the tracker. Your logged data is NOT stored here; it lives in the browser's own storage.
 // Keep CACHE_NAME in step with APP_VERSION in index.html so phones pick up the new copy.
-const CACHE_NAME = 'tracker-app-4.9.0';
+const CACHE_NAME = 'tracker-app-4.10.0';
 const APP_FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 // Pictures have their own cache: they are only downloaded again when ART_CACHE_NAME changes, and a missing one never stops an update.

@@ -568,6 +568,8 @@
   .amount-input-wrap:focus-within { border-color: var(--sheet-accent, var(--view-accent)); }
   .amount-input-wrap .currency { font-size: 28px; font-weight: 800; color: var(--text-tertiary); }
   .amount-input-wrap .currency.is-code { font-size: 18px; }
+  .custom-list { margin: 0; padding: 12px 14px; box-shadow: none; background: var(--surface-muted); }
+  .custom-list .secondary-button { margin-top: 10px; }
   .conversion, .own-rates { display: flex; flex-direction: column; gap: 10px; }
   .conversion { padding: 12px 14px; border-radius: 16px; background: var(--surface-muted); }
   .conversion[hidden] { display: none; }
@@ -729,8 +731,7 @@
   .workout-actions .exercise-list-ignore { width: 36px; height: 32px; }
   .workout-done { width: 44px; text-align: center; font-size: 18px; line-height: 36px; }
   .workout-style { margin-top: 2px; }
-  .workout-style button { font-size: calc(13px + var(--text-step)); padding-left: 4px; padding-right: 4px; }
-  @media (max-width: 360px) { .workout-row .move-small { width: 56px; } .workout-style button { font-size: calc(12px + var(--text-step)); } }
+  @media (max-width: 360px) { .workout-row .move-small { width: 56px; } }
   .injury-note { color: var(--warning, #b7791f); }
   .move-animation, .move-fallback { display: block; flex: none; aspect-ratio: 5 / 4; border-radius: 12px; background-color: var(--surface-muted); }
   .move-animation { background-image: var(--move-art); background-size: var(--move-size); background-repeat: no-repeat; background-position-x: 0%; background-position-y: 0%; animation: exercise-move 2.4s steps(16, jump-none) infinite alternate; }
@@ -1350,8 +1351,16 @@
    ===================================================================== */
 
 // App version: bump this (and the cache name in sw.js) with every update, and add an entry to VERSION_HISTORY.
-const APP_VERSION = '4.9.0';
+const APP_VERSION = '4.10.0';
 const VERSION_HISTORY = [
+  {
+    version: '4.10.0', date: '2026-12-23', title: 'Your own workout',
+    changes: [
+      'Make your own workout: choose My list next to Bodyweight, Free weights and Compound, and pick your exercises and stretches. Add ones the app doesn\'t have, like gym machines, too.',
+      'Any 4 exercises and a stretch from your list count as today\'s workout, for the daily mission and its gold too.',
+      'Use one list every training day, or a different one for Push and Pull days. Guided workouts, the weekly review and rest days work the same.'
+    ]
+  },
   {
     version: '4.9.0', date: '2026-12-23', title: 'Any currency, and category budgets',
     changes: [
@@ -1861,12 +1870,14 @@ const EXERCISE_LOAD_KEYWORDS = [
 const WORKOUT_SCHEDULE_START = '2026-01-05';   // a Monday; training days count from here so Push and Pull take turns
 const WORKOUT_STRENGTH_PER_DAY = 4;
 const WORKOUT_REST_DAY_STRETCHES = 2;
+const CUSTOM_WORKOUT_LIMITS = { exercises: 10, stretches: 3 };   // My list: at least WORKOUT_STRENGTH_PER_DAY exercises and a stretch, at most these
 const WORKOUT_MASTERED_DAYS = 4;               // log a ladder step on 4 days and the next, harder one comes up
 const WORKOUT_PLAN_DAYS_KEPT = 400;
 const WORKOUT_STYLES = [
   { key: 'bodyweight', label: 'Bodyweight', icon: '🤸', hint: 'No equipment: a wall, a sturdy chair and a bit of floor.' },
   { key: 'freeWeights', label: 'Free weights', icon: '🏋️', hint: 'Dumbbells, or a barbell when you are ready.' },
-  { key: 'compound', label: 'Compound', icon: '🧩', hint: 'Big moves that use several joints at once, with or without weights.' }
+  { key: 'compound', label: 'Compound', icon: '🧩', hint: 'Big moves that use several joints at once, with or without weights.' },
+  { key: 'custom', label: 'My list', icon: '⭐', hint: 'Your own exercises. Any 4 of them and a stretch complete today\'s workout.' }
 ];
 const WORKOUT_STYLE_KEYS = WORKOUT_STYLES.map(style => style.key);
 const WORKOUT_SPLITS = {
@@ -2076,6 +2087,12 @@ const EXERCISE_FORM_NOTES = {
   declinePushUp: { muscles: 'upper chest, front of the shoulders, back of the upper arms, stomach', mistake: 'Letting your hips sag' }
 };
 const EXERCISE_LIBRARY_BY_KEY = new Map(EXERCISE_LIBRARY.map(exercise => [exercise.key, exercise]));
+/** In My list, an exercise that isn't in the library has its name in its key: "own-exercise:Lat pulldown" or "own-stretch:Splits". */
+const OWN_EXERCISE_PATTERN = /^own-(exercise|stretch):(\S.{0,79})$/;
+
+function isWorkoutExerciseKey(exerciseKey) {
+  return typeof exerciseKey === 'string' && (EXERCISE_LIBRARY_BY_KEY.has(exerciseKey) || OWN_EXERCISE_PATTERN.test(exerciseKey));
+}
 // The library's exercises carry their own load areas; names already tagged above keep theirs.
 for (const exercise of EXERCISE_LIBRARY) if (!EXERCISE_LOAD_AREAS[exercise.name]) EXERCISE_LOAD_AREAS[exercise.name] = exercise.loadAreas;
 /**
@@ -3058,6 +3075,7 @@ function createDefaultSettings() {
     soundEnabled: false,          // timer beeps and battle sounds
     hasResistanceBand: false,     // adds the band exercises to today's workout
     workoutStyle: 'bodyweight',   // today's workout: bodyweight, free weights or compound (kept as the next day's default)
+    customWorkouts: { isSameEveryDay: true, push: [], pull: [] },   // My list: exercise keys; push is used every day unless the days differ
     workoutPlans: {},             // dateKey → the workout list kept that day, so its daily mission is judged on it later
     healthProfile: createDefaultHealthProfile(),
     game: createDefaultGameSettings(),
@@ -3484,11 +3502,17 @@ function sanitizeGameSettings(game) {
 
 /** Exercise names left out of the exercise list: trimmed, one per exercise (case doesn't matter), at most 200. */
 /** Kept workout lists: valid dates, a known split and style, library exercises only (the last WORKOUT_PLAN_DAYS_KEPT days). */
+function sanitizeCustomWorkouts(customWorkouts) {
+  const lists = customWorkouts && typeof customWorkouts === 'object' ? customWorkouts : {};
+  const cleanList = list => [...new Set((Array.isArray(list) ? list : []).filter(isWorkoutExerciseKey))].slice(0, CUSTOM_WORKOUT_LIMITS.exercises + CUSTOM_WORKOUT_LIMITS.stretches);
+  return { isSameEveryDay: lists.isSameEveryDay !== false, push: cleanList(lists.push), pull: cleanList(lists.pull) };
+}
+
 function sanitizeWorkoutPlans(workoutPlans) {
   if (!workoutPlans || typeof workoutPlans !== 'object' || Array.isArray(workoutPlans)) return {};
   const entries = Object.entries(workoutPlans)
     .filter(([dateKey, plan]) => isValidDateKey(dateKey) && plan && typeof plan === 'object' && ['push', 'pull', 'rest'].includes(plan.split) && WORKOUT_STYLE_KEYS.includes(plan.style) && Array.isArray(plan.exerciseKeys))
-    .map(([dateKey, plan]) => [dateKey, { split: plan.split, style: plan.style, exerciseKeys: [...new Set(plan.exerciseKeys.filter(exerciseKey => EXERCISE_LIBRARY_BY_KEY.has(exerciseKey)))].slice(0, WORKOUT_STRENGTH_PER_DAY + WORKOUT_REST_DAY_STRETCHES) }])
+    .map(([dateKey, plan]) => [dateKey, { split: plan.split, style: plan.style, exerciseKeys: [...new Set(plan.exerciseKeys.filter(isWorkoutExerciseKey))].slice(0, CUSTOM_WORKOUT_LIMITS.exercises + CUSTOM_WORKOUT_LIMITS.stretches) }])
     .sort(([first], [second]) => (first < second ? -1 : 1))
     .slice(-WORKOUT_PLAN_DAYS_KEPT);
   return Object.fromEntries(entries);
@@ -3557,6 +3581,7 @@ function sanitizeSettings(settings) {
     soundEnabled: settings.soundEnabled === true,
     hasResistanceBand: settings.hasResistanceBand === true,
     workoutStyle: WORKOUT_STYLE_KEYS.includes(settings.workoutStyle) ? settings.workoutStyle : 'bodyweight',
+    customWorkouts: sanitizeCustomWorkouts(settings.customWorkouts),
     workoutPlans: sanitizeWorkoutPlans(settings.workoutPlans),
     healthProfile: sanitizeHealthProfile(settings.healthProfile),
     game: sanitizeGameSettings(settings.game),
@@ -10158,7 +10183,8 @@ function computeWeeklyReview(mondayKey) {
   const workoutsFinished = trainingDays.filter(dateKey => {
     const plan = getWorkoutPlan(dateKey);
     const logged = new Set(appData.workouts.filter(entry => entry.date === dateKey).map(entry => normalizeExerciseKey(entry.exerciseName)));
-    return plan.exercises.length > 0 && plan.exercises.every(exercise => logged.has(normalizeExerciseKey(exercise.name)));
+    const { doneCount, neededCount } = countWorkoutDone(plan, logged);
+    return neededCount > 0 && doneCount === neededCount;
   }).length;
   const weekWorkouts = appData.workouts.filter(entry => inWeek(entry));
   const spent = appData.money.filter(entry => inWeek(entry) && entry.moneyType === 'expense').reduce((total, entry) => total + entry.amount, 0);
@@ -10464,7 +10490,7 @@ function getWorkoutAgeRules() {
 }
 
 function listWorkoutStyles() {
-  return getWorkoutAgeRules().allowsWeights ? WORKOUT_STYLES : WORKOUT_STYLES.filter(style => style.key === 'bodyweight');
+  return getWorkoutAgeRules().allowsWeights ? WORKOUT_STYLES : WORKOUT_STYLES.filter(style => style.key === 'bodyweight' || style.key === 'custom');
 }
 
 function fitsWorkoutStyle(exercise, styleKey) {
@@ -10473,16 +10499,65 @@ function fitsWorkoutStyle(exercise, styleKey) {
   return !needsWeights(exercise);
 }
 
-/** Dumbbells or a barbell (a band counts as bodyweight: nothing to type in). */
+/** Dumbbells or a barbell (a band counts as bodyweight: nothing to type in), or your own exercise, which may use weights. */
 function needsWeights(exercise) {
-  return exercise.equipment === 'dumbbells' || exercise.equipment === 'barbell';
+  return ['dumbbells', 'barbell', 'own'].includes(exercise.equipment);
+}
+
+/** An exercise by its key: from the library, or your own from My list (it has no animation or how-to). Null when there's none. */
+function findWorkoutExercise(exerciseKey) {
+  if (EXERCISE_LIBRARY_BY_KEY.has(exerciseKey)) return EXERCISE_LIBRARY_BY_KEY.get(exerciseKey);
+  const match = typeof exerciseKey === 'string' ? exerciseKey.match(OWN_EXERCISE_PATTERN) : null;
+  if (!match) return null;
+  const isStretch = match[1] === 'stretch';
+  const muscleGroup = guessMuscleGroup(match[2]);
+  return {
+    key: exerciseKey, name: match[2], isOwn: true, isCardio: !isStretch && muscleGroup === 'Cardio', split: isStretch ? 'stretch' : 'own', region: 'upper', family: 'own', isCompound: false, muscleGroup, loadAreas: [],
+    equipment: isStretch || !getWorkoutAgeRules().allowsWeights ? 'none' : 'own', dose: isStretch ? 'stretch' : 'reps', steps: ['', isStretch ? 'Go to a gentle pull, and hold.' : 'Do it the way you know.']
+  };
+}
+
+/** Weights and barbells wait for these ages, on every list. */
+function isAllowedAtAge(exercise, rules) {
+  return !((exercise.equipment === 'dumbbells' && !rules.allowsWeights) || (exercise.equipment === 'barbell' && !rules.allowsBarbell));
+}
+
+/** How far a list is: its exercises and stretches, and whether it's enough for a day's workout. */
+function countWorkoutList(exercises) {
+  const stretchCount = exercises.filter(exercise => exercise.split === 'stretch').length;
+  const strengthCount = exercises.length - stretchCount;
+  return { strengthCount, stretchCount, isComplete: strengthCount >= WORKOUT_STRENGTH_PER_DAY && stretchCount >= 1 };
+}
+
+/** My list for a push or pull day, or null when it isn't long enough yet. */
+function getCustomWorkout(split) {
+  const { customWorkouts } = appData.settings;
+  const rules = getWorkoutAgeRules();
+  const exercises = customWorkouts[customWorkouts.isSameEveryDay || split !== 'pull' ? 'push' : 'pull'].map(findWorkoutExercise).filter(exercise => exercise && isAllowedAtAge(exercise, rules));
+  return countWorkoutList(exercises).isComplete ? exercises : null;
+}
+
+/**
+ * How much of a workout is done: the recommended one needs every exercise and the stretch; from My list, which can be longer,
+ * any WORKOUT_STRENGTH_PER_DAY exercises and one stretch are enough, so both take the same effort.
+ */
+function countWorkoutDone(plan, loggedKeys) {
+  const done = plan.exercises.filter(exercise => loggedKeys.has(normalizeExerciseKey(exercise.name)));
+  if (plan.style !== 'custom') return { doneCount: done.length, neededCount: plan.exercises.length };
+  const { strengthCount, stretchCount } = countWorkoutList(done);
+  return { doneCount: Math.min(WORKOUT_STRENGTH_PER_DAY, strengthCount) + Math.min(1, stretchCount), neededCount: WORKOUT_STRENGTH_PER_DAY + 1 };
+}
+
+/** "⭐ My list", or "⬆️ Push day". */
+function describeWorkoutDay(plan) {
+  return plan.style === 'custom' ? 'My list' : `${WORKOUT_SPLITS[plan.split].label} day`;
 }
 
 /** Why an exercise is never put on your list (age, equipment, an injury, or you ignored it); empty when it can be. */
 function describeUnavailableExercise(exercise, rules, ignoredKeys) {
   if (rules.isGentle && !exercise.isGentle) return 'not suggested from 65';
   if (exercise.equipment === 'band' && !appData.settings.hasResistanceBand) return 'needs a band';
-  if ((exercise.equipment === 'dumbbells' && !rules.allowsWeights) || (exercise.equipment === 'barbell' && !rules.allowsBarbell)) return 'when you\'re older';
+  if (!isAllowedAtAge(exercise, rules)) return 'when you\'re older';
   if (ignoredKeys.has(normalizeExerciseKey(exercise.name))) return 'on your ignore list';
   if (findInjuryConflicts(exercise.name).avoidAreas.length) return 'not with your injury';
   return '';
@@ -10543,6 +10618,11 @@ function openSkillPathsSheet() {
  */
 function buildWorkoutPlan(dateKey, styleKey) {
   const split = getWorkoutSplit(dateKey);
+  if (styleKey === 'custom') {
+    const customWorkout = split === 'rest' ? null : getCustomWorkout(split);
+    if (customWorkout) return { dateKey, split, style: styleKey, exercises: [...customWorkout.filter(exercise => exercise.split !== 'stretch'), ...customWorkout.filter(exercise => exercise.split === 'stretch')] };
+    styleKey = 'bodyweight';   // a rest day, or the list became too short: the recommended workout
+  }
   const rules = getWorkoutAgeRules();
   const ignoredKeys = new Set(appData.settings.ignoredExercises.map(normalizeExerciseKey));
   const daysByExercise = getWorkoutDaysByExercise();
@@ -10598,7 +10678,7 @@ function getWorkoutPlan(dateKey) {
   const stored = appData.settings.workoutPlans[dateKey];
   let plan;
   if (dateKey === getTodayKey() || !stored) plan = buildWorkoutPlan(dateKey, dateKey === getTodayKey() ? appData.settings.workoutStyle : 'bodyweight');
-  else plan = { dateKey, split: stored.split, style: stored.style, exercises: stored.exerciseKeys.map(exerciseKey => EXERCISE_LIBRARY_BY_KEY.get(exerciseKey)).filter(Boolean) };
+  else plan = { dateKey, split: stored.split, style: stored.style, exercises: stored.exerciseKeys.map(findWorkoutExercise).filter(Boolean) };
   cache.planByDate.set(dateKey, plan);
   return plan;
 }
@@ -10618,18 +10698,14 @@ function snapshotTodayWorkoutPlan() {
 function buildWorkoutMission(dateKey) {
   const plan = getWorkoutPlan(dateKey);
   if (plan.split === 'rest' || !plan.exercises.some(exercise => exercise.split !== 'stretch')) return null;
-  const exerciseKeys = plan.exercises.map(exercise => normalizeExerciseKey(exercise.name));
-  const countDone = facts => {
-    const logged = new Set(facts.workouts.map(entry => normalizeExerciseKey(entry.exerciseName)));
-    return exerciseKeys.filter(exerciseKey => logged.has(exerciseKey)).length;
-  };
-  const strengthCount = plan.exercises.filter(exercise => exercise.split !== 'stretch').length;
-  const stretchCount = plan.exercises.length - strengthCount;
+  const countDone = facts => countWorkoutDone(plan, new Set(facts.workouts.map(entry => normalizeExerciseKey(entry.exerciseName))));
+  const isCustom = plan.style === 'custom';
+  const { strengthCount, stretchCount } = countWorkoutList(plan.exercises);
   return {
     key: 'workout', isWorkout: true, art: 'dumbbell',
-    title: `Today's workout${isGameModeOn() ? `: ${WORKOUT_SPLITS[plan.split].label} day` : ''} (${pluralize(strengthCount, 'exercise')}${stretchCount ? ' + a stretch' : ''})`,
-    test: facts => countDone(facts) === exerciseKeys.length,
-    describe: facts => `${countDone(facts)} of ${exerciseKeys.length}`
+    title: `Today's workout${isCustom || isGameModeOn() ? `: ${describeWorkoutDay(plan)}` : ''} (${isCustom && plan.exercises.length > WORKOUT_STRENGTH_PER_DAY + 1 ? 'any ' : ''}${pluralize(isCustom ? WORKOUT_STRENGTH_PER_DAY : strengthCount, 'exercise')}${stretchCount ? ' + a stretch' : ''})`,
+    test: facts => { const { doneCount, neededCount } = countDone(facts); return doneCount === neededCount; },
+    describe: facts => { const { doneCount, neededCount } = countDone(facts); return `${doneCount} of ${neededCount}`; }
   };
 }
 
@@ -10752,6 +10828,7 @@ async function loadMoveArt(exerciseKey, look) {
 }
 
 function buildExerciseMove(exercise, { size = 'small', showsMuscles = false, isMistake = false } = {}) {
+  if (exercise.isOwn) return `<span class="move-fallback move-${size}" aria-hidden="true">${findMuscleGroupIcon(exercise.muscleGroup)}</span>`;
   const look = getMoveLook();
   const art = moveArtByKey.get(`${exercise.key}|${look}`);
   if (!art) loadMoveArt(exercise.key, look);
@@ -10764,22 +10841,23 @@ function buildExerciseMove(exercise, { size = 'small', showsMuscles = false, isM
 
 /** "Upper body · compound · dumbbells" */
 function describeWorkoutExercise(exercise) {
+  if (exercise.isOwn) return exercise.split === 'stretch' ? 'your own stretch' : 'your own exercise';
   if (exercise.split === 'stretch') return 'stretch';
   return [exercise.region === 'lower' ? 'legs' : exercise.region === 'core' ? 'core' : 'upper body', isGameModeOn() ? (exercise.isCompound ? 'compound' : 'single-joint') : exercise.isCompound ? 'works several muscles' : '', exercise.equipment === 'none' ? '' : exercise.equipment].filter(Boolean).join(' · ');
 }
 
-function buildWorkoutRowHtml(exercise, doneKeys, rowIndex) {
+function buildWorkoutRowHtml(exercise, doneKeys, rowIndex, { isCustom = false } = {}) {
   const isDone = doneKeys.has(normalizeExerciseKey(exercise.name));
   const injuryNote = describeInjuryConflict(exercise.name);
   return `
-    <div class="exercise-list-row workout-row animate-in ${isDone ? 'done' : ''}" style="--order: ${rowIndex}" data-workout-exercise="${exercise.key}">
-      <button type="button" class="entry-row exercise-list-main" data-action="open-exercise-how-to" data-value="${exercise.key}">
+    <div class="exercise-list-row workout-row animate-in ${isDone ? 'done' : ''}" style="--order: ${rowIndex}" data-workout-exercise="${escapeHtml(exercise.key)}">
+      <button type="button" class="entry-row exercise-list-main" data-action="${exercise.isOwn ? 'log-workout-exercise' : 'open-exercise-how-to'}" data-value="${escapeHtml(exercise.key)}">
         ${buildExerciseMove(exercise)}
-        <span class="entry-text"><span class="entry-name">${escapeHtml(exercise.name)}</span><span class="entry-detail">${escapeHtml(isDone ? `Done today · ${WORKOUT_DOSES[exercise.dose].text}` : `${WORKOUT_DOSES[exercise.dose].text} · ${describeWorkoutExercise(exercise)}`)}</span>${injuryNote ? `<span class="entry-detail injury-note">${escapeHtml(injuryNote)}</span>` : ''}</span>
+        <span class="entry-text"><span class="entry-name">${escapeHtml(exercise.name)}</span><span class="entry-detail">${escapeHtml(isDone ? `Done today${exercise.isOwn ? '' : ` · ${WORKOUT_DOSES[exercise.dose].text}`}` : `${exercise.isOwn ? '' : `${WORKOUT_DOSES[exercise.dose].text} · `}${describeWorkoutExercise(exercise)}`)}</span>${injuryNote ? `<span class="entry-detail injury-note">${escapeHtml(injuryNote)}</span>` : ''}</span>
       </button>
       <span class="workout-actions">
-        ${isDone ? '<span class="workout-done" role="img" aria-label="Done">✅</span>' : `<button type="button" class="chip" data-action="log-workout-exercise" data-value="${exercise.key}">${needsWeights(exercise) ? 'Log…' : 'Log it'}</button>`}
-        <button type="button" class="exercise-list-ignore" data-action="ignore-exercise" data-value="${escapeHtml(exercise.name)}" aria-label="Ignore ${escapeHtml(exercise.name)}" title="Ignore: swap it for another exercise">🚫</button>
+        ${isDone ? '<span class="workout-done" role="img" aria-label="Done">✅</span>' : `<button type="button" class="chip" data-action="log-workout-exercise" data-value="${escapeHtml(exercise.key)}">${needsWeights(exercise) || exercise.isCardio ? 'Log…' : 'Log it'}</button>`}
+        ${isCustom ? '' : `<button type="button" class="exercise-list-ignore" data-action="ignore-exercise" data-value="${escapeHtml(exercise.name)}" aria-label="Ignore ${escapeHtml(exercise.name)}" title="Ignore: swap it for another exercise">🚫</button>`}
       </span>
     </div>`;
 }
@@ -10805,25 +10883,26 @@ function buildTodayWorkoutBodyHtml() {
   const ignoredCount = appData.settings.ignoredExercises.length;
   const nextWorkout = describeNextWorkout(todayKey);
   return `
-    <p class="workout-split" style="margin:0 0 8px"><strong>${split.icon} ${split.label} day</strong> · ${escapeHtml(split.describe)}${nextWorkout ? `<br><span class="muted">${escapeHtml(nextWorkout)}</span>` : ''}</p>
+    <p class="workout-split" style="margin:0 0 8px"><strong>${plan.style === 'custom' ? style.icon : split.icon} ${describeWorkoutDay(plan)}</strong> · ${escapeHtml(plan.style === 'custom' ? `${split.label.toLowerCase()} day on the schedule` : split.describe)}${nextWorkout ? `<br><span class="muted">${escapeHtml(nextWorkout)}</span>` : ''}</p>
     ${buildGuidedStartHtml(plan, doneKeys)}
-    ${plan.split === 'rest' ? '' : `${styles.length > 1 ? buildSegmented('workoutStyle', styles.map(item => ({ value: item.key, label: item.key === 'compound' ? getWord('compound') : item.label })), plan.style, 'set-workout-style', 'workout-style') : ''}
-      <p class="hint" style="margin:4px 0 8px">${escapeHtml(styles.length > 1 ? style.hint : 'Bodyweight moves only under 13.')}</p>
-      ${plan.style === 'freeWeights' ? '' : `<button type="button" class="chip ${appData.settings.hasResistanceBand ? 'selected' : ''}" style="margin-bottom:8px" data-action="toggle-resistance-band" aria-pressed="${appData.settings.hasResistanceBand}">${appData.settings.hasResistanceBand ? '✓ ' : ''}I have a resistance band</button>`}`}
-    ${strength.length ? `<div class="entry-list">${strength.map((exercise, rowIndex) => buildWorkoutRowHtml(exercise, doneKeys, rowIndex)).join('')}</div>`
+    ${plan.split === 'rest' ? '' : `${styles.length > 1 ? `<div class="chip-row workout-style" role="group" aria-label="Kind of workout">${styles.map(item => `<button type="button" class="chip ${item.key === plan.style ? 'selected' : ''}" data-action="set-workout-style" data-value="${item.key}" aria-pressed="${item.key === plan.style}">${item.key === 'compound' ? getWord('compound') : item.label}</button>`).join('')}</div>` : ''}
+      <p class="hint" style="margin:4px 0 8px">${escapeHtml(plan.style === 'custom' || getWorkoutAgeRules().allowsWeights ? style.hint : 'Bodyweight moves only under 13.')}</p>
+      ${plan.style === 'custom' ? '<button type="button" class="chip" style="margin-bottom:8px" data-action="edit-custom-workout">✏️ Change my list</button>' : ''}
+      ${plan.style === 'freeWeights' || plan.style === 'custom' ? '' : `<button type="button" class="chip ${appData.settings.hasResistanceBand ? 'selected' : ''}" style="margin-bottom:8px" data-action="toggle-resistance-band" aria-pressed="${appData.settings.hasResistanceBand}">${appData.settings.hasResistanceBand ? '✓ ' : ''}I have a resistance band</button>`}`}
+    ${strength.length ? `<div class="entry-list">${strength.map((exercise, rowIndex) => buildWorkoutRowHtml(exercise, doneKeys, rowIndex, { isCustom: plan.style === 'custom' })).join('')}</div>`
       : plan.split === 'rest' ? '' : '<p class="hint">Every exercise for today is on your ignore list or loads an injury you set to Avoid.</p>'}
-    ${stretches.length ? `<div class="field-label" style="margin-top:10px">${plan.split === 'rest' ? 'Easy stretches' : '+ 1 stretch'}</div><div class="entry-list">${stretches.map((exercise, rowIndex) => buildWorkoutRowHtml(exercise, doneKeys, strength.length + rowIndex)).join('')}</div>` : ''}
+    ${stretches.length ? `<div class="field-label" style="margin-top:10px">${plan.split === 'rest' ? 'Easy stretches' : stretches.length > 1 ? '+ stretches' : '+ 1 stretch'}</div><div class="entry-list">${stretches.map((exercise, rowIndex) => buildWorkoutRowHtml(exercise, doneKeys, strength.length + rowIndex, { isCustom: plan.style === 'custom' })).join('')}</div>` : ''}
     ${buildInjuryExerciseNotesHtml()}
     <p class="hint" style="margin-top:8px">Push and Pull days take turns${isJourneyActive() ? ', around 2–3 rest days a week' : ''}, and each day has a leg exercise and usually a core one. Tap one to see how it's done. Beginners: 8–12 reps ${cite('acsm2009')}; stretches 60 seconds in total ${cite('garber2011')}. Two sets, the order and the easier-first steps are this app's choices. Stop if anything hurts.</p>
-    <div class="exercise-list-footer"><button type="button" class="link-button" data-action="open-skill-paths">🪜 ${getWord('skillPaths')}</button><button type="button" class="link-button" data-action="open-ignored-exercises">🚫 Ignore list${ignoredCount ? ` (${formatNumber(ignoredCount)})` : ''}</button>${appData.settings.healthProfile.injuries.length ? '<button type="button" class="link-button" data-action="open-health-profile">🩹 Injuries</button>' : ''}</div>`;
+    <div class="exercise-list-footer"><button type="button" class="link-button" data-action="edit-custom-workout">⭐ My list</button><button type="button" class="link-button" data-action="open-skill-paths">🪜 ${getWord('skillPaths')}</button><button type="button" class="link-button" data-action="open-ignored-exercises">🚫 Ignore list${ignoredCount ? ` (${formatNumber(ignoredCount)})` : ''}</button>${appData.settings.healthProfile.injuries.length ? '<button type="button" class="link-button" data-action="open-health-profile">🩹 Injuries</button>' : ''}</div>`;
 }
 
 function buildExerciseListHtml() {
   const todayKey = getTodayKey();
   const plan = getWorkoutPlan(todayKey);
   const loggedKeys = new Set(appData.workouts.filter(entry => entry.date === todayKey).map(entry => normalizeExerciseKey(entry.exerciseName)));
-  const doneCount = plan.exercises.filter(exercise => loggedKeys.has(normalizeExerciseKey(exercise.name))).length;
-  return buildCard('📋 Today\'s workout', buildTodayWorkoutBodyHtml(), 'workout-card', plan.exercises.length ? `${doneCount} of ${plan.exercises.length} done` : '');
+  const { doneCount, neededCount } = countWorkoutDone(plan, loggedKeys);
+  return buildCard('📋 Today\'s workout', buildTodayWorkoutBodyHtml(), 'workout-card', neededCount ? `${doneCount} of ${neededCount} done` : '');
 }
 
 /** Redraws the page and, if it's open, the workout sheet. */
@@ -10847,9 +10926,132 @@ function openTodayWorkoutSheet() {
 
 function setWorkoutStyle(styleKey) {
   if (!WORKOUT_STYLE_KEYS.includes(styleKey) || !listWorkoutStyles().some(style => style.key === styleKey)) return;
+  // My list has to be made first (4 exercises and a stretch); until then the workout stays as it was.
+  if (styleKey === 'custom' && !getCustomWorkout(getWorkoutSplit(getTodayKey()))) {
+    refreshWorkoutViews();
+    openCustomWorkoutSheet();
+    return;
+  }
   appData.settings.workoutStyle = styleKey;
   saveData();
   refreshWorkoutViews();
+}
+
+/** Makes or changes My list: exercises from the library or your own, one list for every training day or one each for Push and Pull. */
+function openCustomWorkoutSheet() {
+  const { customWorkouts } = appData.settings;
+  const rules = getWorkoutAgeRules();
+  const lists = { push: [...customWorkouts.push], pull: [...customWorkouts.pull] };
+  let isSameEveryDay = customWorkouts.isSameEveryDay;
+  let openList = isSameEveryDay || getWorkoutSplit(getTodayKey()) !== 'pull' ? 'push' : 'pull';
+  let kind = 'exercise';
+  const ownNames = collectRecentUniqueValues(appData.workouts, entry => entry.exerciseName, 200).filter(name => !EXERCISE_LIBRARY.some(exercise => normalizeExerciseKey(exercise.name) === normalizeExerciseKey(name)));
+  const countList = listKey => countWorkoutList(lists[listKey].map(findWorkoutExercise).filter(exercise => exercise && isAllowedAtAge(exercise, rules)));
+  const listNeeded = listKey => {
+    const { strengthCount, stretchCount } = countList(listKey);
+    return [strengthCount < WORKOUT_STRENGTH_PER_DAY ? pluralize(WORKOUT_STRENGTH_PER_DAY - strengthCount, 'more exercise') : '', stretchCount < 1 ? 'a stretch' : ''].filter(Boolean).join(' and ');
+  };
+  const splitName = listKey => (isSameEveryDay ? '' : `${WORKOUT_SPLITS[listKey].label} day: `);
+  openSheet(`
+    <div class="sheet-form" data-custom-workout>
+      ${buildSheetHeader('⭐ My list')}
+      <div class="sheet-body">
+        <p class="hint" style="margin:0">Pick at least ${WORKOUT_STRENGTH_PER_DAY} exercises and a stretch. Doing any ${WORKOUT_STRENGTH_PER_DAY} and a stretch completes today's workout${isJourneyActive() ? ` and its daily ${isGameModeOn() ? 'mission' : 'goal'}` : ''}.</p>
+        <label class="checkbox-row"><input type="checkbox" data-same-every-day ${isSameEveryDay ? 'checked' : ''}> Same list on Push and Pull days</label>
+        <div data-list-switch></div>
+        <div class="card custom-list" data-chosen aria-live="polite"></div>
+        ${buildSegmented('customWorkoutKind', [{ value: 'exercise', label: 'Add exercises' }, { value: 'stretch', label: 'Add stretches' }], kind)}
+        <input class="input" type="search" data-exercise-search maxlength="80" autocomplete="off" placeholder="Search, or type your own" aria-label="Search exercises, or type your own">
+        <div data-results></div>
+      </div>
+      <div class="sheet-footer"><button type="button" class="primary-button" data-save-list>Save and use my list</button></div>
+    </div>`, sheetElement => {
+    const find = selector => sheetElement.querySelector(selector);
+    const searchInput = find('[data-exercise-search]');
+    const drawChosen = () => {
+      const list = lists[openList];
+      const needed = listNeeded(openList);
+      const { strengthCount, stretchCount } = countList(openList);
+      find('[data-list-switch]').innerHTML = isSameEveryDay ? '' : `<div class="chip-row">${['push', 'pull'].map(listKey => `<button type="button" class="chip ${listKey === openList ? 'selected' : ''}" data-open-list="${listKey}" aria-pressed="${listKey === openList}">${WORKOUT_SPLITS[listKey].icon} ${WORKOUT_SPLITS[listKey].label} day ${listNeeded(listKey) ? '' : '✓'}</button>`).join('')}</div>`;
+      find('[data-chosen]').innerHTML = `
+        <strong>${needed ? `Add ${needed}` : `✓ Ready: ${pluralize(strengthCount, 'exercise')} and ${pluralize(stretchCount, 'stretch', 'stretches')}`}</strong>
+        ${list.map((exerciseKey, position) => { const exercise = findWorkoutExercise(exerciseKey); return `
+          <div class="category-manage-row"><span class="category-icon">${findMuscleGroupIcon(exercise.muscleGroup)}</span><span class="category-name">${escapeHtml(exercise.name)}<span class="entry-detail" style="display:block">${exercise.split === 'stretch' ? 'Stretch' : 'Exercise'}</span></span>
+            ${position ? `<button type="button" class="chip" data-move-up="${position}" aria-label="Move ${escapeHtml(exercise.name)} up">↑</button>` : ''}<button type="button" class="chip danger" data-remove="${position}" aria-label="Remove ${escapeHtml(exercise.name)}">✕</button></div>`; }).join('')}
+        ${list.length ? '' : '<button type="button" class="secondary-button" data-fill-recommended>Start with a recommended workout</button>'}`;
+    };
+    const drawResults = () => {
+      const searchText = normalizeSearchText(searchInput.value).trim();
+      const chosen = new Set(lists[openList].map(exerciseKey => normalizeExerciseKey(findWorkoutExercise(exerciseKey).name)));
+      const matches = name => normalizeSearchText(name).includes(searchText) && !chosen.has(normalizeExerciseKey(name));
+      const library = EXERCISE_LIBRARY.filter(exercise => (exercise.split === 'stretch') === (kind === 'stretch') && isAllowedAtAge(exercise, rules) && matches(exercise.name));
+      const typedName = searchInput.value.trim().replace(/\s+/g, ' ');
+      const own = ownNames.filter(matches).slice(0, searchText ? 20 : 5);
+      const isKnown = !typedName || chosen.has(normalizeExerciseKey(typedName)) || [...EXERCISE_LIBRARY.map(exercise => exercise.name), ...own].some(name => normalizeExerciseKey(name) === normalizeExerciseKey(typedName));
+      const buildRow = (exerciseKey, name, detail, muscleGroup) => `
+        <div class="category-manage-row"><span class="category-icon">${findMuscleGroupIcon(muscleGroup)}</span><span class="category-name">${escapeHtml(name)}<span class="entry-detail" style="display:block">${escapeHtml(detail)}</span></span><button type="button" class="chip" data-add="${escapeHtml(exerciseKey)}" aria-label="Add ${escapeHtml(name)}">＋ Add</button></div>`;
+      find('[data-results]').innerHTML = [
+        ...own.map(name => buildRow(`own-${kind}:${name}`, name, 'From your log', guessMuscleGroup(name))),
+        ...library.map(exercise => buildRow(exercise.key, exercise.name, [describeWorkoutExercise(exercise), describeInjuryConflict(exercise.name)].filter(Boolean).join(' · '), exercise.muscleGroup)),
+        isKnown ? '' : buildRow(`own-${kind}:${typedName}`, typedName, `Your own ${kind}`, guessMuscleGroup(typedName))
+      ].join('') || '<p class="hint">Nothing found. Type a name to add your own.</p>';
+    };
+    const drawAll = () => { drawChosen(); drawResults(); };
+    drawAll();
+    searchInput.addEventListener('input', drawResults);
+    bindSegmented(find('[data-segment-key="customWorkoutKind"]'), value => { kind = value; drawResults(); });
+    find('[data-same-every-day]').addEventListener('change', event => {
+      isSameEveryDay = event.target.checked;
+      if (isSameEveryDay) openList = 'push';
+      else if (!lists.pull.length) lists.pull = [...lists.push];   // a start to change from
+      drawAll();
+    });
+    find('[data-list-switch]').addEventListener('click', event => {
+      const button = event.target.closest('[data-open-list]');
+      if (button) { openList = button.dataset.openList; drawAll(); }
+    });
+    find('[data-chosen]').addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      const list = lists[openList];
+      if (button.dataset.remove) list.splice(Number(button.dataset.remove), 1);
+      else if (button.dataset.moveUp) { const position = Number(button.dataset.moveUp); [list[position - 1], list[position]] = [list[position], list[position - 1]]; }
+      else {
+        // A training day's recommendation, also when today is a rest day.
+        let dateKey = getTodayKey();
+        for (let offset = 0; offset < 14 && (getWorkoutSplit(dateKey) === 'rest' || (!isSameEveryDay && getWorkoutSplit(dateKey) !== openList)); offset += 1) dateKey = addDays(dateKey, 1);
+        lists[openList] = buildWorkoutPlan(dateKey, 'bodyweight').exercises.map(exercise => exercise.key);
+      }
+      drawAll();
+    });
+    find('[data-results]').addEventListener('click', event => {
+      const button = event.target.closest('[data-add]');
+      if (!button) return;
+      const { strengthCount, stretchCount } = countList(openList);
+      const isStretch = findWorkoutExercise(button.dataset.add).split === 'stretch';
+      if (isStretch ? stretchCount >= CUSTOM_WORKOUT_LIMITS.stretches : strengthCount >= CUSTOM_WORKOUT_LIMITS.exercises) { showToast(isStretch ? `Up to ${CUSTOM_WORKOUT_LIMITS.stretches} stretches` : `Up to ${CUSTOM_WORKOUT_LIMITS.exercises} exercises`); return; }
+      lists[openList].push(button.dataset.add);
+      searchInput.value = '';
+      drawAll();
+      showToast(`Added: ${findWorkoutExercise(button.dataset.add).name}`);
+    });
+    find('[data-save-list]').addEventListener('click', () => {
+      const unfinished = (isSameEveryDay ? ['push'] : ['push', 'pull']).find(listNeeded);
+      if (unfinished) {
+        openList = unfinished;
+        drawAll();
+        find('[data-chosen]').scrollIntoView({ block: 'center' });
+        showToast(`${splitName(unfinished)}add ${listNeeded(unfinished)}`);
+        return;
+      }
+      appData.settings.customWorkouts = sanitizeCustomWorkouts({ isSameEveryDay, ...lists });
+      appData.settings.workoutStyle = 'custom';
+      saveData();
+      closeSheet();
+      refreshWorkoutViews();
+      showToast(getWorkoutSplit(getTodayKey()) === 'rest' ? 'Saved for your next training day' : 'Your list is today\'s workout');
+    });
+  });
 }
 
 /**
@@ -10944,6 +11146,7 @@ function describeMuscleFeeling(exercise) {
 
 /** The key to the red patches: what they mean, which muscles they are, and how they should feel. */
 function buildMuscleGuide(exercise, { isShort = false } = {}) {
+  if (exercise.isOwn) return '';
   const { title, tips } = describeMuscleFeeling(exercise);
   const muscles = EXERCISE_FORM_NOTES[exercise.key].muscles;
   if (isShort) return `<p class="muscle-key" data-muscle-key><span class="muscle-swatch" aria-hidden="true"></span><span><strong>Red</strong> = feel it here: ${escapeHtml(muscles)}</span></p>`;
@@ -10974,7 +11177,7 @@ function readGuidedWorkout() {
   if (guidedWorkout) return guidedWorkout.dateKey === getTodayKey() ? guidedWorkout : null;
   try {
     const saved = JSON.parse(readDevicePreference(GUIDED_WORKOUT_KEY) || 'null');
-    if (!saved || saved.dateKey !== getTodayKey() || !Array.isArray(saved.steps) || !saved.steps.length || !saved.steps.every(step => EXERCISE_LIBRARY_BY_KEY.has(step.key) && Array.isArray(step.done))) return null;
+    if (!saved || saved.dateKey !== getTodayKey() || !Array.isArray(saved.steps) || !saved.steps.length || !saved.steps.every(step => isWorkoutExerciseKey(step.key) && Array.isArray(step.done))) return null;
     return { ...saved, index: Math.max(0, Math.min(saved.steps.length, Number(saved.index) || 0)), phase: 'work', endsAt: null };
   } catch (error) { return null; }
 }
@@ -10984,7 +11187,7 @@ function keepGuidedWorkout() {
 }
 
 function buildGuidedStartHtml(plan, doneKeys) {
-  const remaining = plan.exercises.filter(exercise => !doneKeys.has(normalizeExerciseKey(exercise.name)));
+  const remaining = plan.exercises.filter(exercise => !exercise.isCardio && !doneKeys.has(normalizeExerciseKey(exercise.name)));   // your own cardio is logged with its time
   if (!remaining.length) return '';
   const label = readGuidedWorkout() ? '▶ Carry on with your workout' : doneKeys.size && remaining.length < plan.exercises.length ? `▶ Start the other ${remaining.length}` : '▶ Start guided workout';
   return `<button type="button" class="primary-button guided-start" style="width:100%;margin:0 0 10px" data-action="start-guided-workout">${label}</button>`;
@@ -10995,7 +11198,7 @@ function startGuidedWorkout() {
   guidedWorkout = readGuidedWorkout();
   if (!guidedWorkout) {
     const doneKeys = new Set(appData.workouts.filter(entry => entry.date === todayKey).map(entry => normalizeExerciseKey(entry.exerciseName)));
-    const steps = getWorkoutPlan(todayKey).exercises.filter(exercise => !doneKeys.has(normalizeExerciseKey(exercise.name))).map(exercise => {
+    const steps = getWorkoutPlan(todayKey).exercises.filter(exercise => !exercise.isCardio && !doneKeys.has(normalizeExerciseKey(exercise.name))).map(exercise => {
       const target = suggestWorkoutTarget(exercise);
       const isEachSide = exercise.dose === 'holdEachSide' || exercise.dose === 'stretchEachSide';
       return { key: exercise.key, setCount: isEachSide ? target.sets * 2 : target.sets, reps: target.reps, weight: target.weight, hint: target.text, done: [] };
@@ -11034,8 +11237,8 @@ function tickGuidedWorkout() {
   if (secondsLeft > 0) return;
   playSound('done');
   if (navigator.vibrate) navigator.vibrate(200);
-  if (guidedWorkout.phase === 'ready') beginGuidedTimer('hold', GUIDED_HOLD_SECONDS[EXERCISE_LIBRARY_BY_KEY.get(guidedWorkout.steps[guidedWorkout.index].key).dose]);
-  else if (guidedWorkout.phase === 'hold') finishGuidedSet({ seconds: GUIDED_HOLD_SECONDS[EXERCISE_LIBRARY_BY_KEY.get(guidedWorkout.steps[guidedWorkout.index].key).dose] });
+  if (guidedWorkout.phase === 'ready') beginGuidedTimer('hold', GUIDED_HOLD_SECONDS[findWorkoutExercise(guidedWorkout.steps[guidedWorkout.index].key).dose]);
+  else if (guidedWorkout.phase === 'hold') finishGuidedSet({ seconds: GUIDED_HOLD_SECONDS[findWorkoutExercise(guidedWorkout.steps[guidedWorkout.index].key).dose] });
   else { guidedWorkout.phase = 'work'; guidedWorkout.endsAt = null; drawGuidedWorkout(); }
 }
 
@@ -11047,7 +11250,7 @@ function beginGuidedTimer(phase, seconds) {
 
 function finishGuidedSet(result) {
   const step = guidedWorkout.steps[guidedWorkout.index];
-  const exercise = EXERCISE_LIBRARY_BY_KEY.get(step.key);
+  const exercise = findWorkoutExercise(step.key);
   step.done.push(result);
   const isTimed = WORKOUT_DOSES[exercise.dose].log.reps === null;
   const isLastSet = step.done.length >= step.setCount;
@@ -11071,7 +11274,7 @@ function drawGuidedWorkout() {
   const { steps, index, phase } = guidedWorkout;
   if (index >= steps.length || phase === 'summary') { drawGuidedSummary(holder); return; }
   const step = steps[index];
-  const exercise = EXERCISE_LIBRARY_BY_KEY.get(step.key);
+  const exercise = findWorkoutExercise(step.key);
   const isTimed = WORKOUT_DOSES[exercise.dose].log.reps === null;
   const isRest = phase === 'rest';
   const setsTotal = steps.reduce((total, item) => total + item.setCount, 0);
@@ -11105,7 +11308,7 @@ function drawGuidedWorkout() {
 
 function handleGuidedAction(action) {
   const step = guidedWorkout.steps[guidedWorkout.index];
-  const exercise = step ? EXERCISE_LIBRARY_BY_KEY.get(step.key) : null;
+  const exercise = step ? findWorkoutExercise(step.key) : null;
   if (action === 'more') { guidedWorkout.endsAt += 15000; tickGuidedWorkout(); }
   else if (action === 'end-rest') { guidedWorkout.phase = 'work'; guidedWorkout.endsAt = null; drawGuidedWorkout(); }
   else if (action === 'hold') beginGuidedTimer('ready', 5);
@@ -11125,7 +11328,7 @@ function handleGuidedAction(action) {
 
 /** What a finished step becomes in the exercise log: sets, average reps and the heaviest weight, or minutes for holds. */
 function buildGuidedEntry(step) {
-  const exercise = EXERCISE_LIBRARY_BY_KEY.get(step.key);
+  const exercise = findWorkoutExercise(step.key);
   if (!step.done.length) return null;
   const isTimed = WORKOUT_DOSES[exercise.dose].log.reps === null;
   const weights = step.done.map(result => result.weight).filter(Boolean);
@@ -11293,9 +11496,9 @@ function playLogSound() {
 
 /** "Log it": bodyweight moves and stretches are logged straight away with the plan's dose (Undo); weighted ones open the log sheet. */
 function logWorkoutExercise(exerciseKey) {
-  const exercise = EXERCISE_LIBRARY_BY_KEY.get(exerciseKey);
+  const exercise = findWorkoutExercise(exerciseKey);
   if (!exercise) return;
-  if (needsWeights(exercise)) { openWorkoutSheet(null, exercise.name); return; }
+  if (needsWeights(exercise) || exercise.isCardio) { openWorkoutSheet(null, exercise.name); return; }
   const dose = WORKOUT_DOSES[exercise.dose].log;
   const entry = saveEntry('workouts', null, {
     exerciseName: exercise.name, sets: dose.sets, reps: dose.reps, weight: null, duration: dose.duration, distanceKilometers: null,
@@ -11413,8 +11616,8 @@ function describeTrainSubtitle() {
   const plan = getWorkoutPlan(todayKey);
   if (plan.split === 'rest') return 'Rest day · easy stretches if you like';
   const loggedKeys = new Set(appData.workouts.filter(entry => entry.date === todayKey).map(entry => normalizeExerciseKey(entry.exerciseName)));
-  const doneCount = plan.exercises.filter(exercise => loggedKeys.has(normalizeExerciseKey(exercise.name))).length;
-  return `${WORKOUT_SPLITS[plan.split].label} day · ${doneCount} of ${plan.exercises.length} done`;
+  const { doneCount, neededCount } = countWorkoutDone(plan, loggedKeys);
+  return `${describeWorkoutDay(plan)} · ${doneCount} of ${neededCount} done`;
 }
 
 function renderRecordsView() {
@@ -19544,6 +19747,7 @@ const clickActions = {
   'save-now': () => saveToFile(),
   'close-sheet': () => closeSheet(),
   'set-workout-style': styleKey => setWorkoutStyle(styleKey),
+  'edit-custom-workout': () => openCustomWorkoutSheet(),
   'open-exercise-how-to': exerciseKey => openExerciseHowToSheet(exerciseKey),
   'log-workout-exercise': exerciseKey => logWorkoutExercise(exerciseKey),
   'open-today-workout': () => openTodayWorkoutSheet(),
