@@ -2,6 +2,13 @@
 
 All notable changes to Daily Tracker. The version is also shown at the bottom of the app (tap it for "What's new").
 
+## 4.12.0 · 2026-12-25 · See your portion, Thai food and your own workout first
+- Today's workout now opens on Build your own, with Let us recommend one tap away. The app remembers which one you like.
+- See what an amount looks like: every food in the search shows its portion drawn to scale, next to something you know, like a tennis ball, a deck of cards, a fist or a mug, and in tablespoons. Switch between your amount, 100 g and 100 kcal.
+- New on the Today page, What does it look like?: 100 kcal of different foods side by side, or any food in any amount. The pictures are estimates.
+- 40 popular Thai dishes, sweets and drinks, such as khao man gai, som tam and cha yen, with calories measured in a laboratory. Protein wasn't measured, so it's left empty.
+- Search foods in Thai: over 100 common foods have Thai names now, like ข้าวเหนียว and ไข่ดาว.
+
 ## 4.11.0 · 2026-12-23 · Simpler and calmer
 - A tidier workout card: your exercises come right after the start button. The kind of workout, My list, the ignore list and the rest are behind Change.
 - A calmer backup reminder: a slim line at first, a clearer one after 3 days without a backup, and the red bar only after a week.

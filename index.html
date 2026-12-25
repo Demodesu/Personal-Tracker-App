@@ -736,6 +736,17 @@
   .workout-actions .chip { flex: none; }
   .workout-actions .exercise-list-ignore { width: 36px; height: 32px; }
   .workout-done { width: 44px; text-align: center; font-size: 18px; line-height: 36px; }
+  .portion-picture { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 16px; background: var(--surface-muted); }
+  .portion-picture .chip { background: var(--surface); } .portion-picture .chip.selected { background: var(--food); }
+  .portion-scene { display: block; width: 100%; max-height: 210px; }
+  .plate { fill: #c9daf0; } .plate-edge { fill: #8fa6c4; } .plate-inner { fill: #d8e5f6; stroke: #b4c9e4; stroke-width: 0.25; }
+  .portion-caption { margin: 0 0 6px; text-align: center; }
+  .portion-spoons { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-bottom: 4px; font-weight: 700; } .portion-spoons svg { width: calc(25% - 5px); height: auto; }
+  .portion-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .portion-card { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 8px; border: none; border-radius: 16px; background: var(--surface-muted); color: inherit; font: inherit; font-size: calc(14px + var(--text-step)); text-align: center; cursor: pointer; } .portion-card > span:first-child { width: 100%; } .portion-card .portion-scene { max-height: 110px; }
+  .own-workout-invite { display: flex; flex-direction: column; gap: 10px; }
+  .workout-tabs { margin-bottom: 12px; }
+  .workout-tabs button { padding-left: 4px; padding-right: 4px; white-space: normal; line-height: 1.2; }
   .workout-options-toggle { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 8px 14px; border: none; border-radius: 14px; background: var(--surface-muted); color: inherit; font: inherit; font-weight: 700; font-size: calc(14px + var(--text-step)); text-align: left; cursor: pointer; }
   .workout-options-change { flex: none; color: var(--weight); }
   .workout-options { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px 2px 8px; }
@@ -1371,8 +1382,18 @@
    ===================================================================== */
 
 // App version: bump this (and the cache name in sw.js) with every update, and add an entry to VERSION_HISTORY.
-const APP_VERSION = '4.11.0';
+const APP_VERSION = '4.12.0';
 const VERSION_HISTORY = [
+  {
+    version: '4.12.0', date: '2026-12-25', title: 'See your portion, Thai food and your own workout first',
+    changes: [
+      'Today\'s workout now opens on Build your own, with Let us recommend one tap away. The app remembers which one you like.',
+      'See what an amount looks like: every food in the search shows its portion drawn to scale, next to something you know, like a tennis ball, a deck of cards, a fist or a mug, and in tablespoons. Switch between your amount, 100 g and 100 kcal.',
+      'New on the Today page, What does it look like?: 100 kcal of different foods side by side, or any food in any amount. The pictures are estimates.',
+      '40 popular Thai dishes, sweets and drinks, such as khao man gai, som tam and cha yen, with calories measured in a laboratory. Protein wasn\'t measured, so it\'s left empty.',
+      'Search foods in Thai: over 100 common foods have Thai names now, like ข้าวเหนียว and ไข่ดาว.'
+    ]
+  },
   {
     version: '4.11.0', date: '2026-12-23', title: 'Simpler and calmer',
     changes: [
@@ -2842,6 +2863,7 @@ const REFERENCES = {
   odphpEat: { citation: 'ODPHP, 2026b', apa: 'Office of Disease Prevention and Health Promotion. (2026b, September 2). *Eat healthy*. MyHealthfinder. U.S. Department of Health and Human Services.', url: 'https://odphp.health.gov/myhealthfinder/health-conditions/diabetes/eat-healthy' },
   odphpActive: { citation: 'ODPHP, 2026c', apa: 'Office of Disease Prevention and Health Promotion. (2026c, November 17). *Get active*. MyHealthfinder. U.S. Department of Health and Human Services.', url: 'https://odphp.health.gov/myhealthfinder/health-conditions/diabetes/get-active' },
   odphpSleep: { citation: 'ODPHP, 2026d', apa: 'Office of Disease Prevention and Health Promotion. (2026d, July 6). *Get enough sleep*. MyHealthfinder. U.S. Department of Health and Human Services.', url: 'https://odphp.health.gov/myhealthfinder/healthy-living/mental-health-and-relationships/get-enough-sleep' },
+  bangkokDishes: { citation: 'Jindarattanaporn et al., 2023', apa: 'Jindarattanaporn, N., Suya, I., Lorenzetti, L., Kantachuvesiri, S., & Thamarangsi, T. (2023). Nutritional content of popular menu items from online food delivery applications in Bangkok, Thailand: Are they healthy? *International Journal of Environmental Research and Public Health, 20*(5), 3992. (Thai dishes; licensed under CC BY 4.0.)', url: 'https://doi.org/10.3390/ijerph20053992' },
   odphpOlder: { citation: 'ODPHP, 2026e', apa: 'Office of Disease Prevention and Health Promotion. (2026e, October 8). *Stay active as you get older: Quick tips*. MyHealthfinder. U.S. Department of Health and Human Services.', url: 'https://odphp.health.gov/myhealthfinder/health-conditions/obesity/stay-active-you-get-older-quick-tips' },
   odphpSmoke: { citation: 'ODPHP, 2025', apa: 'Office of Disease Prevention and Health Promotion. (2025, May 1). *Quit smoking*. MyHealthfinder. U.S. Department of Health and Human Services.', url: 'https://odphp.health.gov/myhealthfinder/health-conditions/diabetes/quit-smoking' },
   acsm2009: { citation: 'American College of Sports Medicine, 2009', apa: 'American College of Sports Medicine. (2009). American College of Sports Medicine position stand. Progression models in resistance training for healthy adults. *Medicine & Science in Sports & Exercise, 41*(3), 687–708.', url: 'https://doi.org/10.1249/MSS.0b013e3181915670' },
@@ -3108,6 +3130,8 @@ function createDefaultSettings() {
     quotesEnabled: true,          // the quote of the day on Today
     soundEnabled: false,          // timer beeps and battle sounds
     hasResistanceBand: false,     // adds the band exercises to today's workout
+    workoutTab: null,             // 'own' or 'recommended': the tab you chose; null = "Build your own" leads
+    recommendedStyle: 'bodyweight', // the recommended kind to go back to from your own list
     workoutStyle: 'bodyweight',   // today's workout: bodyweight, free weights or compound (kept as the next day's default)
     customWorkouts: { isSameEveryDay: true, push: [], pull: [] },   // My list: exercise keys; push is used every day unless the days differ
     workoutPlans: {},             // dateKey → the workout list kept that day, so its daily mission is judged on it later
@@ -3614,6 +3638,8 @@ function sanitizeSettings(settings) {
     quotesEnabled: settings.quotesEnabled !== false,
     soundEnabled: settings.soundEnabled === true,
     hasResistanceBand: settings.hasResistanceBand === true,
+    workoutTab: ['own', 'recommended'].includes(settings.workoutTab) ? settings.workoutTab : null,
+    recommendedStyle: WORKOUT_STYLE_KEYS.includes(settings.recommendedStyle) && settings.recommendedStyle !== 'custom' ? settings.recommendedStyle : 'bodyweight',
     workoutStyle: WORKOUT_STYLE_KEYS.includes(settings.workoutStyle) ? settings.workoutStyle : 'bodyweight',
     customWorkouts: sanitizeCustomWorkouts(settings.customWorkouts),
     workoutPlans: sanitizeWorkoutPlans(settings.workoutPlans),
@@ -3644,7 +3670,7 @@ function normalizeEntry(collectionName, entry) {
       servings: toOptionalPositiveNumber(entry.servings),
       savedFoodId: typeof entry.savedFoodId === 'string' && entry.savedFoodId ? entry.savedFoodId.slice(0, 40) : null,
       usdaFdcId: Number.isInteger(entry.usdaFdcId) && entry.usdaFdcId > 0 ? entry.usdaFdcId : null,
-      databaseFoodKey: typeof entry.databaseFoodKey === 'string' && /^(uk|australia):[\w.-]{1,20}$/.test(entry.databaseFoodKey) ? entry.databaseFoodKey : null,
+      databaseFoodKey: typeof entry.databaseFoodKey === 'string' && /^(uk|australia|thailand):[\w.-]{1,30}$/.test(entry.databaseFoodKey) ? entry.databaseFoodKey : null,
       portionLabel: typeof entry.portionLabel === 'string' && entry.portionLabel ? entry.portionLabel.slice(0, 60) : null,
       portionGrams: toOptionalPositiveNumber(entry.portionGrams)
     };
@@ -5224,6 +5250,7 @@ function renderTodayView() {
         <button type="button" class="chip" data-action="open-my-foods">📒 My foods${appData.settings.savedFoods.length ? ` (${appData.settings.savedFoods.length})` : ''}</button>
       </div>
       ${mealCards}
+      <button type="button" class="calculator-entry animate-in" data-action="open-portion-guide"><span>👀</span><span><strong>What does it look like?</strong><small>Any amount of any food, next to things you know</small></span>${ICONS.chevronRight}</button>
       ${buildExerciseSectionHtml()}
     </div>`;
 }
@@ -5430,6 +5457,7 @@ function openFoodSheet(entryId = null, presetMeal = null) {
             <div class="input-with-suffix"><input class="input" name="protein" type="number" inputmode="decimal" min="0" step="0.1" placeholder="0" value="${existingEntry && existingEntry.protein !== null ? existingEntry.protein : ''}"><span class="suffix">g</span></div>
           </label>
         </div>
+        ${isEditing ? '<div data-logged-portion></div>' : ''}
         <div data-save-food-option ${isEditing ? 'hidden' : ''}>
           <label class="checkbox-row"><input type="checkbox" name="saveToMyFoods"> Save to My foods (one serving = the calories above, or the portion you picked)</label>
           <label class="field" data-serving-label-field hidden style="margin-top:8px"><span class="field-label">One serving is…</span><input class="input" name="servingLabel" maxlength="40" placeholder="e.g. 1 bowl, 1 cup, 100 g"></label>
@@ -5444,7 +5472,7 @@ function openFoodSheet(entryId = null, presetMeal = null) {
         </label>
       </div>
       ${buildSheetFooter(isEditing, 'Add food', { addNext: true })}
-      ${isEditing ? '' : `<p class="hint sheet-source-note">Food search: 🇺🇸 USDA FoodData Central, 🇬🇧 UK CoFID and 🇦🇺 Australian Food Composition Database ${cite('usdaFndds', 'cofid', 'afcd')}</p>`}
+      ${isEditing ? '' : `<p class="hint sheet-source-note">Food search: 🇺🇸 USDA FoodData Central, 🇬🇧 UK CoFID, 🇦🇺 Australian Food Composition Database and 🇹🇭 dishes measured in Bangkok ${cite('usdaFndds', 'cofid', 'afcd', 'bangkokDishes')}</p>`}
     </form>`;
 
   openSheet(html, sheetElement => {
@@ -5488,6 +5516,8 @@ function openFoodSheet(entryId = null, presetMeal = null) {
       },
       onClear: () => { databaseFoodSelection = null; }
     }) : null;
+
+    if (existingDatabaseFood && existingEntry.portionGrams) bindPortionPicture(form.querySelector('[data-logged-portion]'), () => existingDatabaseFood, () => existingEntry.portionGrams * (existingEntry.servings || 1))();
 
     const applySavedFood = () => {
       servingsRow.hidden = !selectedSavedFood;
@@ -9600,10 +9630,82 @@ function bindActivityPicker(pickerElement, { getDateKey, onChange = () => {}, on
    ===================================================================== */
 
 /** The food databases you can search. A food's key is "database:code", e.g. "uk:13-145". */
+/**
+ * Popular dishes, sweets and drinks from Bangkok, as people order them: each was bought 15 times and measured in a laboratory
+ * (Jindarattanaporn et al., 2023, Table 2, CC BY 4.0). kcal per 100 g and the average weight of one portion. The table's heading
+ * says kJ, but the paper's own portion totals show that the numbers are kcal. Protein wasn't measured. The romanised and Thai
+ * names are this app's. [key, name, Thai name, kcal per 100 g, portion in grams, look, category, short name]
+ */
+const THAI_FOODS = [
+  ['khao-man-gai', 'Khao man gai (chicken rice)', 'ข้าวมันไก่', 177.2, 291, 'chickenRice', 'Thai dishes'],
+  ['khao-kha-moo', 'Khao kha moo (stewed pork leg on rice)', 'ข้าวขาหมู', 153.3, 453, 'porkRice', 'Thai dishes'],
+  ['khao-moo-daeng', 'Khao moo daeng (roast pork and gravy on rice)', 'ข้าวหมูแดง', 158.2, 355, 'porkRice', 'Thai dishes'],
+  ['khao-pad-moo', 'Khao pad moo (fried rice with pork, vegetables and egg)', 'ข้าวผัดหมู', 192.7, 344, 'friedRice', 'Thai dishes'],
+  ['khao-moo-krob', 'Khao moo krob (crispy pork and gravy on rice)', 'ข้าวหมูกรอบ', 189.1, 384, 'porkRice', 'Thai dishes'],
+  ['khao-krapow-moo', 'Khao pad krapow moo (minced pork, chilli and basil on rice)', 'ข้าวผัดกะเพราหมูสับ', 185.0, 397, 'basilRice', 'Thai dishes'],
+  ['khao-yum-gai', 'Khao yum gai zaap (rice with spicy chicken salad)', 'ข้าวยำไก่แซ่บ', 185.8, 383, 'chickenRice', 'Thai dishes'],
+  ['khao-na-moo', 'Khao na moo (rice topped with pork)', 'ข้าวหน้าหมู', 179.1, 377, 'porkRice', 'Thai dishes'],
+  ['khao-kluk-kapi', 'Khao kluk kapi (shrimp paste rice)', 'ข้าวคลุกกะปิ', 198.7, 248, 'friedRice', 'Thai dishes'],
+  ['jok-moo', 'Jok moo (rice congee with minced pork)', 'โจ๊กหมู', 65.1, 578, 'drink:soupCream', 'Thai dishes'],
+  ['tom-lueat-moo', 'Tom lueat moo (pork blood tofu soup)', 'ต้มเลือดหมู', 44.7, 615, 'drink:soupClear', 'Thai dishes'],
+  ['kuay-jap', 'Kuay jap (noodle sheets in soup with meat and tofu)', 'ก๋วยจั๊บ', 77.8, 635, 'drink:soupClear', 'Thai dishes'],
+  ['kuay-tiao-moo', 'Kuay tiao look chin moo (rice noodles with pork balls)', 'ก๋วยเตี๋ยวลูกชิ้นหมู', 60.9, 615, 'drink:soupClear', 'Thai dishes'],
+  ['yen-ta-fo', 'Yen ta fo (rice noodles, fish balls and red sauce)', 'เย็นตาโฟ', 67.5, 628, 'drink:soupRed', 'Thai dishes'],
+  ['khai-palo', 'Khai palo (eggs in five-spice soup)', 'ไข่พะโล้', 85.3, 281, 'stew', 'Thai dishes'],
+  ['suki-nam', 'Suki nam (Thai sukiyaki soup)', 'สุกี้น้ำ', 45.0, 657, 'drink:soupClear', 'Thai dishes'],
+  ['moo-sam-chan-tod', 'Moo sam chan tod (fried streaky pork)', 'หมูสามชั้นทอด', 440.5, 185, 'crispyPork', 'Thai dishes', 'Fried streaky pork'],
+  ['moo-yang', 'Moo yang (grilled pork)', 'หมูย่าง', 307.4, 264, 'satay', 'Thai dishes'],
+  ['kor-moo-yang', 'Kor moo yang (grilled pork neck)', 'คอหมูย่าง', 374.5, 158, 'pork', 'Thai dishes'],
+  ['look-chin-ping', 'Look chin ping (grilled pork balls)', 'ลูกชิ้นปิ้ง', 133.9, 392, 'satay', 'Thai dishes'],
+  ['som-tam-thai', 'Som tam thai (papaya salad with dried shrimp and peanuts)', 'ส้มตำไทย', 110.4, 302, 'somTam', 'Thai dishes'],
+  ['som-tam-pla-ra', 'Som tam pu pla ra (papaya salad with fermented crab and fish)', 'ส้มตำปูปลาร้า', 52.4, 313, 'somTam', 'Thai dishes'],
+  ['larb-moo', 'Larb moo (spicy pork salad)', 'ลาบหมู', 142.2, 241, 'mince', 'Thai dishes'],
+  ['sushi-salmon', 'Salmon sushi', 'ซูชิแซลมอน', 173.5, 177, 'sushi', 'Thai dishes'],
+  ['khao-na-salmon', 'Khao na salmon (rice topped with salmon)', 'ข้าวหน้าแซลมอน', 177.6, 311, 'mangoRice', 'Thai dishes'],
+  ['salapao', 'Salapao (Chinese pork bun)', 'ซาลาเปาหมู', 252.6, 213, 'bun', 'Thai sweets and snacks'],
+  ['patongko', 'Patongko (deep-fried Chinese dough)', 'ปาท่องโก๋', 412.6, 105, 'croissant', 'Thai sweets and snacks'],
+  ['egg-tart', 'Egg tart', 'ทาร์ตไข่', 362.9, 187, 'pastry', 'Thai sweets and snacks'],
+  ['pandan-cake', 'Pandan and coconut chiffon cake', 'เค้กใบเตยมะพร้าวอ่อน', 357.9, 307, 'cake', 'Thai sweets and snacks'],
+  ['itim-kati', 'Itim kati (coconut milk ice cream)', 'ไอศกรีมกะทิ', 175.4, 309, 'iceCream', 'Thai sweets and snacks'],
+  ['iced-espresso', 'Iced espresso with milk, Thai style', 'เอสเปรสโซเย็น', 106.9, 207, 'drink:coffee', 'Thai drinks'],
+  ['iced-coffee', 'Iced coffee, Thai style', 'กาแฟเย็น', 134.6, 250, 'drink:milkTea', 'Thai drinks'],
+  ['honey-lemon-tea', 'Iced honey lemon tea', 'ชาน้ำผึ้งมะนาวเย็น', 88.5, 270, 'drink:tea', 'Thai drinks'],
+  ['iced-cocoa', 'Iced cocoa', 'โกโก้เย็น', 138.9, 236, 'drink:milkTea', 'Thai drinks'],
+  ['iced-americano', 'Iced Americano, as sold in Bangkok', 'อเมริกาโน่เย็น', 24.9, 214, 'drink:coffee', 'Thai drinks'],
+  ['bubble-milk-tea', 'Bubble milk tea', 'ชานมไข่มุก', 128.2, 326, 'drink:milkTea', 'Thai drinks'],
+  ['iced-cappuccino', 'Iced cappuccino, Thai style', 'คาปูชิโน่เย็น', 110.6, 220, 'drink:milkTea', 'Thai drinks'],
+  ['cha-yen', 'Cha yen (iced Thai milk tea)', 'ชาเย็น ชานมเย็น', 113.9, 231, 'drink:milkTea', 'Thai drinks', 'Iced Thai milk tea'],
+  ['green-tea-frappe', 'Iced green tea frappe', 'ชาเขียวปั่น', 67.9, 563, 'drink:greenDrink', 'Thai drinks'],
+  ['nam-tao-hoo', 'Nam tao hoo (soy milk)', 'น้ำเต้าหู้', 47.6, 355, 'drink:milk', 'Thai drinks']
+];
+/** Thai names for foods in the other databases, so they can be found in Thai. */
+const THAI_FOOD_NAMES = {
+  'usda:2708403': 'ข้าวสวย ข้าวขาว', 'usda:2708408': 'ข้าวสวย ข้าวขาว', 'uk:11-875': 'ข้าวหอมมะลิ ข้าวสวย', 'usda:2708422': 'ข้าวเหนียว', 'usda:2708409': 'ข้าวกล้อง',
+  'usda:2708414': 'ข้าวกล้อง', 'usda:2708952': 'ข้าวผัด', 'usda:2708953': 'ข้าวผัดไก่', 'usda:2708954': 'ข้าวผัดหมู', 'usda:2708955': 'ข้าวผัดเนื้อ',
+  'usda:2708956': 'ข้าวผัดกุ้ง', 'usda:2708951': 'ข้าวผัดเจ', 'usda:2708418': 'โจ๊ก ข้าวต้ม', 'usda:2708984': 'โจ๊กใส่ไข่', 'usda:2709146': 'ข้าวต้ม',
+  'usda:2708804': 'ผัดไทย', 'usda:2708805': 'ผัดไทยเจ', 'usda:2708806': 'ผัดไทยไก่', 'usda:2708807': 'ผัดไทยทะเล ผัดไทยกุ้ง', 'usda:2708808': 'ผัดไทยหมู',
+  'usda:2708356': 'เส้นก๋วยเตี๋ยว', 'usda:2709145': 'ก๋วยเตี๋ยวน้ำ', 'usda:2709160': 'เกี๊ยวน้ำ', 'uk:19-465': 'แกงเขียวหวานไก่', 'australia:F006469': 'พริกแกงเขียวหวาน',
+  'uk:19-323': 'ไก่สะเต๊ะ', 'usda:2707154': 'ไข่ต้ม', 'usda:2707155': 'ไข่ดาว', 'usda:2707198': 'ไข่เจียว', 'usda:2707152': 'ไข่ไก่',
+  'usda:2705956': 'อกไก่ย่าง อกไก่', 'usda:2705882': 'หมูอบ หมูย่าง', 'usda:2705863': 'หมูสับ', 'usda:2706227': 'ปลาทอด', 'usda:2706225': 'ปลาย่าง ปลาเผา',
+  'usda:2706363': 'กุ้งต้ม กุ้งนึ่ง', 'usda:2706362': 'กุ้งเผา กุ้งย่าง', 'usda:2706333': 'ปลาหมึก', 'usda:2707435': 'เต้าหู้', 'uk:16-279': 'ลูกชิ้นปลา',
+  'usda:2706138': 'เป็ดย่าง', 'usda:2709242': 'มะม่วงสุก มะม่วง', 'uk:13-273': 'มะม่วงดิบ', 'usda:2709246': 'มะละกอสุก มะละกอ', 'usda:2709224': 'กล้วยหอม กล้วย',
+  'usda:2709260': 'สับปะรด', 'usda:2709270': 'แตงโม', 'usda:2709238': 'ฝรั่ง', 'uk:14-088': 'ทุเรียน', 'uk:14-151': 'มังคุด',
+  'uk:14-243': 'เงาะ', 'usda:2709240': 'ลิ้นจี่', 'uk:13-259': 'ขนุน', 'uk:14-228': 'ส้มโอ', 'usda:2709171': 'ส้ม',
+  'usda:2709170': 'มะนาว', 'usda:2707500': 'มะพร้าว', 'usda:2709234': 'แก้วมังกร', 'usda:2709237': 'องุ่น', 'usda:2709215': 'แอปเปิล',
+  'usda:2709223': 'อะโวคาโด', 'usda:2709269': 'มะขาม', 'uk:14-256': 'ละมุด', 'usda:2709784': 'แตงกวา', 'usda:2709719': 'มะเขือเทศ',
+  'usda:2709768': 'ถั่วงอก', 'usda:2709769': 'ถั่วแขก ถั่วฝักยาว', 'usda:2709643': 'บรอกโคลี', 'usda:2709660': 'แครอท', 'usda:2709599': 'เคล',
+  'usda:2709614': 'ผักโขม', 'usda:2709789': 'ผักกาดหอม ผักสลัด', 'usda:2709793': 'เห็ด', 'usda:2709795': 'หอมใหญ่', 'usda:2709786': 'กระเทียม',
+  'usda:2709798': 'พริก', 'usda:2709782': 'ผักชี', 'usda:2709697': 'มันเทศ', 'uk:13-378': 'เผือก', 'usda:2709783': 'ข้าวโพด',
+  'usda:2707512': 'ถั่วลิสง', 'usda:2707493': 'เม็ดมะม่วงหิมพานต์', 'usda:2706457': 'น้ำปลา', 'usda:2707150': 'น้ำมันหอย', 'usda:2707442': 'ซีอิ๊ว',
+  'usda:2709744': 'ซอสพริก', 'usda:2707568': 'กะทิ', 'usda:2710258': 'น้ำตาลทราย', 'usda:2710281': 'น้ำผึ้ง', 'usda:2707546': 'น้ำจิ้มสะเต๊ะ',
+  'usda:2705385': 'นมสด นมจืด', 'usda:2710616': 'เบียร์', 'usda:2707598': 'ขนมปัง', 'usda:2705629': 'ไอศกรีม', 'usda:2710541': 'โค้ก น้ำอัดลม',
+  'usda:2709186': 'น้ำส้ม', 'usda:2710706': 'น้ำเปล่า', 'usda:2709422': 'มันฝรั่งทอดกรอบ', 'uk:15-634': 'ผัดผักแกงไทย'
+};
 const FOOD_DATABASES = {
   usda: { shortLabel: 'USDA', flag: '🇺🇸', name: 'USDA FoodData Central', codeLabel: 'FDC ID', referenceKey: 'usdaFndds' },
   uk: { shortLabel: 'UK', flag: '🇬🇧', name: 'UK CoFID', codeLabel: 'Food code', referenceKey: 'cofid' },
-  australia: { shortLabel: 'AUS', flag: '🇦🇺', name: 'Australian Food Composition Database', codeLabel: 'Food key', referenceKey: 'afcd' }
+  australia: { shortLabel: 'AUS', flag: '🇦🇺', name: 'Australian Food Composition Database', codeLabel: 'Food key', referenceKey: 'afcd' },
+  thailand: { shortLabel: 'TH', flag: '🇹🇭', name: 'Bangkok dishes study', codeLabel: 'Dish', referenceKey: 'bangkokDishes' }
 };
 const USDA_FOODS_BY_ID = new Map(USDA_FOODS.map(([fdcId, description, kilocaloriesPer100Grams, proteinPer100Grams, categoryIndex, portions]) =>
   [fdcId, { foodKey: `usda:${fdcId}`, databaseKey: 'usda', code: String(fdcId), fdcId, description, kilocaloriesPer100Grams, proteinPer100Grams, category: USDA_FOOD_CATEGORIES[categoryIndex], portions }]));
@@ -9612,8 +9714,11 @@ const DATABASE_FOODS_BY_KEY = new Map([
   ...UK_FOODS.map(([code, description, kilocaloriesPer100Grams, proteinPer100Grams, groupIndex]) =>
     [`uk:${code}`, { foodKey: `uk:${code}`, databaseKey: 'uk', code, fdcId: null, description, kilocaloriesPer100Grams, proteinPer100Grams, category: UK_FOOD_GROUPS[groupIndex], portions: [] }]),
   ...AUSTRALIAN_FOODS.map(([code, description, kilocaloriesPer100Grams, proteinPer100Grams, groupIndex]) =>
-    [`australia:${code}`, { foodKey: `australia:${code}`, databaseKey: 'australia', code, fdcId: null, description, kilocaloriesPer100Grams, proteinPer100Grams, category: AUSTRALIAN_FOOD_GROUPS[groupIndex], portions: [] }])
+    [`australia:${code}`, { foodKey: `australia:${code}`, databaseKey: 'australia', code, fdcId: null, description, kilocaloriesPer100Grams, proteinPer100Grams, category: AUSTRALIAN_FOOD_GROUPS[groupIndex], portions: [] }]),
+  ...THAI_FOODS.map(([code, description, localName, kilocaloriesPer100Grams, portionGrams, look, category, shortName]) =>
+    [`thailand:${code}`, { foodKey: `thailand:${code}`, databaseKey: 'thailand', code, fdcId: null, description, localName, shortName, kilocaloriesPer100Grams, proteinPer100Grams: null, category, look, portions: [[category === 'Thai drinks' ? '1 glass (average)' : '1 portion (average)', portionGrams]] }])
 ]);
+for (const [foodKey, localName] of Object.entries(THAI_FOOD_NAMES)) DATABASE_FOODS_BY_KEY.get(foodKey).localName = localName;
 let foodDatabaseSearchIndex = null;
 
 /** The database food an entry was logged from (USDA by FDC ID, the others by key), or null. */
@@ -9634,7 +9739,7 @@ function describeEntryFoodSource(entry, withCode = false) {
 function getFoodDatabaseSearchIndex() {
   if (!foodDatabaseSearchIndex) {
     foodDatabaseSearchIndex = [...DATABASE_FOODS_BY_KEY.values()].map(food => ({
-      food, text: normalizeSearchText(` ${food.description} ${food.category}`), descriptionText: normalizeSearchText(food.description)
+      food, text: normalizeSearchText(` ${food.description} ${food.category} ${food.localName || ''}`), descriptionText: normalizeSearchText(food.description), localText: food.localName || ''
     }));
   }
   return foodDatabaseSearchIndex;
@@ -9652,6 +9757,7 @@ function searchFoodDatabases(query, category = '') {
     for (const term of terms) if (item.text.includes(` ${term}`)) score += 2;
     if (/\bnfs\b/.test(item.descriptionText)) score += 1; // "not further specified" = the generic version
     if (item.food.portions.length) score += 0.5;
+    if (terms.length && item.localText.split(' ').includes(terms[0])) score += 8; // exactly the Thai name
     return score - item.descriptionText.length / 200;
   };
   const matches = getFoodDatabaseSearchIndex().filter(item => (!category || item.food.category === category) && terms.every(term => item.text.includes(term)));
@@ -9666,6 +9772,456 @@ function buildFoodWarningHtml(foodName) {
 }
 
 /** Portions for a food: household measures (USDA has them), plus 100 g and a custom gram amount. */
+/* ---------- What an amount of food looks like. Pictures: portion-foods.webp and portion-spoons.webp, rendered in Blender ---------- */
+
+/** Cooking notes that say nothing about what the food looks like ("fried in corn oil", "no added fat"…). */
+const FOOD_LOOK_NOTES = /\b(shallow |deep |stir[- ])?(fried|roasted|cooked|made|baked|microwaved|mashed|prepared|canned|packed|prepackaged)( up)? (in|with|from) [^,]*(oil|fat|butter|margarine|milk|water|lard|dripping|ghee|spread|brine)[^,]*|(no|with|without)? ?(added )?(fat|salt|sugar)( added)?( in cooking)?\b|weighed with.*|for use (on|with).*|as ingredient.*|,? ns as to.*|\bnfs\b|flesh only|lean and fat.*|made with .*|purchased[^,]*|from (fresh|canned|frozen|dried|restaurant|fast food)[^,]*|not further.*|peel(ed)? (not )?eaten/g;
+/**
+ * What each food group usually looks like, with the exceptions by name: [group, usual look, [name, look]…]. The first group and the
+ * first name that match are used; a "drink:" look is drawn in a mug. Foods from the UK database have only broad groups, so for
+ * those (and the few that are left) FOOD_LOOK_NAMES decides.
+ */
+const FOOD_LOOK_GROUPS = [
+  [/frankfurter sandwich/, 'hotdog'], [/sandwiches/, 'sandwich', [/burger/, 'burger'], [/wrap|gyro/, 'wrap']],
+  [/^(tap|bottled|baby|enhanced|flavored or carbonated) ?.*water|waters, municipal/, 'drink:water'], [/^(milk, |plant-based milk|dairy milk)/, 'drink:milk', [/powder|dry/, 'powder'], [/condensed/, 'honey']],
+  [/^flavored milk|milk shakes|nutritional beverages|smoothies/, 'drink:milkTea', [/dry mix|powder|not reconstituted/, 'brownPowder'], [/fruit|green/, 'drink:juice']], [/^coffee/, 'drink:coffee', [/powder|dry|bean|instant, not/, 'brownPowder'], [/latte|cappuccino|mocha|iced|milk|frozen|light/, 'drink:milkTea']],
+  [/^tea$|^tea\b/, 'drink:tea', [/green|matcha/, 'drink:greenDrink'], [/leaf|dry|powder/, 'greenPowder'], [/milk|chai|latte|thai/, 'drink:milkTea']], [/^wines?$/, 'drink:wine'], [/^beers?$|cider and perry/, 'drink:tea'], [/liquor|^spirits/, 'drink:juice', [/cream|coffee/, 'drink:milkTea'], [/\bcola|rum and/, 'drink:cola'], [/whisk|brandy/, 'drink:tea']],
+  [/soft drink/, 'drink:cola', [/lemon|orange|fruit|ginger|cream soda|lime|tonic|soda water|energy/, 'drink:juice']], [/sport and energy|electrolyte|fruit drinks|juice$|juices, and drinks|cordials|other diet drinks/, 'drink:juice', [/powder|dry/, 'powder'], [/tomato|vegetable/, 'drink:soupRed']],
+  [/other beverage flavour/, 'drink:milkTea', [/^water/, 'drink:water'], [/powder|dry/, 'brownPowder']], [/protein and nutritional powder|formula dietary/, 'powder', [/choc/, 'brownPowder']],
+  [/soups, cream|^soup, prepared/, 'drink:soupCream', [/tomato/, 'drink:soupRed']], [/soups, broth|ramen/, 'drink:soupClear', [/tomato|minestrone|goulash|gazpacho|borscht|chili/, 'drink:soupRed'], [/no broth|dry/, 'noodles']], [/dry soup/, 'brownPowder'],
+  [/^sugars and honey|^sugar, honey/, 'powder', [/honey|syrup|molasses|treacle|agave/, 'honey']], [/sugar substitutes/, 'powder', [/liquid/, 'drink:water']], [/^jams|^jam and/, 'jam', [/syrup|honey|butterscotch|caramel/, 'honey'], [/choc|hazelnut|fudge/, 'chocolatePudding'], [/whipped|marshmallow/, 'yogurt']],
+  [/salad dressings/, 'mayonnaise', [/\boil\b|vinegar|italian|vinaigrette|balsamic|french|oriental/, 'oil']], [/plant oils|other fats/, 'oil', [/lard|dripping|shortening|suet|tallow|solid|coconut|palm/, 'butter']], [/butter|margarine|dairy blends/, 'butter'], [/^mayonnaise/, 'mayonnaise'],
+  [/tomato-based condiments|pasta sauces/, 'redSauce'], [/soy-based condiments/, 'brownSauce'], [/mustard and other condiments/, 'brownSauce', [/vinegar/, 'oil'], [/horseradish|wasabi|tartar/, 'mayonnaise'], [/hot|pepper/, 'redSauce']], [/dips, gravies|gravies and savoury|legume based dips/, 'brownSauce', [/cream|cheese|white|hollandaise|alfredo|hummus|dip|ranch|dill|tzatziki|mayonnaise|artichoke|spinach/, 'mayonnaise'], [/tomato|salsa|chilli|sweet and sour|sriracha/, 'redSauce'], [/guacamole/, 'mash'], [/powder|dry/, 'brownPowder'], [/green curry|pesto/, 'greenCurryDish']], [/pickles, chutneys/, 'pickles', [/chutney|jam/, 'jam']],
+  [/herbs, spices/, 'brownPowder', [/basil|coriander leaf|parsley|thyme|sage|mint|oregano|rosemary|dill|bay|mixed herb|lemongrass/, 'greenPowder'], [/salt/, 'powder']], [/chemical raising/, 'powder'], [/^essences/, 'brownSauce'], [/^yeast, /, 'brownSauce', [/baker|dry|dried/, 'brownPowder']],
+  [/ice cream|gelatins, ices|frozen milk/, 'iceCream', [/gelatin|jelly/, 'jam']], [/^pudding|custards|other dishes where milk/, 'chocolatePudding', [/rice|tapioca|bread/, 'porridge'], [/vanilla|custard|flan|coconut|haupia|creme|firni|trifle/, 'mayonnaise']], [/^candy containing|^chocolate/, 'chocolate', [/smarties|m&m/, 'candy']], [/candy|confectionery|sugar is the major/, 'candy'],
+  [/cereal bars|nutrition bars|cereal style bars/, 'bar'], [/popcorn/, 'popcorn'], [/doughnuts, sweet rolls/, 'croissant', [/doughnut|donut|beignet|churro|cruller/, 'doughnut'], [/sweet roll|cinnamon bun|pan dulce/, 'bun'], [/eclair|cream puff/, 'bun']], [/cookies and brownies|sweet biscuits/, 'cookies'], [/cakes and pies/, 'cake', [/\bpie\b|tart|cobbler|crisp|crumble|cheesecake/, 'pastry'], [/strudel|baklava|turnover/, 'croissant']], [/cakes, muffins/, 'cake', [/pudding/, 'cake']], [/^pastries/, 'croissant', [/pie|tart|quiche|pasty/, 'pastry'], [/sausage roll|spring roll/, 'springRolls']],
+  [/crackers|saltine|savoury biscuits/, 'crackers'], [/chips$|chips|potato snacks|corn snacks|extruded|pretzels|other snacks/, 'crisps', [/pretzels, soft/, 'croissant'], [/rice cake|popcorn cake/, 'crackers']], [/nachos/, 'crisps'],
+  [/pancakes|batter-based/, 'pancakes'], [/tortillas/, 'wrap'], [/burritos and tacos/, 'wrap', [/^taco|, taco|taco /, 'taco'], [/bowl/, 'friedRice']], [/other mexican/, 'wrap', [/taco|tostada/, 'taco'], [/tamale|chiles rellenos|enchilada/, 'springRolls'], [/nacho/, 'crisps']], [/turnovers and other grain/, 'croissant', [/ravioli|dumpling|pierogi|knish|empanada/, 'dumplings'], [/dressing|stuffing/, 'flakes'], [/pie|quiche/, 'pastry']],
+  [/^burgers/, 'burger'], [/pizza/, 'pizza'], [/bagels|rolls and buns|biscuits, muffins|english-style/, 'bun', [/pita|naan|tortilla|flat|wrap|chapati|roti|lavash|focaccia/, 'wrap'], [/breadstick/, 'fries'], [/crumpet|pikelet/, 'pancakes'], [/crumb/, 'flakes'], [/croissant/, 'croissant']], [/yeast breads|regular breads/, 'bread', [/roll|bun/, 'bun'], [/croissant/, 'croissant'], [/crouton|crumb/, 'flakes'], [/pita|naan|flat|tortilla/, 'wrap']],
+  [/egg rolls, dumplings/, 'dumplings', [/sushi/, 'sushi'], [/egg roll|spring roll|lumpia/, 'springRolls'], [/bao/, 'bun']], [/ready-to-eat cereal|breakfast cereals, ready/, 'flakes'], [/oatmeal|grits and other|porridge/, 'porridge', [/dry|uncooked|raw/, 'flakes']],
+  [/^rice$/, 'rice', [/brown|wild/, 'brownRice']], [/rice mixed/, 'friedRice'], [/fried rice and/, 'stirNoodles', [/fried rice|rice, fried|^rice/, 'friedRice']], [/pasta, noodles, cooked grains|pasta and pasta products/, 'noodles', [/quinoa|bulgur|couscous|barley|buckwheat|millet|grain|farro|freekeh/, 'brownRice'], [/filled|ravioli|tortellini/, 'dumplings']], [/pasta mixed|macaroni and cheese/, 'pastaSauce'], [/flours and other cereal/, 'powder', [/wild|brown rice|rice, brown/, 'brownRice'], [/\brice\b(?!.*flour)/, 'rice'], [/quinoa|couscous|grits|sago|whole, uncooked|groats|barley|buckwheat|bulgur|millet|spelt|freekeh|amaranth|sorghum|teff/, 'brownRice'], [/bran|germ|oats|rolled/, 'flakes'], [/polenta|semolina, cooked|porridge/, 'porridge']],
+  [/cereal is the major/, 'friedRice', [/pasta|lasagn|spaghetti|macaroni/, 'pastaSauce'], [/noodle/, 'stirNoodles'], [/pizza/, 'pizza'], [/burger/, 'burger'], [/sandwich/, 'sandwich'], [/sushi/, 'sushi'], [/spring roll/, 'springRolls'], [/taco/, 'taco'], [/dumpling|wonton|dim sim/, 'dumplings']],
+  [/eggs and omelets/, 'omelette', [/boiled|hard|deviled|benedict|poached|^eggs?, (whole|white|yolk).*raw|^egg, whole, (boiled|cooked)|egg salad/, 'egg']], [/^eggs$/, 'egg', [/fried|scrambled|omel/, 'omelette']], [/where egg/, 'omelette'],
+  [/^cheese|cheese substitute/, 'cheese', [/sauce|dip|fondue|spread/, 'mayonnaise'], [/cottage|ricotta/, 'yogurt']], [/cottage|yogurt|yoghurt|cream cheese|^cream/, 'yogurt'], [/meat substitutes|soy and meat/, 'tofu', [/burger|patty/, 'mince'], [/sausage|frank/, 'sausages']],
+  [/stir-fry and soy/, 'stirFry', [/noodle/, 'stirNoodles']], [/mixed dishes|poultry or feathered game is|beef, sheep, pork or mammalian game is|two or more groups/, 'stew', [/curry|tikka|masala|korma/, 'curryDish'], [/noodle|pasta/, 'pastaSauce'], [/\brice\b/, 'friedRice'], [/kabob|kebab|satay/, 'satay'], [/salad/, 'salad'], [/meatloaf|loaf/, 'cake'], [/parmigiana|kiev|cordon bleu/, 'drumstick'], [/stir.fr|soy|teriyaki|sweet and sour/, 'stirFry'], [/fish cake|crab cake/, 'friedFish'], [/fruit/, 'fruit']],
+  [/chicken patties/, 'drumstick'], [/chicken, whole/, 'chicken', [/wing|drumstick|thigh|leg|coated|fried|feet|neck/, 'drumstick']], [/turkey, duck/, 'chicken', [/wing|drumstick|thigh|leg/, 'drumstick'], [/bacon/, 'bacon'], [/ground/, 'mince']], [/poultry and feathered/, 'chicken', [/wing|drumstick|thigh|\bleg\b|crumb|batter|fried|coated|nugget/, 'drumstick'], [/mince/, 'mince']],
+  [/^bacon/, 'bacon'], [/^sausages|frankfurter/, 'sausages'], [/cold cuts|processed meat/, 'ham', [/bacon|jerky|prosciutto/, 'bacon'], [/sausage|salami|chorizo|cabana|kabana|pepperoni|frank/, 'sausages']], [/ground beef/, 'mince'], [/^pork$/, 'pork', [/crackling|skin|rind/, 'crispyPork'], [/ground|sausage/, 'mince']], [/beef, sheep and pork/, 'steak', [/mince/, 'mince'], [/pork.*(crackling|belly|rind)/, 'crispyPork'], [/^pork|^veal/, 'pork'], [/bacon/, 'bacon']], [/^beef|lamb, goat|liver|mammalian game|organ meats|reptiles/, 'steak', [/ground|mince/, 'mince'], [/pate|paste/, 'ham'], [/jerky/, 'bacon']],
+  [/^fish$|fin fish|commercially sterile\) fish|other sea/, 'fish', [/coated|fried|batter|crumb|finger|stick|floured/, 'friedFish'], [/salmon|trout|tuna|char\b/, 'salmon'], [/roe|caviar/, 'shrimp']], [/fish and seafood products/, 'friedFish'], [/shellfish|crustacea/, 'shrimp'],
+  [/nuts and seeds|^nuts|^seeds/, 'nuts', [/seeds?\b|tahini|psyllium|linseed|quinoa/, 'seeds'], [/butter|paste/, 'peanutButter'], [/coconut (milk|cream)/, 'yogurt'], [/coconut water/, 'drink:juice']],
+  [/french fries/, 'fries', [/mashed|stuffed|patt/, 'mash']], [/mashed potatoes/, 'mash'], [/^potatoes|white potatoes/, 'potato', [/chips|fries|wedge|fried|roasted|hash|gems/, 'fries'], [/mashed|salad|powder/, 'mash']], [/fried vegetables/, 'fries'], [/^beans, peas|bean, pea|legumes and pulses|legume and pulse/, 'beans', [/chick|garbanzo|lentil|soy|white|lima|blackeyed|navy|cannellini|lupin|split|mung|hummus|falafel|broad/, 'chickpeas'], [/edamame|green pea/, 'peas'], [/tofu|tempeh/, 'tofu']],
+  [/^peas and beans|string beans/, 'peas'], [/coleslaw|lettuce and|vegetables on a/, 'salad', [/^lettuce|^romaine|arugula/, 'leaves']], [/^corn$/, 'corn'], [/^broccoli/, 'broccoli'], [/cabbage, cauliflower/, 'leaves', [/broccoli|cauliflower|brussels/, 'broccoli']], [/^carrots?$/, 'carrots'], [/carrot and similar root/, 'potato', [/carrot/, 'carrots'], [/beetroot/, 'tomato']], [/^tomato/, 'tomato', [/paste|puree|sauce|canned|chopped/, 'redSauce'], [/juice/, 'drink:soupRed']], [/^spinach|dark green|^cabbage|leaf and stalk/, 'cookedGreens', [/broccoli/, 'broccoli'], [/raw/, 'leaves']], [/olives, pickles/, 'pickles'],
+  [/starchy vegetables/, 'potato', [/\bpeas?\b/, 'peas'], [/corn/, 'corn'], [/chip|fried/, 'fries'], [/squash|pumpkin/, 'vegetables']], [/red and orange vegetables/, 'potato', [/pepper/, 'peppers'], [/pumpkin|squash/, 'mango']], [/^onions/, 'onion', [/ring/, 'fries'], [/pepper/, 'vegetables']], [/vegetable/, 'vegetables', [/casserole|stuffed|with |and /, 'vegetables'], [/cucumber|zucchini|courgette|summer squash|squash, summer|choko|marrow|bitter melon|winter melon|gourd/, 'cucumber'], [/onion|shallot/, 'onion'], [/pepper|capsicum|chil+i/, 'peppers'], [/mushroom/, 'mushrooms'], [/lettuce|leaves|leaf|spinach/, 'leaves'], [/avocado/, 'avocado'], [/sweetcorn|\bcorn\b/, 'corn'], [/okra|beans?\b/, 'peas'], [/beet|radish|turnip|parsnip|jicama|yam|taro/, 'potato'], [/tomato/, 'tomato'], [/artichoke|asparagus|celery|sprout|seaweed/, 'cookedGreens'], [/olive/, 'pickles'], [/salad/, 'salad']],
+  [/dried fruit/, 'raisins'], [/^bananas/, 'banana'], [/^apples|^pears|pome fruit|stone fruit|peaches/, 'apple', [/apricot|peach|nectarine|mango/, 'orange'], [/cherr/, 'berries'], [/olive/, 'pickles'], [/sauce|puree/, 'mash'], [/canned|cooked|slices/, 'mango']], [/citrus/, 'orange'], [/^melons/, 'melon'], [/^mango|^pineapple/, 'mango'], [/^grapes/, 'grapes'], [/berr/, 'berries'], [/tropical/, 'mango', [/banana/, 'banana'], [/avocado/, 'avocado'], [/melon|guava|dragon/, 'melon'], [/passion|date/, 'berries'], [/kiwi/, 'fruit']], [/fruit/, 'fruit', [/grape/, 'grapes'], [/melon/, 'melon'], [/avocado/, 'avocado'], [/plum|fig|pomegranate/, 'apple'], [/cherr|berr|currant/, 'berries']]
+];
+/** For broad groups: the first name that matches (the name is read up to its cooking notes). */
+const FOOD_LOOK_NAMES = [
+  [/cheese.*spread/, 'mayonnaise'], [/turkish delight|nougat|halva/, 'candy'], [/^oil\b/, 'oil'], [/water chestnut/, 'vegetables'],
+  [/khao man gai/, 'chickenRice'], [/krapow/, 'basilRice'], [/khao kha moo|khao moo|khao kai jeow|khao na/, 'porkRice'], [/som tam/, 'somTam'], [/khao niao mamuang/, 'mangoRice'], [/^khao |fried rice/, 'friedRice'], [/pad thai|pad see ew|rad na/, 'stirNoodles'],
+  [/^(salt|bicarbonate|baking powder|sugar|flour|cornflour|custard powder|arrowroot|gelatine)|\bflour$|sweetener|starch/, 'powder'], [/spice|curry powder|cinnamon|pepper, (black|white|cayenne)|paprika|cumin|nutmeg|turmeric|chilli powder|garam|cocoa powder|drinking chocolate powder(?!.*made up)|stock cubes|gravy (powder|granules)|mustard powder|instant.*powder(?!.*made up)|malt.*powder(?!.*made up)/, 'brownPowder'], [/(milk|soup|whey|protein|dessert|sauce).*(powder|dried)(?!.*made up)/, 'powder'], [/(basil|oregano|parsley|thyme|sage|mint|rosemary|dill|coriander|marjoram|tarragon|bay lea|chives|fenugreek|herbs).*dried/, 'greenPowder'],
+  [/soup.*(tomato|minestrone|goulash|chilli|gazpacho)/, 'drink:soupRed'], [/soup.*(consomm|chicken noodle|clear|broth|vegetable|oxtail|scotch|miso)|bouillabaisse|\bstock\b|bouillon/, 'drink:soupClear'], [/^soup|\bsoup\b/, 'drink:soupCream'],
+  [/pudding.*(black|white pudding)|black pudding|sausage(?! roll)|saveloy|frankfurter|salami|chorizo|haggis|pepperami|polony|faggots/, 'sausages'], [/sausage roll|spring roll|pancake roll/, 'springRolls'], [/samosa|dumpling|pakora|bhaji(?!.*(cabbage|potato|okra|aubergine|spinach|pea|mushroom|turnip|mustard|bean|karela|gourd))|won ton|dim sum/, 'dumplings'], [/pizza|calzone/, 'pizza'], [/cheeseburger|hamburger in|burger.*(takeaway|bun|with cheese)|big mac|whopper/, 'burger'], [/sandwich(?!.*biscuit)|toastie|panini/, 'sandwich'], [/kebab|satay|kofta|tandoori/, 'satay'], [/hot dog/, 'hotdog'], [/\bwraps?\b|burrito|fajita|enchilada|naan|chapati|paratha|\broti\b|pitta|tortilla(?! chips)|puri\b/, 'wrap'], [/taco/, 'taco'],
+  [/mashed potato|potato.*(mashed|powder|salad)|instant potato/, 'mash'], [/chips(?!.*(cookie|chocolate|tortilla|banana))|potato (waffle|wedge|crispy|croquette|cake)|roast potato|potato.*(roast|fried|wedge|croquette)|rosti|onion rings/, 'fries'], [/crisps|tortilla chips|prawn crackers|pork scratchings|corn snacks|puffed potato|twiglets|poppadom|papad|bombay mix|potato rings|maize.*snack|pretzel/, 'crisps'], [/popcorn/, 'popcorn'],
+  [/risotto|biryani|pilau|paella|rice.*(egg|fried)|kedgeree|jollof/, 'friedRice'], [/rice pudding|porridge|semolina|congee|oatmeal/, 'porridge'], [/rice.*(brown|wild|red)|brown rice|couscous|quinoa|bulgur|bulgar|pearl barley/, 'brownRice'], [/^rice\b(?! (flour|cake|cracker|noodle|krisp|paper))|\brice\b(?= ?(,|$|boiled))/, 'rice'],
+  [/lasagne|bolognese|carbonara|macaroni cheese|cannelloni|pasta.*(sauce|bake)|spaghetti.*(canned|sauce)|moussaka/, 'pastaSauce'], [/noodles.*fried|chow mein|stir.*noodle/, 'stirNoodles'], [/pasta|noodle|spaghetti|macaroni|vermicelli|tagliatelle/, 'noodles'],
+  [/curry|korma|tikka|masala|balti|dhansak|vindaloo|rogan|dahl|\bdhal\b|jalfrezi|madras|dopiaza|bhuna/, 'curryDish'], [/stir.fr|chop suey|sweet and sour|chinese|black bean/, 'stirFry'], [/casserole|stew|hotpot|chilli con|stroganoff|goulash|shepherd|cottage pie|fricassee|bourguignon|coq au|ratatouille|cassoulet|meatballs|hash|cook in|in (sauce|gravy)|tagine|carbonnade|cobbler, |fish pie|lancashire/, 'stew'],
+  [/\bpie\b|\bpies\b|quiche|tarts?\b|tartlet|pasty|pasties|flan\b|cheesecake|crumble|vol.au/, 'pastry'], [/pastry|croissant|danish past|strudel|eclair|baklava|profiterole/, 'croissant'], [/doughnut/, 'doughnut'], [/pancake|waffle|crumpet|drop scone|yorkshire pudding|pikelet|french toast/, 'pancakes'],
+  [/^chocolates?\b(?!.*(biscuit|cake|mousse|drink|spread|ice|pudding|dessert|cereal|yogurt|digestive|sauce|custard|roll|muffin|cookie|made up))|mars bar|twix|kit kat|bounty|snickers|milky way/, 'chocolate'],
+  [/ice cream|sorbet|frozen dessert|ice lolly|choc ice|arctic roll|sundae|kulfi|lollies/, 'iceCream'], [/cereal bar|flapjack|muesli bar|cereal crunchy bar/, 'bar'], [/biscuits?.*(cheese|water|crispbread|oatcake|savoury|cracker)|crackers?\b|crispbread|oatcakes|matzo|rice cake/, 'crackers'], [/biscuit|cookies?|shortbread|gingernut|brownie|macaroon|jaffa/, 'cookies'], [/cake|muffin|gateau|sponge|scone|swiss roll|christmas pudding|spotted dick|sponge pudding|teabread|trifle|pudding, (christmas|sponge|steam)/, 'cake'],
+  [/breakfast cereal|muesli|cornflakes|weetabix|bran flakes|granola|wheat ?bran|wheatgerm|oats,|all-bran|shredded|stuffing|breadcrumbs|croutons/, 'flakes'], [/rolls?\b(?=.*(bread|white|brown|wholemeal|crusty|soft|granary))|\bbuns?\b|bagel|teacake|brioche|english muffin/, 'bun'], [/bread(?! sauce|fruit)|toast\b|\bloaf\b/, 'bread'],
+  [/peanut butter|nut butter|tahini/, 'peanutButter'], [/jam\b|marmalade|lemon curd|chutney|mincemeat|jelly|cranberry sauce|fruit spread/, 'jam'], [/honey|syrup(?!.*(canned|pudding|sponge))|treacle/, 'honey'], [/chocolate (nut )?spread|chocolate sauce/, 'chocolatePudding'], [/mousse|custard|instant dessert|^dessert|dairy dessert|blancmange|creme (brulee|caramel)|milk pudding|fool/, 'chocolatePudding'],
+  [/mayonnaise|salad cream|dressing(?!.*(oil|french|low fat))|tartare|hollandaise|white sauce|cheese sauce|bread sauce|onion sauce|houmous|hummus|raita|tzatziki|\bdips?\b|horseradish|guacamole|coleslaw dressing/, 'mayonnaise'], [/ketchup|tomato (puree|sauce|paste)|salsa|chilli sauce|pasta sauce|passata|sauce.*tomato/, 'redSauce'], [/pesto/, 'greenCurryDish'], [/gravy|soy sauce|brown sauce|worcester|barbecue|oyster sauce|hoisin|marmite|yeast extract|mustard(?! (leaves|greens|seed))|\bsauce\b|relish/, 'brownSauce'], [/\boil\b|vinegar|french dressing|dressing/, 'oil'], [/butter$|^butter|margarine|fat spread|spread|ghee|suet|lard|dripping|cooking fat|compound/, 'butter'],
+  [/evaporated|condensed/, 'honey'], [/^milk|soya, non-dairy alternative to milk|soya milk|oat milk|almond milk|buttermilk|human milk/, 'drink:milk'], [/milkshake|egg ?nog|hot chocolate|cocoa|ovaltine|horlicks|build-up|malted|latte|cappuccino|smoothie|lassi|drinking chocolate|complan|iced (coffee|espresso|cocoa)|milk tea|bubble/, 'drink:milkTea'], [/coffee|americano/, 'drink:coffee'], [/green tea/, 'drink:greenDrink'], [/^tea\b|\btea,|\btea$|beer|lager|\bale\b|stout|cider|shandy|bitter,|whisky|brandy/, 'drink:tea'], [/\bcola\b/, 'drink:cola'], [/^wine|^port\b|sherry|vermouth/, 'drink:wine'], [/^water\b/, 'drink:water'], [/^[^,]*(juice|lemonade|cordial|drink|barley water|ginger ale|spirits|liqueur|nectar)|squash.*(dilut|drink)/, 'drink:juice'],
+  [/tofu|quorn|tempeh|soya mince|vegeburger|nut roast|meat alternative/, 'tofu'], [/cream(?!.*(cracker|cheese|bun))|yogurt|yoghurt|fromage frais|quark|cottage|ricotta|mascarpone|cream cheese|soft cheese|creme fraiche/, 'yogurt'], [/cheese|cheddar|parmesan/, 'cheese'], [/egg.*(fried|scrambled)|omelette|souffle|frittata/, 'omelette'], [/^eggs?\b|scotch egg/, 'egg'],
+  [/prawn|shrimp|crab|lobster|scallop|mussel|clam|oyster|squid|octopus|crayfish|cockle|whelk|winkle|scampi|calamari|roe\b/, 'shrimp'], [/(batter|breadcrumbs|crumbs|flour)|fish (finger|cake)|goujon/, 'CRUMBED'], [/salmon|trout|tuna\b/, 'salmon'], [/^fish\b|\bcod\b|haddock|plaice|\bsole\b|halibut|mackerel|herring|sardine|anchov|pilchard|kipper|\beel\b|\bcarp\b|\bbass\b|coley|whiting|skate|bream|snapper|mullet|monkfish|swordfish|turbot|whitebait|bloater|hake|roughy|pollack|sprats|rohu|hilsa|dogfish/, 'fish'],
+  [/pork scratching|crackling|belly/, 'crispyPork'], [/bacon|gammon rasher/, 'bacon'], [/\bham\b|luncheon|corned beef|tongue|pate\b|brawn|(turkey|chicken|ham|meat) slices|gammon|turkey roll/, 'ham'], [/(chicken|turkey|duck).*(drumstick|thigh|wing|\bleg|nugget|kiev|coated|goujon)|nuggets/, 'drumstick'], [/chicken|turkey|duck|goose|grouse|partridge|pheasant|pigeon(?! peas?)/, 'chicken'], [/mince|minced|burger|grillsteak|rissole/, 'mince'], [/pork|veal/, 'pork'], [/beef|lamb|mutton|steak|venison|goat|rabbit|liver|kidney|heart|tripe|oxtail|hare\b|bison|sweetbread|trotter|ostrich|kangaroo|\bmeat\b/, 'steak'],
+  [/(sunflower|pumpkin|sesame|poppy|melon|linseed|flax|chia|hemp|fennel|mustard) seeds?|^seeds?|pine nuts/, 'seeds'], [/coconut (milk|cream)|creamed coconut/, 'yogurt'], [/\bnuts?\b|almond|walnut|cashew|pecan|pistachio|hazelnut|macadamia|peanut|chestnut|coconut|marzipan|trail/, 'nuts'], [/raisin|sultana|prune|\bdates?\b|dried mixed fruit|dried fruit|currants, dried|(apricot|fig|apple|banana|mango|pineapple|papaya|peach|pear|tomato).*(dried)|figs/, 'raisins'],
+  [/chick peas?|lentil|split|blackeye|broad beans|butter beans|haricot|soya beans?|mung|falafel|papri|pigeon peas?/, 'chickpeas'], [/baked beans|red kidney|pinto|aduki|\bbeans?.*(canned|dried)/, 'beans'], [/\bpeas?\b|green beans|runner beans|french beans|mange|okra|\bbeans?\b/, 'peas'], [/sweetcorn|corn-on|baby corn|corn\b/, 'corn'], [/broccoli|cauliflower|brussels/, 'broccoli'], [/carrot/, 'carrots'], [/mushroom/, 'mushrooms'], [/pickle|olives|gherkin|sauerkraut|capers|onions, pickled/, 'pickles'], [/avocado/, 'avocado'], [/tomato/, 'tomato'],
+  [/salad|coleslaw/, 'salad'], [/(spinach|kale|greens|chard|cabbage|leek|asparagus|celery|leaves).*(boiled|steamed|fried|canned|braised|cooked)/, 'cookedGreens'], [/spinach|kale|lettuce|rocket|cabbage|watercress|greens|chard|parsley|coriander|basil|mint\b|sage|rosemary|thyme|dill|oregano|leaves|cress|sprout|celery|asparagus|leek|chive|seaweed|endive|chicory|radicchio|fennel|laverbread|nori/, 'leaves'], [/potato|\byam|cassava|plantain|turnip|swede|parsnip|beetroot|celeriac|taro|radish|artichoke, jerusalem/, 'potato'], [/cucumber|courgette|zucchini|gherkin|choko|gourd|marrow/, 'cucumber'], [/onion|shallot/, 'onion'], [/pepper|capsicum|chill?i\b/, 'peppers'], [/pepper|onion|courgette|cucumber|marrow|aubergine|squash|pumpkin|gourd|karela|shallot|garlic|ginger|chilli|artichoke|mixed vegetables|vegetable|bamboo|water chestnut|mooli/, 'vegetables'],
+  [/fruit (salad|cocktail)|kiwi|passion|lychee|rambutan/, 'fruit'], [/banana/, 'banana'], [/mango|papaya|paw-?paw|pineapple|jackfruit|sharon|durian/, 'mango'], [/melon|guava/, 'melon'], [/orange|clementine|mandarin|satsuma|tangerine|lemon|lime|grapefruit|peach|nectarine|apricot|ortanique|pomelo/, 'orange'], [/grape/, 'grapes'], [/berr|cherr|currant|damson/, 'berries'], [/apple|pear|plum|quince|pomegranate|\bfig|greengage/, 'apple'], [/sweets|toffee|fudge|pastille|chew|mint|liquorice|marshmallow|gum|candy|peppermint|meringue|sherbet|turkish|halva|icing/, 'candy'], [/fruit|rhubarb/, 'fruit']
+];
+/** By broad group, when no name helps. */
+const FOOD_LOOK_LAST = [[/cereal|flour|grain/, 'porridge'], [/milk/, 'yogurt'], [/vegetable/, 'vegetables'], [/meat/, 'stew'], [/fish/, 'fish'], [/fruit/, 'fruit'], [/fat/, 'butter'], [/sugar|snack/, 'candy'], [/beverage|alcohol/, 'drink:juice'], [/nut/, 'nuts'], [/herb|spice/, 'brownPowder']];
+
+function pickFoodLook(description, category) {
+  const group = category.toLowerCase();
+  const fullName = description.toLowerCase();
+  const name = fullName.replace(FOOD_LOOK_NOTES, ' ').replace(/ +/g, ' ').trim() || fullName;
+  const groupRule = FOOD_LOOK_GROUPS.find(([pattern]) => pattern.test(group));
+  const isBroad = /^(cereals and cereal|milk and milk|vegetables$|fruit$|herbs and spices|fish and fish|meat and meat|fats and oils|beverages|alcoholic|sugars, preserves|soups, sauces|eggs$|not included|other$|thai dishes)/.test(group);
+  let look = '';
+  if (groupRule && !isBroad) { const exception = groupRule.slice(2).find(([pattern]) => pattern.test(fullName)); look = exception ? exception[1] : groupRule[1]; }
+  if (!look) { const nameRule = FOOD_LOOK_NAMES.find(([pattern]) => pattern.test(name)) || FOOD_LOOK_NAMES.find(([pattern]) => pattern.test(fullName)) || FOOD_LOOK_LAST.find(([pattern]) => pattern.test(group)); look = nameRule ? nameRule[1] : 'stew'; }
+  if (look === 'CRUMBED') look = /chicken|turkey|poultry/.test(fullName) ? 'drumstick' : /pork|veal|beef|lamb/.test(fullName) ? 'steak' : /vegetable|mushroom|onion|courgette|aubergine|cauliflower|okra/.test(fullName) ? 'fries' : 'friedFish';
+  return look;
+}
+
+/**
+ * The looks, in the order of portion-foods.webp. heap and slab: the volume in the picture (ml) and what a millilitre weighs when
+ * the food has no cup weight of its own (the median of the USDA foods with that look; solid foods by the USDA's cubic inch).
+ * piece: what one weighs, how many are in the picture, what one is called, and where it starts and ends in the picture (shares of
+ * its width), so a part of one can be shown.
+ */
+const FOOD_LOOKS = {
+  rice: { kind: 'heap', volume: 241, density: 0.69, spoon: 'heaped' },
+  brownRice: { kind: 'heap', volume: 241, density: 0.71, spoon: 'heaped' },
+  friedRice: { kind: 'heap', volume: 241, density: 0.95, spoon: 'heaped' },
+  noodles: { kind: 'heap', volume: 241, density: 0.68, spoon: 'heaped' },
+  stirNoodles: { kind: 'heap', volume: 241, density: 0.93, spoon: 'heaped' },
+  pastaSauce: { kind: 'heap', volume: 241, density: 1.05, spoon: 'heaped' },
+  porridge: { kind: 'heap', volume: 241, density: 1.01, spoon: 'heaped' },
+  flakes: { kind: 'heap', volume: 241, density: 0.17, spoon: 'heaped' },
+  popcorn: { kind: 'heap', volume: 241, density: 0.05 },
+  powder: { kind: 'heap', volume: 170, density: 0.7, spoon: 'level' },
+  brownPowder: { kind: 'heap', volume: 170, density: 0.5, spoon: 'level' },
+  greenPowder: { kind: 'heap', volume: 170, density: 0.3, spoon: 'level' },
+  bread: { kind: 'piece', grams: 28, inPicture: 1, noun: 'slice', from: 0.227, to: 0.773 },
+  bun: { kind: 'piece', grams: 60, inPicture: 1, noun: 'bun', from: 0.219, to: 0.781 },
+  burger: { kind: 'piece', grams: 200, inPicture: 1, noun: 'burger', from: 0.182, to: 0.836 },
+  sandwich: { kind: 'piece', grams: 145, inPicture: 1, noun: 'sandwich', from: 0.302, to: 0.875 },
+  hotdog: { kind: 'piece', grams: 102, inPicture: 1, noun: 'hot dog', from: 0.112, to: 0.888 },
+  taco: { kind: 'piece', grams: 100, inPicture: 1, noun: 'taco', from: 0.195, to: 0.805 },
+  wrap: { kind: 'piece', grams: 161, inPicture: 1, noun: 'wrap', from: 0.174, to: 0.875 },
+  pizza: { kind: 'piece', grams: 128, inPicture: 1, noun: 'slice', from: 0.122, to: 0.878 },
+  cake: { kind: 'piece', grams: 100, inPicture: 1, noun: 'slice', from: 0.18, to: 0.82 },
+  cookies: { kind: 'piece', grams: 15, inPicture: 2, noun: 'cookie', from: 0.193, to: 0.82 },
+  doughnut: { kind: 'piece', grams: 75, inPicture: 1, noun: 'doughnut', from: 0.234, to: 0.766 },
+  croissant: { kind: 'piece', grams: 60, inPicture: 1, noun: 'pastry', from: 0.13, to: 0.87 },
+  pancakes: { kind: 'piece', grams: 40, inPicture: 3, noun: 'pancake', from: 0.18, to: 0.82 },
+  crisps: { kind: 'heap', volume: 241, density: 0.14 },
+  crackers: { kind: 'piece', grams: 4, inPicture: 5, noun: 'cracker', from: 0.211, to: 0.831 },
+  bar: { kind: 'piece', grams: 36, inPicture: 1, noun: 'bar', from: 0.174, to: 0.826 },
+  steak: { kind: 'slab', volume: 150, density: 1.04 },
+  mince: { kind: 'heap', volume: 241, density: 0.53, spoon: 'heaped' },
+  drumstick: { kind: 'piece', grams: 80, inPicture: 1, noun: 'piece', from: 0.203, to: 0.904 },
+  chicken: { kind: 'slab', volume: 160, density: 1.04 },
+  bacon: { kind: 'piece', grams: 8, inPicture: 3, noun: 'slice', from: 0.164, to: 0.828 },
+  ham: { kind: 'slab', volume: 60, density: 1.04 },
+  pork: { kind: 'slab', volume: 115, density: 1.04 },
+  crispyPork: { kind: 'slab', volume: 110, density: 0.95 },
+  sausages: { kind: 'piece', grams: 57, inPicture: 2, noun: 'sausage', from: 0.133, to: 0.867 },
+  salmon: { kind: 'slab', volume: 80, density: 1.04 },
+  fish: { kind: 'slab', volume: 80, density: 1.04 },
+  friedFish: { kind: 'slab', volume: 80, density: 1.0 },
+  shrimp: { kind: 'heap', volume: 90, density: 0.61 },
+  egg: { kind: 'piece', grams: 50, inPicture: 1, noun: 'egg', from: 0.32, to: 0.68 },
+  omelette: { kind: 'slab', volume: 130, density: 0.72 },
+  cheese: { kind: 'slab', volume: 200, density: 1.05 },
+  butter: { kind: 'slab', volume: 94, density: 0.95, spoon: 'level' },
+  yogurt: { kind: 'heap', volume: 241, density: 1.01, spoon: 'level' },
+  iceCream: { kind: 'heap', volume: 215, density: 0.59, spoon: 'level' },
+  chocolatePudding: { kind: 'heap', volume: 241, density: 1.1, spoon: 'level' },
+  mayonnaise: { kind: 'heap', volume: 241, density: 1.01, spoon: 'level' },
+  redSauce: { kind: 'heap', volume: 190, density: 1.1, spoon: 'level' },
+  brownSauce: { kind: 'heap', volume: 182, density: 1.08, spoon: 'level' },
+  oil: { kind: 'heap', volume: 100, density: 0.95, spoon: 'level' },
+  honey: { kind: 'heap', volume: 124, density: 1.35, spoon: 'level' },
+  jam: { kind: 'heap', volume: 166, density: 1.35, spoon: 'level' },
+  peanutButter: { kind: 'heap', volume: 241, density: 1.08, spoon: 'level' },
+  leaves: { kind: 'heap', volume: 241, density: 0.15 },
+  cookedGreens: { kind: 'heap', volume: 241, density: 0.65, spoon: 'heaped' },
+  salad: { kind: 'heap', volume: 241, density: 0.4 },
+  broccoli: { kind: 'heap', volume: 241, density: 0.45 },
+  carrots: { kind: 'piece', grams: 61, inPicture: 3, noun: 'carrot', from: 0.102, to: 0.826 },
+  tomato: { kind: 'piece', grams: 123, inPicture: 1, noun: 'tomato', from: 0.294, to: 0.706 },
+  potato: { kind: 'piece', grams: 150, inPicture: 1, noun: 'potato', from: 0.229, to: 0.771 },
+  mash: { kind: 'heap', volume: 241, density: 1.05, spoon: 'heaped' },
+  fries: { kind: 'heap', volume: 200, density: 0.4 },
+  corn: { kind: 'heap', volume: 241, density: 0.72, spoon: 'heaped' },
+  beans: { kind: 'heap', volume: 241, density: 0.78, spoon: 'heaped' },
+  chickpeas: { kind: 'heap', volume: 241, density: 0.78, spoon: 'heaped' },
+  peas: { kind: 'heap', volume: 241, density: 0.68, spoon: 'heaped' },
+  mushrooms: { kind: 'heap', volume: 241, density: 0.4 },
+  vegetables: { kind: 'heap', volume: 241, density: 0.68, spoon: 'heaped' },
+  apple: { kind: 'piece', grams: 182, inPicture: 1, noun: 'fruit', from: 0.271, to: 0.729 },
+  banana: { kind: 'piece', grams: 118, inPicture: 1, noun: 'banana', from: 0.049, to: 0.958 },
+  orange: { kind: 'piece', grams: 140, inPicture: 1, noun: 'fruit', from: 0.279, to: 0.721 },
+  berries: { kind: 'heap', volume: 241, density: 0.63, spoon: 'heaped' },
+  grapes: { kind: 'heap', volume: 241, density: 0.63 },
+  fruit: { kind: 'heap', volume: 241, density: 0.77, spoon: 'heaped' },
+  mango: { kind: 'heap', volume: 241, density: 0.7, spoon: 'heaped' },
+  melon: { kind: 'heap', volume: 241, density: 0.65, spoon: 'heaped' },
+  avocado: { kind: 'piece', grams: 75, inPicture: 1, noun: 'avocado half', from: 0.18, to: 0.82 },
+  raisins: { kind: 'heap', volume: 241, density: 0.68, spoon: 'heaped' },
+  nuts: { kind: 'heap', volume: 241, density: 0.59, spoon: 'heaped' },
+  seeds: { kind: 'heap', volume: 241, density: 0.6, spoon: 'heaped' },
+  chocolate: { kind: 'slab', volume: 75, density: 1.25 },
+  candy: { kind: 'heap', volume: 241, density: 0.68 },
+  tofu: { kind: 'slab', volume: 105, density: 1.05 },
+  pickles: { kind: 'heap', volume: 241, density: 0.63, spoon: 'heaped' },
+  stew: { kind: 'heap', volume: 193, density: 1.03, spoon: 'heaped' },
+  curryDish: { kind: 'heap', volume: 193, density: 1.01, spoon: 'heaped' },
+  greenCurryDish: { kind: 'heap', volume: 193, density: 1.01, spoon: 'heaped' },
+  stirFry: { kind: 'heap', volume: 241, density: 0.92, spoon: 'heaped' },
+  dumplings: { kind: 'piece', grams: 25, inPicture: 3, noun: 'dumpling', from: 0.177, to: 0.789 },
+  springRolls: { kind: 'piece', grams: 64, inPicture: 3, noun: 'roll', from: 0.253, to: 0.747 },
+  sushi: { kind: 'piece', grams: 30, inPicture: 3, noun: 'piece', from: 0.156, to: 0.797 },
+  pastry: { kind: 'piece', grams: 130, inPicture: 1, noun: 'slice', from: 0.193, to: 0.807 },
+  satay: { kind: 'piece', grams: 25, inPicture: 3, noun: 'skewer', from: 0.076, to: 0.924 },
+  somTam: { kind: 'heap', volume: 241, density: 0.65, spoon: 'heaped' },
+  chickenRice: { kind: 'heap', volume: 300, density: 0.8, spoon: 'heaped' },
+  basilRice: { kind: 'heap', volume: 300, density: 0.85, spoon: 'heaped' },
+  porkRice: { kind: 'heap', volume: 300, density: 0.85, spoon: 'heaped' },
+  mangoRice: { kind: 'heap', volume: 300, density: 0.85, spoon: 'heaped' },
+  cucumber: { kind: 'heap', volume: 241, density: 0.5, spoon: 'heaped' },
+  peppers: { kind: 'heap', volume: 241, density: 0.5, spoon: 'heaped' },
+  onion: { kind: 'heap', volume: 241, density: 0.5, spoon: 'heaped' }
+};
+const FOOD_LOOK_KEYS = Object.keys(FOOD_LOOKS);
+/** Things everyone knows: the volume (ml), how wide the picture is (cm), and what they're called. Same scale as the food. */
+const PORTION_THINGS = {
+  golfBall: { volume: 41, width: 6, one: 'a golf ball', many: 'golf balls' }, egg: { volume: 55, width: 7, one: 'an egg', many: 'eggs' }, deckOfCards: { volume: 91, width: 10.5, one: 'a deck of cards', many: 'decks of cards' },
+  tennisBall: { volume: 157, width: 8, one: 'a tennis ball', many: 'tennis balls' }, fist: { volume: 240, width: 10.5, one: 'a fist', many: 'fists' }, mug: { volume: 350, width: 16, one: 'a full mug', many: 'full mugs' }
+};
+const PORTION_THING_ORDER = ['spoon', 'deckOfCards', 'golfBall', 'egg', 'tennisBall', 'fist', 'mug'];
+const PORTION_SPOONS = ["rice", "brownRice", "friedRice", "noodles", "stirNoodles", "pastaSauce", "porridge", "flakes", "powder", "brownPowder", "greenPowder", "mince", "butter", "yogurt", "iceCream", "chocolatePudding", "mayonnaise", "redSauce", "brownSauce", "oil", "honey", "jam", "peanutButter", "cookedGreens", "mash", "corn", "beans", "chickpeas", "peas", "vegetables", "berries", "fruit", "mango", "melon", "raisins", "nuts", "seeds", "pickles", "stew", "curryDish", "greenCurryDish", "stirFry", "somTam", "chickenRice", "basilRice", "porkRice", "mangoRice", "cucumber", "peppers", "onion"];
+const PORTION_DRINKS = ["water", "milk", "coffee", "milkTea", "tea", "juice", "cola", "wine", "greenDrink", "soupClear", "soupRed", "soupCream"];
+const PORTION_SHEETS = {
+  foods: { url: 'portion-foods.webp', cells: FOOD_LOOK_KEYS.length + PORTION_THING_ORDER.length }, spoons: { url: 'portion-spoons.webp', cells: PORTION_SPOONS.length + PORTION_DRINKS.length * 4 }
+};
+const PORTION_COLUMNS = 12;
+const PORTION_CELL_CENTIMETRES = 17;
+const PORTION_GROUND = 10.86;        // where the food stands in its picture, in centimetres from the top
+const LEVEL_SPOON_MILLILITRES = 15;
+const HEAPED_SPOON_MILLILITRES = 25; // what the heaped spoon in the pictures holds
+const MUG_MILLILITRES = 350;
+let portionArtStatus = 'idle';       // idle → loading → ready, or missing (then there are only words)
+
+function loadPortionArt() {
+  if (portionArtStatus !== 'idle') return;
+  portionArtStatus = 'loading';
+  Promise.all(Object.values(PORTION_SHEETS).map(sheetInfo => loadImage(sheetInfo.url))).then(() => {
+    portionArtStatus = 'ready';
+    for (const holder of document.querySelectorAll('[data-portion-art]')) holder.hidden = false;
+  }).catch(() => { portionArtStatus = 'missing'; });
+}
+
+const foodLookCache = new Map();
+
+/** A food's look and how it's measured: { lookKey, density or grams, isMeasured (its own cup or piece weight was used) }. */
+function describeFoodLook(food) {
+  if (foodLookCache.has(food.foodKey)) return foodLookCache.get(food.foodKey);
+  const lookKey = food.look || pickFoodLook(food.description, food.category);
+  const look = FOOD_LOOKS[lookKey];
+  const isDrink = lookKey.startsWith('drink:');
+  const findGrams = pattern => { const portion = food.portions.find(([label]) => pattern.test(label)); return portion ? portion[1] : null; };
+  let result;
+  if (look && look.kind === 'piece') {
+    const ownGrams = findGrams(new RegExp(`^1 (medium|regular|whole|piece|item|${look.noun})\\b(?!.*(cubic|oz))`, 'i'));
+    const isSensible = ownGrams && ownGrams > look.grams * 0.4 && ownGrams < look.grams * 2.5;
+    result = { lookKey, grams: isSensible ? ownGrams : look.grams, isMeasured: Boolean(isSensible) };
+  } else {
+    const cupGrams = findGrams(/^1 cup(, (cooked|nfs|raw|chopped|sliced|mashed|cooked, (diced|sliced|chopped)))?$|^1 cup \(8 fl oz\)$/i);
+    const spoonGrams = findGrams(/^1 tablespoon/i);
+    const ounceGrams = findGrams(/^1 fl oz( \((no ice|nfs)\))?$/i);
+    const cubeGrams = findGrams(/^1 cubic inch$/i);
+    const isSlab = look && look.kind === 'slab';
+    // A cup of diced meat has air in it, so solid pieces go by the cubic inch.
+    const ownDensity = isSlab ? (cubeGrams ? cubeGrams / 16.39 : null) : cupGrams ? cupGrams / 237 : ounceGrams ? ounceGrams / 29.6 : spoonGrams ? spoonGrams / 14.8 : null;
+    const usual = isDrink ? 1.02 : look.density;
+    const isSensible = ownDensity && ownDensity > usual * 0.3 && ownDensity < Math.max(1.5, usual * 2);
+    result = { lookKey, density: isSensible ? ownDensity : usual, isMeasured: Boolean(isSensible) };
+  }
+  foodLookCache.set(food.foodKey, result);
+  return result;
+}
+
+/** One picture of a sheet inside an SVG, in centimetres. crop: the part of the cell to show (shares of its size). */
+function buildPortionCell(sheetKey, cellIndex, x, y, size, crop = [0, 0, 1, 1]) {
+  const { url, cells } = PORTION_SHEETS[sheetKey];
+  const rows = Math.ceil(cells / PORTION_COLUMNS);
+  const column = cellIndex % PORTION_COLUMNS;
+  const row = Math.floor(cellIndex / PORTION_COLUMNS);
+  const [left, top, width, height] = crop;
+  const place = value => roundTo(value, 3);
+  return `<svg x="${place(x + left * size)}" y="${place(y + top * size)}" width="${place(size * width)}" height="${place(size * height)}" viewBox="${place(column + left)} ${place(row + top)} ${place(width)} ${place(height)}" preserveAspectRatio="none"><image href="${url}" width="${PORTION_COLUMNS}" height="${rows}" preserveAspectRatio="none"/></svg>`;
+}
+
+/** The food standing at (x, y), a number of times bigger than in its picture. */
+function buildPortionFood(lookKey, x, y, scale, share = 1) {
+  const size = PORTION_CELL_CENTIMETRES * scale;
+  return buildPortionCell('foods', FOOD_LOOK_KEYS.indexOf(lookKey), x - size / 2, y - PORTION_GROUND * scale, size, share < 1 ? [0, 0, FOOD_LOOKS[lookKey].from + (FOOD_LOOKS[lookKey].to - FOOD_LOOKS[lookKey].from) * share, 1] : undefined);
+}
+
+function buildPortionThing(thingKey, x, y) {
+  return buildPortionCell('foods', FOOD_LOOK_KEYS.length + PORTION_THING_ORDER.indexOf(thingKey), x - PORTION_CELL_CENTIMETRES / 2, y - PORTION_GROUND, PORTION_CELL_CENTIMETRES);
+}
+
+/** "½", "1¼", "3": quarters read better than decimals. */
+function formatQuarters(value) {
+  const quarters = Math.max(1, Math.round(value * 4));
+  const whole = Math.floor(quarters / 4);
+  return `${whole || ''}${['', '¼', '½', '¾'][quarters % 4]}`;
+}
+
+function formatCount(value) {
+  return value < 3 ? formatQuarters(value) : formatNumber(Math.round(value));
+}
+
+/** The thing (or two or three of them) with the closest volume. */
+function findSimilarThing(millilitres, isSlab) {
+  let best = null;
+  for (const [thingKey, thing] of Object.entries(PORTION_THINGS)) {
+    if (thingKey === 'deckOfCards' ? !isSlab : isSlab && ['egg', 'mug'].includes(thingKey)) continue;
+    for (const count of [1, 2, 3]) {
+      const distance = Math.abs(Math.log(millilitres / (thing.volume * count))) + (count - 1) * 0.16;
+      if (!best || distance < best.distance) best = { thingKey, thing, count, distance };
+    }
+  }
+  return best;
+}
+
+/** What an amount of a food looks like: { svg, spoonsHtml, lines, caption, isMeasured }. isSmall: only the plate, for the gallery. */
+function describePortion(food, grams, { isSmall = false } = {}) {
+  const { lookKey, density, grams: pieceGrams, isMeasured } = describeFoodLook(food);
+  const look = FOOD_LOOKS[lookKey];
+  const kilocaloriesPerGram = food.kilocaloriesPer100Grams / 100;
+  const lines = [];
+  let caption = '';
+  let spoonsHtml = '';
+  let drawing = '';
+  let width = isSmall ? 30 : 46;
+  const plate = `<ellipse cx="15" cy="15.6" rx="13.4" ry="8.3" class="plate-edge"/><ellipse cx="15" cy="15.2" rx="13" ry="8" class="plate"/><ellipse cx="15" cy="15.6" rx="9.6" ry="5.9" class="plate-inner"/>`;
+  if (lookKey.startsWith('drink:')) {
+    const drinkIndex = PORTION_DRINKS.indexOf(lookKey.slice(6));
+    const mugs = grams / density / MUG_MILLILITRES;
+    const quarters = Math.max(1, Math.round(mugs * 4));
+    const shownMugs = Math.min(isSmall ? 2 : 4, Math.ceil(quarters / 4));
+    width = Math.max(isSmall ? 30 : 16, shownMugs * 13 + 3);
+    for (let index = 0; index < shownMugs; index += 1) {
+      const level = Math.min(4, quarters - index * 4);
+      drawing += buildPortionCell('spoons', PORTION_SPOONS.length + drinkIndex * 4 + level - 1, (width - shownMugs * 13) / 2 + index * 13 - 1.4, 3.6, PORTION_CELL_CENTIMETRES);
+    }
+    const millilitres = grams / density;
+    lines.push(millilitres < 60 ? `About ${formatCount(millilitres / LEVEL_SPOON_MILLILITRES)} ${millilitres / LEVEL_SPOON_MILLILITRES > 1.12 ? 'tablespoons' : 'tablespoon'}, just the bottom of a mug.` : `About ${formatCount(mugs)} ${mugs > 1.12 ? 'mugs' : 'of a mug'}${mugs > 0.88 && mugs <= 1.12 ? '' : ''} (${formatNumber(Math.round(millilitres / 10) * 10)} ml; a mug holds ${MUG_MILLILITRES}).`.replace('About 1 of a mug', 'About a full mug'));
+    if (food.kilocaloriesPer100Grams > 0) lines.push(`A full mug is about ${formatNumber(MUG_MILLILITRES * density * kilocaloriesPerGram)} kcal.`);
+    if (mugs > 4.2) lines.push('The picture shows the first 4 mugs.');
+  } else if (look.kind === 'piece') {
+    const count = grams / pieceGrams;
+    const pictures = count / look.inPicture;
+    const scale = Math.max(0.72, Math.min(1.35, Math.cbrt(pieceGrams / look.grams)));
+    const shownPictures = Math.min(isSmall ? 4 : 6, Math.max(1, Math.ceil(pictures - 0.12)));
+    const places = { 1: [[15, 16]], 2: [[10, 16], [20, 16]], 3: [[9.5, 13.5], [20.5, 13.5], [15, 19]], 4: [[9.5, 13], [20.5, 13], [9.5, 19], [20.5, 19]], 5: [[8, 13], [15, 12], [22, 13], [11, 19], [19, 19]], 6: [[7.5, 13], [15, 12], [22.5, 13], [7.5, 19], [15, 20], [22.5, 19]] }[shownPictures];
+    drawing = plate + places.map(([x, y], index) => buildPortionFood(lookKey, x, y, scale, index === shownPictures - 1 && pictures <= shownPictures ? Math.max(0.2, pictures - index) : 1)).join('');
+    const isOne = count > 0.88 && count <= 1.12;
+    lines.push(isOne ? `About one ${look.noun}.` : `About ${formatCount(count)} ${count <= 1 ? `of a ${look.noun}`.replace('of a avocado', 'of an avocado') : pluralizeNoun(look.noun)}.`);
+    if (food.kilocaloriesPer100Grams > 0) lines.push(`One ${look.noun} (${formatNumber(pieceGrams)} g) is about ${formatNumber(pieceGrams * kilocaloriesPerGram)} kcal.`);
+    if (pictures > shownPictures + 0.12) lines.push(`The picture shows ${formatNumber(shownPictures * look.inPicture)} of them.`);
+    if (!isSmall) { drawing += buildPortionThing('tennisBall', 38, 17.5); caption = 'Next to a tennis ball, for size'; }
+  } else {
+    const millilitres = grams / density;
+    const scale = Math.min(2.1, Math.cbrt(millilitres / look.volume));
+    drawing = plate + buildPortionFood(lookKey, 15, 16.4, scale);
+    const { thingKey, thing, count } = findSimilarThing(millilitres, look.kind === 'slab');
+    const isTiny = millilitres < 20;
+    const sizeText = count === 1 ? thing.one : `${count} ${thing.many}`;
+    if (!isSmall) {
+      const spacing = thing.width;
+      width = 33 + spacing * count;
+      for (let index = 0; index < count; index += 1) drawing += buildPortionThing(thingKey, 32 + spacing / 2 + index * spacing - (thingKey === 'mug' ? 2 : 0), 17.5);
+      caption = isTiny ? `Next to ${thing.one}, for size` : '';
+    }
+    if (look.spoon) {
+      const spoonMillilitres = look.spoon === 'heaped' ? HEAPED_SPOON_MILLILITRES : LEVEL_SPOON_MILLILITRES;
+      const spoonCount = millilitres / spoonMillilitres;
+      lines.push(`About ${formatCount(spoonCount)} ${look.spoon} ${spoonCount > 1.12 ? 'tablespoons' : 'tablespoon'}${isTiny ? '' : `, or the size of ${sizeText}`}.`);
+      if (food.kilocaloriesPer100Grams > 0) lines.push(`One ${look.spoon} tablespoon is about ${formatNumber(spoonMillilitres * density * kilocaloriesPerGram)} kcal.`);
+      const shownSpoons = Math.min(12, Math.max(1, Math.round(spoonCount)));
+      if (!isSmall) spoonsHtml = `<div class="portion-spoons" aria-hidden="true">${`<svg viewBox="0.8 6.6 16.2 5.2">${buildPortionCell('spoons', PORTION_SPOONS.indexOf(lookKey), 0, 0, PORTION_CELL_CENTIMETRES)}</svg>`.repeat(shownSpoons)}${spoonCount > 12.5 ? `<span>+${formatNumber(Math.round(spoonCount) - 12)}</span>` : ''}</div>`;
+    } else lines.push(`About the size of ${sizeText}.`);
+  }
+  const svg = `<svg class="portion-scene" viewBox="0 ${isSmall ? 6 : 4} ${roundTo(width, 1)} ${isSmall ? 18.5 : 21}" role="img" aria-label="${escapeHtml(`${formatNumber(grams)} g of ${food.description}. ${lines[0]}`)}">${drawing}</svg>`;
+  return { svg, spoonsHtml, lines, caption, isMeasured };
+}
+
+function pluralizeNoun(noun) {
+  return noun === 'avocado half' ? 'avocado halves' : /y$/.test(noun) ? noun.replace(/y$/, 'ies') : /(ch|sh|s|x)$/.test(noun) ? `${noun}es` : `${noun}s`;
+}
+
+/** The picture with its words, for an amount in grams. views: buttons to look at 100 g or 100 kcal instead. */
+function buildPortionHtml(food, grams, view = 'portion') {
+  loadPortionArt();
+  const hundredCalorieGrams = food.kilocaloriesPer100Grams > 0 ? 10000 / food.kilocaloriesPer100Grams : null;
+  const shownGrams = view === 'grams' ? 100 : view === 'calories' && hundredCalorieGrams ? hundredCalorieGrams : grams;
+  const { svg, spoonsHtml, lines, caption, isMeasured } = describePortion(food, shownGrams);
+  const views = [['portion', 'Your amount'], ['grams', '100 g'], ...(hundredCalorieGrams && hundredCalorieGrams <= 2000 ? [['calories', '100 kcal']] : [])];
+  return `<div class="portion-picture">
+    <div class="chip-row" role="group" aria-label="Amount to show">${views.map(([key, label]) => `<button type="button" class="chip ${key === view ? 'selected' : ''}" data-portion-view="${key}" aria-pressed="${key === view}">${label}</button>`).join('')}</div>
+    <strong>${formatNumber(shownGrams)} g · ${formatNumber(shownGrams * food.kilocaloriesPer100Grams / 100)} kcal</strong>
+    <div data-portion-art ${portionArtStatus === 'ready' ? '' : 'hidden'}>${svg}${caption ? `<p class="hint portion-caption">${escapeHtml(caption)}</p>` : ''}${spoonsHtml}</div>
+    <p style="margin:0">${lines.map(escapeHtml).join(' ')}</p>
+    <p class="hint" style="margin:0">An estimate, drawn to scale from ${isMeasured ? 'this food\'s usual weight per cup or piece' : 'the usual weight of similar foods'}. Real food varies.</p>
+  </div>`;
+}
+
+/** Keeps a holder's picture up to date. Returns the function that redraws it. */
+function bindPortionPicture(holder, getFood, getGrams) {
+  let view = 'portion';
+  const draw = () => {
+    const food = getFood();
+    const grams = getGrams();
+    holder.innerHTML = food && grams > 0 ? buildPortionHtml(food, grams, view) : '';
+  };
+  holder.addEventListener('click', event => {
+    const button = event.target.closest('[data-portion-view]');
+    if (!button) return;
+    view = button.dataset.portionView;
+    draw();
+    holder.querySelector(`[data-portion-view="${view}"]`).focus({ preventScroll: true });
+  });
+  return draw;
+}
+
+const PORTION_GALLERY = ['thailand:khao-man-gai', 'usda:2708408', 'usda:2707154', 'usda:2709224', 'usda:2709422', 'usda:2707512', 'usda:2709784', 'thailand:cha-yen', 'thailand:moo-sam-chan-tod', 'usda:2709270'];
+
+/** "What does it look like?": 100 kcal of well-known foods side by side, and any food in any amount. */
+function openPortionGuideSheet() {
+  loadPortionArt();
+  openSheet(`
+    <div class="sheet-form" data-portion-guide>
+      ${buildSheetHeader('👀 What does it look like?')}
+      <div class="sheet-body">
+        <input class="input search-input" type="search" data-portion-search placeholder="🔎 Any food, e.g. rice or ข้าวผัด" aria-label="Search a food" autocomplete="off">
+        <div data-portion-results></div>
+        <div data-portion-chosen hidden></div>
+        <div data-portion-gallery><p style="margin:0 0 10px"><strong>All of these are 100 kcal</strong></p><div class="portion-gallery">${PORTION_GALLERY.map(foodKey => DATABASE_FOODS_BY_KEY.get(foodKey)).filter(Boolean).map(food => {
+          const grams = 10000 / food.kilocaloriesPer100Grams;
+          return `<button type="button" class="portion-card" data-portion-food="${food.foodKey}"><span data-portion-art ${portionArtStatus === 'ready' ? '' : 'hidden'}>${describePortion(food, grams, { isSmall: true }).svg}</span><strong>${escapeHtml(food.shortName || food.description.split(',')[0])}</strong><span class="hint">${formatNumber(grams)} g</span></button>`;
+        }).join('')}</div></div>
+      </div>
+      <div class="sheet-footer"><button type="button" class="primary-button" data-action="close-sheet">Done</button></div>
+    </div>`, sheetElement => {
+    sheet.style.setProperty('--sheet-accent', 'var(--food)');
+    const find = selector => sheetElement.querySelector(selector);
+    const searchInput = find('[data-portion-search]');
+    const showResults = () => {
+      const query = searchInput.value.trim();
+      find('[data-portion-gallery]').hidden = Boolean(query) || !find('[data-portion-chosen]').hidden;
+      find('[data-portion-results]').innerHTML = !query ? '' : searchFoodDatabases(query).slice(0, 12).map(food => `
+        <button type="button" class="activity-result" data-portion-food="${escapeHtml(food.foodKey)}"><span class="activity-result-title">${escapeHtml(food.description)}${food.localName ? ` · ${escapeHtml(food.localName)}` : ''}</span><span class="activity-result-detail">${FOOD_DATABASES[food.databaseKey].flag} ${formatNumber(food.kilocaloriesPer100Grams)} kcal per 100 g</span></button>`).join('') || '<p class="hint">No match. Try fewer or different words.</p>';
+    };
+    searchInput.addEventListener('input', showResults);
+    sheetElement.querySelector('.sheet-body').addEventListener('click', event => {
+      const button = event.target.closest('[data-portion-food]');
+      if (!button) return;
+      const food = DATABASE_FOODS_BY_KEY.get(button.dataset.portionFood);
+      const chosen = find('[data-portion-chosen]');
+      searchInput.value = '';
+      chosen.hidden = false;
+      showResults();
+      chosen.innerHTML = `<strong>${escapeHtml(food.description)}${food.localName ? ` · ${escapeHtml(food.localName)}` : ''}</strong>
+        <div class="field" style="margin:10px 0"><span class="field-label">Grams</span>${buildStepper('portionGrams', food.portions.length ? Math.round(food.portions[0][1]) : 100, 10)}</div><div data-portion-holder></div>
+        <button type="button" class="link-button" data-portion-back>← Back to 100 kcal of everything</button>`;
+      bindSteppers(chosen);
+      const gramsInput = chosen.querySelector('[name="portionGrams"]');
+      const draw = bindPortionPicture(chosen.querySelector('[data-portion-holder]'), () => food, () => parseOptionalNumber(gramsInput.value));
+      gramsInput.addEventListener('input', draw);
+      draw();
+      chosen.querySelector('[data-portion-back]').addEventListener('click', () => { chosen.hidden = true; chosen.innerHTML = ''; showResults(); });
+      sheetElement.querySelector('.sheet-body').scrollTo(0, 0);
+    });
+  });
+}
+
 function getFoodPortionOptions(food) {
   return [...food.portions.map(([label, grams]) => ({ label, grams })), { label: '100 g', grams: 100 }];
 }
@@ -9700,6 +10256,7 @@ function bindUsdaPicker(pickerElement, { onApply, onClear, getLocalMatches = () 
   const selectionElement = pickerElement.querySelector('[data-usda-selection]');
   const resultLimit = 50;
   let selectedFood = null;
+  let drawPortion = () => {};
   let selectedPortion = null;
   let quantity = 1;
 
@@ -9739,7 +10296,7 @@ function bindUsdaPicker(pickerElement, { onApply, onClear, getLocalMatches = () 
          ${matches.slice(0, resultLimit).map(food => `
           <div class="activity-result-row">
             <button type="button" class="activity-result" data-usda-food="${escapeHtml(food.foodKey)}">
-              <span class="activity-result-title">${escapeHtml(food.description)}${buildFoodWarningHtml(food.description)}</span>
+              <span class="activity-result-title">${escapeHtml(food.description)}${food.localName ? ` · ${escapeHtml(food.localName.split(' ')[0])}` : ''}${buildFoodWarningHtml(food.description)}</span>
               <span class="activity-result-detail"><span class="source-tag" title="${escapeHtml(FOOD_DATABASES[food.databaseKey].name)}">${FOOD_DATABASES[food.databaseKey].flag} ${FOOD_DATABASES[food.databaseKey].shortLabel}</span> ${escapeHtml(describeDefaultPortion(food))} · ${escapeHtml(food.category)}</span>
             </button>
           </div>`).join('')}`
@@ -9757,6 +10314,7 @@ function bindUsdaPicker(pickerElement, { onApply, onClear, getLocalMatches = () 
     });
     selectionElement.querySelector('[data-usda-summary]').textContent =
       `${formatNumber(quantity, 2)} × ${selectedPortion.label} = ${formatNumber(grams * quantity)} g → ${formatNumber(nutrition.calories)} kcal${nutrition.protein === null ? ' (protein not measured)' : ` · ${formatNumber(nutrition.protein, 1)} g protein`} (${formatNumber(selectedFood.kilocaloriesPer100Grams)} kcal per 100 g)`;
+    drawPortion();
   };
   const renderSelection = () => {
     if (!selectedFood) { selectionElement.hidden = true; return; }
@@ -9775,7 +10333,9 @@ function bindUsdaPicker(pickerElement, { onApply, onClear, getLocalMatches = () 
         <label class="field" data-custom-grams-field ${selectedPortion && selectedPortion.isCustom ? '' : 'hidden'}><span class="field-label">Grams per portion</span>
           <div class="input-with-suffix"><input class="input" name="usdaCustomGrams" type="number" inputmode="decimal" min="1" step="1" value="${selectedPortion && selectedPortion.isCustom ? selectedPortion.grams : 100}"><span class="suffix">g</span></div></label>
       </div>
-      <div class="history-panel" data-usda-summary></div>`;
+      <div class="history-panel" data-usda-summary></div>
+      <div data-portion-holder></div>`;
+    drawPortion = bindPortionPicture(selectionElement.querySelector('[data-portion-holder]'), () => selectedFood, () => selectedPortion.grams * quantity);
     bindSteppers(selectionElement);
     selectionElement.querySelector('[name="usdaQuantity"]').addEventListener('input', event => {
       const value = parseOptionalNumber(event.target.value);
@@ -10663,7 +11223,7 @@ function buildWorkoutPlan(dateKey, styleKey) {
   if (styleKey === 'custom') {
     const customWorkout = split === 'rest' ? null : getCustomWorkout(split);
     if (customWorkout) return { dateKey, split, style: styleKey, exercises: [...customWorkout.filter(exercise => exercise.split !== 'stretch'), ...customWorkout.filter(exercise => exercise.split === 'stretch')] };
-    styleKey = 'bodyweight';   // a rest day, or the list became too short: the recommended workout
+    styleKey = appData.settings.recommendedStyle;   // a rest day, or the list became too short: the recommended workout
   }
   const rules = getWorkoutAgeRules();
   const ignoredKeys = new Set(appData.settings.ignoredExercises.map(normalizeExerciseKey));
@@ -10926,7 +11486,7 @@ let isWorkoutOptionsOpen = false;   // the "Change workout" part of the card; it
 
 /** Everything that changes today's workout, and how it's put together: out of the way until you ask for it. */
 function buildWorkoutOptionsHtml(plan) {
-  const styles = listWorkoutStyles();
+  const styles = listWorkoutStyles().filter(item => item.key !== 'custom');   // your own list has its own tab
   const style = WORKOUT_STYLES.find(item => item.key === plan.style) || WORKOUT_STYLES[0];
   const ignoredCount = appData.settings.ignoredExercises.length;
   const isRest = plan.split === 'rest';
@@ -10936,7 +11496,7 @@ function buildWorkoutOptionsHtml(plan) {
       ${isRest ? '' : `${styles.length > 1 ? `<div class="chip-row workout-style" role="group" aria-label="Kind of workout">${styles.map(item => `<button type="button" class="chip ${item.key === plan.style ? 'selected' : ''}" data-action="set-workout-style" data-value="${item.key}" aria-pressed="${item.key === plan.style}">${item.key === 'compound' ? getWord('compound') : item.label}</button>`).join('')}</div>` : ''}
         <p class="hint" style="margin:0">${escapeHtml(plan.style === 'custom' || getWorkoutAgeRules().allowsWeights ? style.hint : 'Bodyweight moves only under 13.')}</p>
         ${plan.style === 'freeWeights' || plan.style === 'custom' ? '' : `<button type="button" class="chip ${appData.settings.hasResistanceBand ? 'selected' : ''}" data-action="toggle-resistance-band" aria-pressed="${appData.settings.hasResistanceBand}">${appData.settings.hasResistanceBand ? '✓ ' : ''}I have a resistance band</button>`}`}
-      <div class="exercise-list-footer"><button type="button" class="link-button" data-action="edit-custom-workout">⭐ ${plan.style === 'custom' ? 'Change my list' : 'My list'}</button><button type="button" class="link-button" data-action="open-skill-paths">🪜 ${getWord('skillPaths')}</button><button type="button" class="link-button" data-action="open-ignored-exercises">🚫 Ignore list${ignoredCount ? ` (${formatNumber(ignoredCount)})` : ''}</button>${appData.settings.healthProfile.injuries.length ? '<button type="button" class="link-button" data-action="open-health-profile">🩹 Injuries</button>' : ''}</div>
+      <div class="exercise-list-footer">${isRest ? '<button type="button" class="link-button" data-action="edit-custom-workout">✏️ My own list</button>' : ''}<button type="button" class="link-button" data-action="open-skill-paths">🪜 ${getWord('skillPaths')}</button><button type="button" class="link-button" data-action="open-ignored-exercises">🚫 Ignore list${ignoredCount ? ` (${formatNumber(ignoredCount)})` : ''}</button>${appData.settings.healthProfile.injuries.length ? '<button type="button" class="link-button" data-action="open-health-profile">🩹 Injuries</button>' : ''}</div>
       <p class="hint" style="margin:0">Push and Pull days take turns${isJourneyActive() ? ', around 2–3 rest days a week' : ''}, and each day has a leg exercise and usually a core one. Beginners: 8–12 reps ${cite('acsm2009')}; stretches 60 seconds in total ${cite('garber2011')}. Two sets, the order and the easier-first steps are this app's choices.</p>
     </div>`;
 }
@@ -10947,6 +11507,31 @@ function toggleWorkoutOptions() {
   refreshWorkoutViews();
   const toggles = [...document.querySelectorAll('[data-action="toggle-workout-options"]')];
   if (hadFocus && toggles.length) toggles[toggles.length - 1].focus({ preventScroll: true });
+}
+
+/** Which tab is open: your own list, or the recommended workout. "Build your own" leads until you choose. */
+function getWorkoutTab() {
+  const { workoutStyle, workoutTab } = appData.settings;
+  if (workoutStyle === 'custom') return 'own';
+  return workoutTab || (getCustomWorkout(getWorkoutSplit(getTodayKey())) ? 'recommended' : 'own');
+}
+
+function setWorkoutTab(tab) {
+  const { settings } = appData;
+  settings.workoutTab = tab;
+  if (tab === 'own') {
+    if (getCustomWorkout(getWorkoutSplit(getTodayKey()))) settings.workoutStyle = 'custom';
+  } else if (settings.workoutStyle === 'custom') settings.workoutStyle = listWorkoutStyles().some(style => style.key === settings.recommendedStyle) ? settings.recommendedStyle : 'bodyweight';
+  saveData();
+  refreshWorkoutViews();
+}
+
+/** The own tab before there's a list. */
+function buildOwnWorkoutInviteHtml() {
+  return `<div class="own-workout-invite">
+    <button type="button" class="primary-button" data-action="edit-custom-workout">✏️ Build your own list today</button>
+    <p class="hint" style="margin:0">Pick any ${WORKOUT_STRENGTH_PER_DAY} exercises and a stretch: the app's, ones you've logged before, or anything you type.${isJourneyActive() ? ` Finishing them completes the daily ${isGameModeOn() ? 'mission' : 'goal'}. Until you have a list, it goes by our recommended workout.` : ''}</p>
+  </div>`;
 }
 
 function buildTodayWorkoutBodyHtml() {
@@ -10961,17 +11546,21 @@ function buildTodayWorkoutBodyHtml() {
   const nextWorkout = describeNextWorkout(todayKey);
   const { doneCount, neededCount } = countWorkoutDone(plan, doneKeys);
   const isFinished = doneCount === neededCount;
+  const tab = getWorkoutTab();
+  const showsInvite = !isRest && tab === 'own' && !isCustom;
   return `
     <p class="workout-split" style="margin:0 0 8px"><strong>${isCustom ? '⭐' : split.icon} ${describeWorkoutDay(plan)}</strong>${isRest ? ` · ${escapeHtml(split.describe)}` : ''}${nextWorkout ? `<span class="muted"> · ${escapeHtml(nextWorkout)}</span>` : ''}</p>
     ${isFinished ? buildFreeTrainingHtml(plan, doneKeys) : ''}
+    ${isRest ? '' : buildSegmented('workoutTab', [{ value: 'own', label: 'Build your own' }, { value: 'recommended', label: 'Let us recommend' }], tab, 'set-workout-tab', 'workout-tabs')}
+    ${showsInvite ? buildOwnWorkoutInviteHtml() : `
     ${buildGuidedStartHtml(plan, doneKeys)}
-    ${buildWorkoutOptionsHtml(plan)}
+    ${isCustom ? '<button type="button" class="workout-options-toggle" data-action="edit-custom-workout"><span>⭐ My list</span><span class="workout-options-change">Change</span></button>' : buildWorkoutOptionsHtml(plan)}
     ${strength.length ? `<div class="entry-list">${strength.map((exercise, rowIndex) => buildWorkoutRowHtml(exercise, doneKeys, rowIndex, { isCustom })).join('')}</div>`
       : isRest ? '' : '<p class="hint">Every exercise for today is on your ignore list or loads an injury you set to Avoid.</p><button type="button" class="chip" data-action="open-ignored-exercises">🚫 Open the ignore list</button>'}
     ${stretches.length ? `<div class="field-label" style="margin-top:10px">${isRest ? 'Easy stretches' : stretches.length > 1 ? '+ stretches' : '+ 1 stretch'}</div><div class="entry-list">${stretches.map((exercise, rowIndex) => buildWorkoutRowHtml(exercise, doneKeys, strength.length + rowIndex, { isCustom })).join('')}</div>` : ''}
     ${isFinished ? '' : buildFreeTrainingHtml(plan, doneKeys)}
     ${buildInjuryExerciseNotesHtml()}
-    <p class="hint" style="margin-top:8px">Tap an exercise to see how it's done. Stop if anything hurts.</p>`;
+    <p class="hint" style="margin-top:8px">Tap an exercise to see how it's done. Stop if anything hurts.</p>`}`;
 }
 
 function buildExerciseListHtml() {
@@ -11010,6 +11599,8 @@ function setWorkoutStyle(styleKey) {
     return;
   }
   appData.settings.workoutStyle = styleKey;
+  if (styleKey !== 'custom') appData.settings.recommendedStyle = styleKey;
+  appData.settings.workoutTab = styleKey === 'custom' ? 'own' : 'recommended';
   saveData();
   refreshWorkoutViews();
 }
@@ -11122,7 +11713,9 @@ function openCustomWorkoutSheet() {
         return;
       }
       appData.settings.customWorkouts = sanitizeCustomWorkouts({ isSameEveryDay, ...lists });
+      if (appData.settings.workoutStyle !== 'custom') appData.settings.recommendedStyle = appData.settings.workoutStyle;
       appData.settings.workoutStyle = 'custom';
+      appData.settings.workoutTab = 'own';
       saveData();
       closeSheet();
       refreshWorkoutViews();
@@ -19879,6 +20472,7 @@ const clickActions = {
   'close-sheet': () => closeSheet(),
   'set-workout-style': styleKey => setWorkoutStyle(styleKey),
   'edit-custom-workout': () => openCustomWorkoutSheet(),
+  'set-workout-tab': tab => setWorkoutTab(tab),
   'toggle-workout-options': () => toggleWorkoutOptions(),
   'open-exercise-how-to': exerciseKey => openExerciseHowToSheet(exerciseKey),
   'log-workout-exercise': exerciseKey => logWorkoutExercise(exerciseKey),
@@ -19924,6 +20518,7 @@ const clickActions = {
   },
   'edit-money': value => openMoneySheet(value),
   'add-money': () => openMoneySheet(),
+  'open-portion-guide': () => openPortionGuideSheet(),
   'add-weight': () => openWeightSheet(),
   'open-class': () => openClassSheet(),
   'open-friend-card': () => openFriendCardSheet(),
