@@ -951,6 +951,7 @@
   .floor-dot.cleared { background: color-mix(in srgb, var(--game) 30%, transparent); color: var(--text); }
   .floor-dot.open { outline: 1.5px solid var(--game); }
   .floor-dot.locked { opacity: 0.4; }
+  [data-wall] { margin: 4px 0 10px; }
   .loss-coach { border-left: 3px solid var(--game); padding: 8px 10px; background: var(--surface-muted); border-radius: 8px; font-size: calc(14px + var(--text-step)); }
   .fight-log { margin: 0; padding-left: 20px; font-size: calc(13px + var(--text-step)); color: var(--text-secondary); display: flex; flex-direction: column; gap: 3px; }
   .fight-log li { animation: fadeLogLine 0.3s ease both; animation-delay: calc(var(--order) * 70ms); }
@@ -1382,8 +1383,17 @@
    ===================================================================== */
 
 // App version: bump this (and the cache name in sw.js) with every update, and add an entry to VERSION_HISTORY.
-const APP_VERSION = '4.12.0';
+const APP_VERSION = '4.13.0';
 const VERSION_HISTORY = [
+  {
+    version: '4.13.0', date: '2026-12-26', title: 'Climb until you hit the wall',
+    changes: [
+      'The dungeon is a real climb now: a run goes floor after floor, as high as your stats and gear can take you. Your level doesn\'t hold you back any more.',
+      'Then you hit a wall: a boss that\'s too strong. It waits for you, and luck won\'t beat it, so you train, eat well or buy better gear to climb on. The dungeon shows which stat you need and about how much.',
+      'You start every floor with full health, and potions and feathers are only used on a floor you\'d lose without them.',
+      'You see right away when you\'ve become strong enough for a rematch. Still one run a day, and losing still costs nothing.'
+    ]
+  },
   {
     version: '4.12.0', date: '2026-12-25', title: 'See your portion, Thai food and your own workout first',
     changes: [
@@ -2486,6 +2496,9 @@ const STAT_EFFECTS = { health: 6.5, attack: 0.5, defence: 1, speed: 1, healing: 
 const SPEED_EFFECTS = { firstStrike: 2, comboBase: 0.08, comboScale: 0.25, comboLargest: 0.6 };
 /** Enemy tuning against the typical player of each floor (set by the balance simulation in the tests). */
 const DUNGEON_DIFFICULTY = { mobHits: 3, mobDamageShare: 0.09, mobDefenceShare: 0.15, bossDamageScale: 1.53, bossHealthScale: 1, bossDefenceScale: 0.5, variance: 0.3 };
+/** A floor is won when you win at least half of this many tries, so it depends on your stats and gear, not on a lucky day. */
+const DUNGEON_TRIES = 40;
+const DUNGEON_HIGHEST_FLOOR = 999;
 const DUNGEON_MOBS = [
   { key: 'slime', beatenBy: 'Drink water, still or sparkling, instead of soda.', tipReference: 'odphpWeight', name: 'Soda Slime', icon: '🥤', color: '#d98a4a', taunt: 'Free refills!' }, { key: 'goblin', beatenBy: 'Pack a healthy snack: fruit, unsalted nuts or a cheese stick.', tipReference: 'odphpEat', name: 'Snack Goblin', icon: '🍟', color: '#ffd76a', taunt: 'Just one more fry…' },
   { key: 'bat', beatenBy: 'Keep your phone out of the bedroom at night.', tipReference: 'odphpSleep', name: 'Doomscroll Bat', icon: '📱', color: '#9fe6ff', taunt: 'One more video…' }, { key: 'skeleton', beatenBy: 'Go to bed at the same time every night.', tipReference: 'odphpSleep', name: 'No-Sleep Skull', icon: '💀', color: '#b9a2ff', taunt: 'Sleep? Maybe tomorrow.' },
@@ -3347,7 +3360,7 @@ function createDefaultGameSettings() {
     inventory: [],        // gear you bought or won: { id, itemKey, acquiredOn, source: 'shop' | 'drop' } (achievement gear is worked out)
     equipped: { weapon: null, shield: null, armour: null, helmet: null, boots: null, charm: null },
     consumables: { potion: 0, elixir: 0, revive: 0 },
-    dungeon: { highestFloor: 0, bossWins: [], runsByDate: {}, beatenCounts: null }   // beatenCounts: null until the first run since 4.5
+    dungeon: { highestFloor: 0, wall: null, bossWins: [], runsByDate: {}, beatenCounts: null }   // wall: the floor and boss that stopped you; beatenCounts: null until the first run since 4.5
   };
 }
 
@@ -3538,7 +3551,8 @@ function sanitizeGameSettings(game) {
     dungeon: (() => {
       const dungeon = game.dungeon && typeof game.dungeon === 'object' ? game.dungeon : {};
       return {
-        highestFloor: Math.max(0, Math.min(999, Math.round(Number(dungeon.highestFloor)) || 0)),
+        highestFloor: Math.max(0, Math.min(DUNGEON_HIGHEST_FLOOR, Math.round(Number(dungeon.highestFloor)) || 0)),
+        wall: dungeon.wall && Number.isInteger(dungeon.wall.floor) && dungeon.wall.floor === (Math.round(Number(dungeon.highestFloor)) || 0) + 1 && DUNGEON_BOSSES.some(boss => boss.key === dungeon.wall.bossKey) ? { floor: dungeon.wall.floor, bossKey: dungeon.wall.bossKey } : null,
         beatenCounts: dungeon.beatenCounts && typeof dungeon.beatenCounts === 'object' ? Object.fromEntries([...DUNGEON_MOBS, ...DUNGEON_BOSSES].map(monster => [monster.key, Math.max(0, Math.min(99999, Math.round(Number(dungeon.beatenCounts[monster.key])) || 0))])) : null,
         bossWins: (Array.isArray(dungeon.bossWins) ? dungeon.bossWins : []).filter(win => win && Number.isInteger(win.floor) && win.floor > 0 && isValidDateKey(win.date)).map(win => ({ floor: win.floor, date: win.date })).slice(-500),
         // One run a day; only the last 7 runs keep their fight log (it's the biggest part).
@@ -17818,12 +17832,6 @@ function openEquipmentSlotSheet(slotKey) {
 
 /* ---------- The dungeon: one autobattle run a day ---------- */
 
-/** The highest floor you may enter: your level (the tower after the capstone keeps going). */
-function getDungeonFloorLimit() {
-  const game = appData.settings.game;
-  return game.capstoneCompletedOn ? Math.max(DUNGEON_FLOORS, game.dungeon.highestFloor + 1) : Math.min(DUNGEON_FLOORS, game.level);
-}
-
 /** The typical stat for a floor's player: 0 on floor 1 (a starter floor anyone can clear), then about 9 on floor 2 rising to about 83 on floor 25. */
 function getTypicalStatForFloor(floor) {
   return floor <= 1 ? 0 : Math.min(90, 3 + 3.2 * floor);
@@ -17840,6 +17848,8 @@ function buildTypicalProfile(floor) {
 }
 
 function getDungeonBoss(floor, dateKey) {
+  const { wall } = appData.settings.game.dungeon;
+  if (wall && wall.floor === floor) return DUNGEON_BOSSES.find(boss => boss.key === wall.bossKey);   // the boss that stopped you waits for you
   const monthlyEvent = MONTHLY_EVENTS[Number(dateKey.slice(5, 7))];
   const eventBossKey = monthlyEvent ? DUNGEON_EVENT_BOSSES[monthlyEvent.key] : null;
   return DUNGEON_BOSSES.find(boss => boss.key === eventBossKey) || DUNGEON_BOSSES[(floor - 1) % DUNGEON_BOSSES.length];
@@ -17957,7 +17967,7 @@ function simulateFight(player, enemy, random, state) {
 /** One floor: 3 monsters and the boss, health carrying over (with 25% back after each win). */
 function simulateFloor(player, floor, dateKey, state) {
   const { mobs, boss } = buildFloorEnemies(floor, dateKey);
-  const random = createSeededRandom(`${formatDailySeed(dateKey)}|dungeon|${floor}`);
+  const random = createSeededRandom(state.tryKey || `${formatDailySeed(dateKey)}|dungeon|${floor}`);
   const log = [`— Floor ${floor} —`];
   const enemies = [...mobs, boss];
   const events = state.recordTurns ? [] : null;
@@ -17981,18 +17991,48 @@ function simulateFloor(player, floor, dateKey, state) {
   }
 }
 
-/** A whole run: floor after floor from where you are up to your limit, until a loss. Nothing is saved here. */
-function simulateDungeonRun({ player, startFloor, floorLimit, dateKey, potions = 0, revives = 0 }) {
-  const state = { health: player.health, potions, revives, potionsUsed: 0, revivesUsed: 0, recordTurns: true };
+/** One try at a floor, from full health. The same try always goes the same way. */
+function tryFloor(player, floor, dateKey, tryIndex, { potions = 0, revives = 0, recordTurns = false } = {}) {
+  const state = { health: player.health, potions, revives, potionsUsed: 0, revivesUsed: 0, recordTurns, tryKey: `climb|${floor}|${tryIndex}` };
+  return { floor, ...simulateFloor(player, floor, dateKey, state), state };
+}
+
+/** The share of tries you win on a floor: 0 to 1. It grows with your stats and gear and has nothing to do with the day. */
+function computeFloorWinShare(player, floor, dateKey, supplies = {}, tryCount = DUNGEON_TRIES) {
+  let wins = 0;
+  for (let tryIndex = 0; tryIndex < tryCount; tryIndex += 1) wins += Number(tryFloor(player, floor, dateKey, tryIndex, supplies).cleared);
+  return wins / tryCount;
+}
+
+/**
+ * A whole run: floor after floor, each from full health, until a boss is too strong for you. Potions and feathers are only used on
+ * a floor you'd lose without them. The fight you see is a try that went the way the floor was decided. Nothing is saved here.
+ */
+function simulateDungeonRun({ player, startFloor, floorLimit = DUNGEON_HIGHEST_FLOOR, dateKey, potions = 0, revives = 0 }) {
+  const supplies = { potions, revives };
+  const used = { potionsUsed: 0, revivesUsed: 0 };
   const floors = [];
-  let floor = startFloor;
-  for (; floor <= floorLimit; floor += 1) {
-    const result = simulateFloor(player, floor, dateKey, state);
-    floors.push({ floor, ...result });
-    if (!result.cleared) break;
+  for (let floor = startFloor; floor <= floorLimit; floor += 1) {
+    let isCleared = computeFloorWinShare(player, floor, dateKey) >= 0.5;
+    const needsSupplies = !isCleared && supplies.potions + supplies.revives > 0 && computeFloorWinShare(player, floor, dateKey, supplies) >= 0.5;
+    if (needsSupplies) isCleared = true;
+    let shown = null;
+    for (let tryIndex = 0; tryIndex < DUNGEON_TRIES; tryIndex += 1) {
+      const attempt = tryFloor(player, floor, dateKey, tryIndex, needsSupplies ? supplies : {});
+      if (attempt.cleared !== isCleared) continue;
+      if (!shown) shown = tryIndex;
+      if (isCleared || attempt.lostTo.isBoss) { shown = tryIndex; break; }   // a loss is shown against the boss when there is one
+    }
+    const { state, ...result } = tryFloor(player, floor, dateKey, shown, { ...(needsSupplies ? supplies : {}), recordTurns: true });
+    if (needsSupplies) {
+      supplies.potions = state.potions; supplies.revives = state.revives;
+      used.potionsUsed += state.potionsUsed; used.revivesUsed += state.revivesUsed;
+    }
+    floors.push(result);
+    if (!isCleared) break;
   }
   const clearedFloors = floors.filter(item => item.cleared).map(item => item.floor);
-  return { floors, clearedFloors, lastFloor: floors.length ? floors[floors.length - 1].floor : startFloor, lost: floors.length > 0 && !floors[floors.length - 1].cleared, state };
+  return { floors, clearedFloors, lastFloor: floors.length ? floors[floors.length - 1].floor : startFloor, lost: floors.length > 0 && !floors[floors.length - 1].cleared, state: { ...supplies, ...used } };
 }
 
 /** Gold for a day's run: 5 plus 2 per floor reached, up to 50, if you won at least one fight. */
@@ -18001,15 +18041,19 @@ function computeDungeonRunGold(run) {
   return wonAnything ? Math.min(DUNGEON_RUN_GOLD_LARGEST, 5 + 2 * run.lastFloor) : 0;
 }
 
-/** The loss coach: the smallest rise in the boss's key number that would have won the same (seeded) fight. */
+/** The loss coach: about how high the boss's key number has to be to clear the floor, with everything else as it is (null: that number alone won't do it). */
 function findWinningNumber(player, floor, dateKey, needKey) {
-  const fightOnly = profile => simulateFloor(profile, floor, dateKey, { health: profile.health, potions: 0, revives: 0, potionsUsed: 0, revivesUsed: 0 }).cleared;
   const base = player[needKey];
-  for (let step = 1; step <= 60; step += 1) {
-    const raised = needKey === 'healing' ? roundTo(base + step * 0.5, 1) : Math.round(base * (1 + step * 0.03)) + step;
-    if (fightOnly({ ...player, [needKey]: raised })) return raised;
+  const raise = step => (needKey === 'healing' ? roundTo(base + step * 0.5, 1) : Math.round(base * (1 + step * 0.03)) + step);
+  const wins = step => computeFloorWinShare({ ...player, [needKey]: raise(step) }, floor, dateKey) >= 0.5;
+  let tooLow = 0;
+  let enough = 64;
+  if (!wins(enough)) return null;
+  while (enough - tooLow > 1) {
+    const middle = Math.floor((tooLow + enough) / 2);
+    if (wins(middle)) enough = middle; else tooLow = middle;
   }
-  return null;
+  return raise(enough);
 }
 
 function buildLossAdvice(player, floor, dateKey, lostTo) {
@@ -18028,7 +18072,7 @@ function buildLossAdvice(player, floor, dateKey, lostTo) {
   const have = needKey === 'healing' ? formatNumber(player[needKey], 1) : formatNumber(player[needKey]);
   return {
     needKey, needLabel, needed, have,
-    text: `${lostTo.name}: ${needed !== null ? `you need ${needLabel} ${needKey === 'healing' ? formatNumber(needed, 1) : formatNumber(needed)} (you have ${have})` : `you need more ${needLabel} (you have ${have})`}. Your route: ${habit}${nextItem ? `, or the ${nextItem.name} (${goldShort > 0 ? `${formatNumber(goldShort)} more gold` : 'you can buy it now'})` : ''}.`
+    text: `${lostTo.name}: ${needed !== null ? `you need about ${needLabel} ${needKey === 'healing' ? formatNumber(needed, 1) : formatNumber(needed)} (you have ${have})` : `you need more ${needLabel} (you have ${have})`}. Your route: ${habit}${nextItem ? `, or the ${nextItem.name} (${goldShort > 0 ? `${formatNumber(goldShort)} more gold` : 'you can buy it now'})` : ''}. Your other stats help too.`
   };
 }
 
@@ -18041,9 +18085,8 @@ function startDungeonRun({ useElixir = false } = {}) {
   if (useElixir && game.consumables.elixir < 1) useElixir = false;
   unlockSound();
   const player = computeCombatProfile({ statMultiplier: useElixir ? 1.05 : 1 });
-  const floorLimit = getDungeonFloorLimit();
-  const startFloor = Math.min(game.dungeon.highestFloor + 1, floorLimit);
-  const run = simulateDungeonRun({ player, startFloor, floorLimit, dateKey: todayKey, potions: game.consumables.potion, revives: game.consumables.revive });
+  const startFloor = Math.min(DUNGEON_HIGHEST_FLOOR, game.dungeon.highestFloor + 1);
+  const run = simulateDungeonRun({ player, startFloor, dateKey: todayKey, potions: game.consumables.potion, revives: game.consumables.revive });
   const gold = computeDungeonRunGold(run);
   const drops = [];
   game.dungeon.beatenCounts = countBeatenMonsters(run);   // before this run's wins are added below
@@ -18057,6 +18100,7 @@ function startDungeonRun({ useElixir = false } = {}) {
   }
   game.consumables = { potion: run.state.potions, elixir: game.consumables.elixir - (useElixir ? 1 : 0), revive: run.state.revives };
   const lostFloor = run.lost ? run.floors[run.floors.length - 1] : null;
+  game.dungeon.wall = lostFloor ? { floor: lostFloor.floor, bossKey: getDungeonBoss(lostFloor.floor, todayKey).key } : null;
   const advice = lostFloor ? buildLossAdvice(player, lostFloor.floor, todayKey, lostFloor.lostTo) : null;
   const log = run.floors.flatMap(floor => floor.log).slice(-36);
   const battle = run.floors.length ? { ...run.floors[run.floors.length - 1].battle, classKey: getPlayerClass().key } : null;
@@ -18123,9 +18167,9 @@ function openMonsterSheet(monsterKey) {
     </div>`, () => sheet.style.setProperty('--sheet-accent', 'var(--game)'));
 }
 
-/** A boss always drops gear for your tier: a slot you don't own yet at that tier (the same floor gives the same drop). */
+/** A boss always drops gear for the floor, up to the tier of your level: a slot you don't own yet (the same floor gives the same drop). */
 function pickBossDrop(floor, dateKey) {
-  const tier = [...EQUIPMENT_TIERS].reverse().find(item => item.price && item.unlockLevel <= floor) || EQUIPMENT_TIERS[0];
+  const tier = [...EQUIPMENT_TIERS].reverse().find(item => item.price && item.unlockLevel <= Math.min(floor, Math.max(1, appData.settings.game.level))) || EQUIPMENT_TIERS[0];
   const ownedKeys = new Set(listOwnedEquipment().map(item => item.key));
   const candidates = EQUIPMENT_SLOTS.map(slot => describeEquipment(`${slot.key}-${tier.key}`)).filter(item => !ownedKeys.has(item.key));
   if (!candidates.length) return null;
@@ -18133,31 +18177,76 @@ function pickBossDrop(floor, dateKey) {
   return candidates[Math.floor(random() * candidates.length)];
 }
 
+let floorOutlookCache = { key: '', outlook: null };
+
+/**
+ * How you'd do on the next floor right now: { floor, boss, isReady, needsSupplies, have, needed }. needed: about how high the boss's
+ * key number has to be with everything else as it is. Worked out again only when your stats, gear, potions or the month's boss change.
+ */
+function getFloorOutlook() {
+  const game = appData.settings.game;
+  const todayKey = getTodayKey();
+  const floor = Math.min(DUNGEON_HIGHEST_FLOOR, game.dungeon.highestFloor + 1);
+  const boss = getDungeonBoss(floor, todayKey);
+  const player = computeCombatProfile();
+  const supplies = { potions: game.consumables.potion, revives: game.consumables.revive };
+  const key = JSON.stringify([player, floor, boss.key, supplies]);
+  if (floorOutlookCache.key === key) return floorOutlookCache.outlook;
+  const isReady = computeFloorWinShare(player, floor, todayKey) >= 0.5;
+  const needsSupplies = !isReady && supplies.potions + supplies.revives > 0 && computeFloorWinShare(player, floor, todayKey, supplies) >= 0.5;
+  const outlook = { floor, boss, isReady, needsSupplies, have: player[boss.needKey], needed: isReady ? null : findWinningNumber(player, floor, todayKey, boss.needKey) };
+  floorOutlookCache = { key, outlook };
+  return outlook;
+}
+
+/** The next floor: ready to climb, or the wall you're up against and what gets you over it. */
+function buildNextFloorHtml() {
+  const { floor, boss, isReady, needsSupplies, have, needed } = getFloorOutlook();
+  const { wall } = appData.settings.game.dungeon;
+  const formatNeed = value => formatNumber(value, boss.needKey === 'healing' ? 1 : 0);
+  const status = isReady ? (wall ? '💪 You\'re strong enough now. Time for a rematch!' : '✅ You\'re strong enough for this floor.')
+    : needsSupplies ? '🧪 It\'s close: your potions or feathers will get you through.'
+    : `🧱 ${wall ? 'This boss stopped you' : 'This boss is too strong for now'}. Get stronger to climb on.`;
+  return `<div class="next-boss">${buildMonsterFigure(`boss-${boss.key}`, { extraClass: 'boss-portrait' })}<p style="margin:8px 0 4px"><strong>Floor ${formatNumber(floor)}: ${boss.icon} ${escapeHtml(boss.name)}</strong><br>${status}</p></div>
+    ${isReady || needsSupplies ? '' : `<div class="loss-coach" data-wall>
+      ${needed === null ? `<strong>Every stat helps, ${escapeHtml(boss.needLabel)} most of all</strong>` : `<strong>${escapeHtml(boss.needLabel)}: ${formatNeed(have)} of about ${formatNeed(needed)}</strong>
+        <div class="progress" style="--progress-color: var(--game); margin:6px 0"><div style="width: ${Math.min(99, (have / needed) * 100).toFixed(1)}%"></div></div>`}
+      <p style="margin:0">Go for ${escapeHtml(boss.habit)}, or better gear. Raising your other stats helps too.</p></div>`}`;
+}
+
+/** The floors around you: the last few cleared, the next one, and what waits above. */
+function buildFloorStripHtml(highestFloor) {
+  const firstFloor = Math.max(1, highestFloor - 6);
+  return Array.from({ length: 11 }, (unused, floorIndex) => {
+    const floor = firstFloor + floorIndex;
+    const state = floor <= highestFloor ? 'cleared' : floor === highestFloor + 1 ? 'open' : 'locked';
+    return `<span class="floor-dot ${state}" title="Floor ${floor}: ${{ cleared: 'cleared', open: 'next', locked: 'further up' }[state]}">${state === 'cleared' ? '✓' : floor}</span>`;
+  }).join('');
+}
+
 function buildDungeonHtml() {
   const game = appData.settings.game;
   const todayKey = getTodayKey();
   const todayRun = game.dungeon.runsByDate[todayKey];
-  const floorLimit = getDungeonFloorLimit();
-  const nextFloor = Math.min(game.dungeon.highestFloor + 1, floorLimit);
-  const boss = getDungeonBoss(nextFloor, todayKey);
   const isPaused = game.injuryMode || isJourneyPausedNow();
-  const floorStrip = Array.from({ length: Math.min(DUNGEON_FLOORS, Math.max(floorLimit, game.dungeon.highestFloor)) }, (unused, floorIndex) => {
-    const floor = floorIndex + 1;
-    const state = floor <= game.dungeon.highestFloor ? 'cleared' : floor <= floorLimit ? 'open' : 'locked';
-    return `<span class="floor-dot ${state}" title="Floor ${floor}: ${state}">${state === 'cleared' ? '✓' : floor}</span>`;
-  }).join('');
   return `<section class="game-panel" data-dungeon><h2 class="panel-strip">Dungeon</h2><div class="game-panel-body">
-    <p class="hint" style="margin:0 0 6px">Floors cleared: <strong>${formatNumber(game.dungeon.highestFloor)}</strong> of ${game.capstoneCompletedOn ? 'the endless tower' : DUNGEON_FLOORS} · open up to floor ${formatNumber(floorLimit)} (your level)</p>
-    <div class="floor-strip">${floorStrip}</div>
-    ${todayRun
-      ? `<p style="margin:8px 0 4px">${todayRun.won ? '🏆' : '💤'} Today's run: ${todayRun.won ? `cleared up to floor ${todayRun.floorReached}` : `reached floor ${todayRun.floorReached}`} · +${formatNumber(todayRun.gold)} gold</p>
-         <button type="button" class="secondary-button" data-action="open-dungeon-replay" data-value="${todayKey}">See the fight</button>
-         <p class="hint" style="margin-top:6px">One run a day: the next one opens tomorrow.</p>`
-      : isPaused ? '<p class="hint" style="margin-top:8px">Paused while your journey is paused (injury mode). Nothing is lost.</p>'
-      : `<div class="next-boss">${buildMonsterFigure(`boss-${boss.key}`, { extraClass: 'boss-portrait' })}<p style="margin:8px 0 4px">Next: floor ${nextFloor}, guarded by ${boss.icon} <strong>${escapeHtml(boss.name)}</strong> (needs ${escapeHtml(boss.needLabel)})</p></div>
-         <div class="button-grid"><button type="button" class="primary-button" data-action="start-dungeon-run">⚔️ Today's run</button>${game.consumables.elixir > 0 ? '<button type="button" class="secondary-button" data-action="start-dungeon-run-elixir">⚗️ Run with an elixir</button>' : ''}</div>
-         <p class="hint" style="margin-top:6px">An autobattle with your stats and gear, the same fight all day. Win gold once a day (up to ${DUNGEON_RUN_GOLD_LARGEST}), and bosses drop gear. Losing costs nothing.</p>`}
+    <p class="hint" style="margin:0 0 6px">Highest floor cleared: <strong>${formatNumber(game.dungeon.highestFloor)}</strong>${game.dungeon.highestFloor >= DUNGEON_FLOORS ? ' · you\'re in the endless tower' : ''}</p>
+    <div class="floor-strip">${buildFloorStripHtml(game.dungeon.highestFloor)}</div>
+    ${todayRun ? `<p style="margin:8px 0 4px">${todayRun.won || todayRun.floorReached > todayRun.startFloor ? '🏆' : '💤'} Today's run: ${describeClimb(todayRun)} · +${formatNumber(todayRun.gold)} gold</p>
+         <button type="button" class="secondary-button" data-action="open-dungeon-replay" data-value="${todayKey}">See the fight</button>` : ''}
+    ${isPaused ? '<p class="hint" style="margin-top:8px">Paused while your journey is paused (injury mode). Nothing is lost.</p>'
+      : `${buildNextFloorHtml()}
+         ${todayRun ? '<p class="hint" style="margin-top:6px">One run a day: the next one opens tomorrow.</p>'
+      : `<div class="button-grid"><button type="button" class="primary-button" data-action="start-dungeon-run">⚔️ Today's run</button>${game.consumables.elixir > 0 ? '<button type="button" class="secondary-button" data-action="start-dungeon-run-elixir">⚗️ Run with an elixir</button>' : ''}</div>
+         <p class="hint" style="margin-top:6px">You climb floor after floor until a boss is too strong for you. It's decided by your stats and gear, not by luck. Win gold once a day (up to ${DUNGEON_RUN_GOLD_LARGEST}), and bosses drop gear. Losing costs nothing.</p>`}`}
   </div></section>`;
+}
+
+/** "cleared floors 3–7, stopped on floor 8" */
+function describeClimb(run) {
+  const lastCleared = run.won ? run.floorReached : run.floorReached - 1;
+  const clearedText = lastCleared < run.startFloor ? '' : lastCleared === run.startFloor ? `cleared floor ${lastCleared}` : `cleared floors ${run.startFloor}–${lastCleared}`;
+  return [clearedText, run.won ? '' : `stopped on floor ${run.floorReached}`].filter(Boolean).join(', ');
 }
 
 /* ---------- QR codes (versions 1 to 10, error correction M, byte mode), drawn on the phone: nothing is sent anywhere ---------- */
@@ -19069,15 +19158,15 @@ function openDungeonResultSheet(dateKey) {
     : '';
   openSheet(`
     <div class="sheet-form">
-      ${buildSheetHeader(run.won ? '🏆 Run complete' : '💤 Run over')}
+      ${buildSheetHeader(run.won ? '🏆 Run complete' : run.floorReached > run.startFloor ? '🏆 Great climb!' : '🧱 You hit a wall')}
       <div class="sheet-body">
         ${lineup}
         ${run.battle ? `<button type="button" class="secondary-button" data-action="open-dungeon-replay" data-value="${dateKey}">⚔️ Watch the fight</button>` : ''}
-        <p style="margin:0"><strong>${run.won ? `Cleared to floor ${run.floorReached}` : `Fell on floor ${run.floorReached}`}</strong> · +${formatNumber(run.gold)} gold${run.potionsUsed ? ` · ${run.potionsUsed} potion${run.potionsUsed === 1 ? '' : 's'} used` : ''}${run.revivesUsed ? ' · revive used' : ''}</p>
+        <p style="margin:0"><strong>${describeClimb(run).replace(/^./, letter => letter.toUpperCase())}</strong> · +${formatNumber(run.gold)} gold${run.potionsUsed ? ` · ${run.potionsUsed} potion${run.potionsUsed === 1 ? '' : 's'} used` : ''}${run.revivesUsed ? ' · revive used' : ''}</p>
         ${dropNames.length ? `<p class="income-text" style="margin:0">Boss drop: ${escapeHtml(joinWithAnd(dropNames))}!</p>` : ''}
-        ${run.advice ? `<div class="loss-coach"><strong>Next step</strong><p style="margin:4px 0 0">${escapeHtml(run.advice)}</p></div>` : ''}
+        ${run.advice ? `<div class="loss-coach"><strong>How to get over it</strong><p style="margin:4px 0 0">${escapeHtml(run.advice)}</p></div>` : ''}
         <ol class="fight-log">${(run.log || []).map((line, lineIndex) => `<li style="--order:${lineIndex}">${escapeHtml(line)}</li>`).join('')}</ol>
-        <p class="hint">Losing never costs gold, gear, stats or levels. Your real-life habits are what make the next run go further.</p>
+        <p class="hint">Losing never costs gold, gear, stats or levels. The boss waits for you, and it won't get easier by luck: your real-life habits and gear are what beat it.</p>
       </div>
       <div class="sheet-footer"><button type="button" class="primary-button" data-action="close-sheet">Done</button></div>
     </div>`, () => sheet.style.setProperty('--sheet-accent', 'var(--game)'));

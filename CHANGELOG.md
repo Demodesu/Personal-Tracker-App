@@ -2,6 +2,12 @@
 
 All notable changes to Daily Tracker. The version is also shown at the bottom of the app (tap it for "What's new").
 
+## 4.13.0 · 2026-12-26 · Climb until you hit the wall
+- The dungeon is a real climb now: a run goes floor after floor, as high as your stats and gear can take you. Your level doesn't hold you back any more.
+- Then you hit a wall: a boss that's too strong. It waits for you, and luck won't beat it, so you train, eat well or buy better gear to climb on. The dungeon shows which stat you need and about how much.
+- You start every floor with full health, and potions and feathers are only used on a floor you'd lose without them.
+- You see right away when you've become strong enough for a rematch. Still one run a day, and losing still costs nothing.
+
 ## 4.12.0 · 2026-12-25 · See your portion, Thai food and your own workout first
 - Today's workout now opens on Build your own, with Let us recommend one tap away. The app remembers which one you like.
 - See what an amount looks like: every food in the search shows its portion drawn to scale, next to something you know, like a tennis ball, a deck of cards, a fist or a mug, and in tablespoons. Switch between your amount, 100 g and 100 kcal.
